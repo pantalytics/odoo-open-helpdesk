@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Install pan_helpdesk in a fresh database and run its tests, together with
+# the post-install tests of the OCA modules it builds on.
+#
+# Default: the official Odoo image, Docker only (CI and laptops).
+# ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
+#   against the Postgres in DB_HOST/DB_USER/DB_PASSWORD (default localhost,
+#   odoo, odoo). For a cloud session without Docker.
+# OCA_HELPDESK: a checkout of OCA/helpdesk to use instead of cloning one.
+# OCA_HELPDESK_REF: the branch or commit to clone (default the series).
+# ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_helpdesk/__manifest__.py').read())['version'].split('.')[:2]))")"
+work="$(mktemp -d)"
+log="$work/odoo.log"
+net="pan-helpdesk-ci-$$"
+cleanup() {
+  docker rm -f "$net-db" >/dev/null 2>&1 || true
+  docker network rm "$net" >/dev/null 2>&1 || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+oca="${OCA_HELPDESK:-}"
+if [[ -z "$oca" ]]; then
+  oca="$work/oca-helpdesk"
+  git init -q "$oca"
+  git -C "$oca" fetch -q --depth 1 https://github.com/OCA/helpdesk "${OCA_HELPDESK_REF:-$series}"
+  git -C "$oca" checkout -q FETCH_HEAD
+fi
+echo "OCA/helpdesk at $(git -C "$oca" rev-parse HEAD 2>/dev/null || echo unknown)"
+
+tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge"
+odoo_args=(-i pan_helpdesk --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
+
+if [[ -n "${ODOO_SRC:-}" ]]; then
+  db="helpdesk_ci_$$"
+  "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" -d "$db" \
+    --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
+    --addons-path="$ODOO_SRC/addons,$oca,$here" --http-port="${HTTP_PORT:-18569}" \
+    "${odoo_args[@]}" 2>&1 | tee "$log"
+  PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
+else
+  odoo_image="${ODOO_IMAGE:-odoo:$series}"
+  pg_image="${PG_IMAGE:-postgres:16}"
+  docker network create "$net" >/dev/null
+  docker run -d --name "$net-db" --network "$net" \
+    -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=odoo -e POSTGRES_DB=postgres "$pg_image" >/dev/null
+  for _ in $(seq 1 30); do docker exec "$net-db" pg_isready -U odoo >/dev/null 2>&1 && break; sleep 1; done
+  # The image's entrypoint takes the database from HOST / USER / PASSWORD.
+  docker run --rm --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$oca:/mnt/oca:ro" \
+    -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$odoo_image" \
+    odoo -d ci \
+    --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/oca,/mnt/extra-addons \
+    "${odoo_args[@]}" 2>&1 | tee "$log"
+fi
+
+summary="$(grep -E "[0-9]+ failed, [0-9]+ error\(s\) of [0-9]+ tests" "$log" | tail -1 || true)"
+echo "summary: ${summary:-none}"
+[[ -n "$summary" ]] || { echo "No test summary: the tests did not run."; exit 1; }
+[[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
+[[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
+grep -q "pan_helpdesk.tests" "$log" || { echo "pan_helpdesk's own tests did not run."; exit 1; }

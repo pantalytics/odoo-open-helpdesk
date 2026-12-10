@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The queue: what an agent opens. Open tickets, most urgent deadline first. -->
+    <record id="ticket_queue_list" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.queue.list</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list
+                default_order="pan_sla_deadline asc, priority desc, id"
+                decoration-danger="pan_sla_status == 'breached'"
+                decoration-warning="pan_sla_status == 'at_risk'"
+                decoration-muted="closed"
+            >
+                <field name="closed" column_invisible="1" />
+                <field name="priority" widget="priority" nolabel="1" />
+                <field name="number" decoration-bf="1" />
+                <field name="name" />
+                <field name="partner_id" widget="many2one_avatar" />
+                <field name="team_id" optional="hide" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="channel_id" optional="hide" />
+                <field
+                    name="tag_ids"
+                    widget="many2many_tags"
+                    options="{'color_field': 'color'}"
+                    optional="hide"
+                />
+                <field
+                    name="pan_sla_status"
+                    widget="badge"
+                    decoration-success="pan_sla_status in ('ok', 'done')"
+                    decoration-warning="pan_sla_status == 'at_risk'"
+                    decoration-danger="pan_sla_status == 'breached'"
+                    optional="show"
+                />
+                <field name="pan_sla_deadline" widget="remaining_days" optional="show" />
+                <field name="stage_id" widget="badge" />
+                <field name="create_date" string="Opened" widget="remaining_days" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ticket_queue" model="ir.actions.act_window">
+        <field name="name">Queue</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="path">helpdesk-queue</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field
+            name="view_ids"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('ticket_queue_list')})]"
+        />
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No open tickets</p>
+            <p>Mail to your team's address becomes a ticket here, and so does a
+            request from the customer portal.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_ticket_queue"
+        name="Queue"
+        parent="helpdesk_mgmt.helpdesk_ticket_main_menu"
+        action="action_ticket_queue"
+        sequence="0"
+    />
+
+    <record id="helpdesk_ticket_search" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.search.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_view_search" />
+        <field name="arch" type="xml">
+            <filter name="unassigned" position="before">
+                <filter
+                    string="My tickets"
+                    name="pan_mine"
+                    domain="[('user_id', '=', uid)]"
+                />
+            </filter>
+            <filter name="open" position="after">
+                <separator />
+                <filter
+                    string="SLA breached"
+                    name="pan_sla_breached"
+                    domain="[('pan_sla_status', '=', 'breached')]"
+                />
+                <filter
+                    string="SLA at risk"
+                    name="pan_sla_at_risk"
+                    domain="[('pan_sla_status', '=', 'at_risk')]"
+                />
+                <filter
+                    string="Due today"
+                    name="pan_due_today"
+                    domain="[('pan_sla_deadline', '&lt;=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"
+                />
+            </filter>
+        </field>
+    </record>
+
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='title']" position="before">
+                <field name="pan_sla_status" invisible="1" />
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    invisible="pan_sla_status != 'breached'"
+                >
+                    This ticket is past its SLA deadline.
+                </div>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="pan_sla_status != 'at_risk'"
+                >
+                    This ticket is close to its SLA deadline:
+                    <field name="pan_sla_deadline" widget="remaining_days" class="d-inline" />.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="pan_first_response_date" invisible="not pan_first_response_date" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
