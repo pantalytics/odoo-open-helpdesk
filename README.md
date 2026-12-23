@@ -87,8 +87,8 @@ Added here:
   one mail about it. An answer to an older mail, or its portal link, goes on to
   the ticket that is left.
 - **Closing inactive tickets** counts messages as well as stages: a ticket the
-  customer wrote on yesterday is not inactive. A mail a program sent does not
-  count. One warning, one closing mail. A large backlog takes more than one run.
+  customer wrote on yesterday is not inactive. An out-of-office
+  reply does not count. One warning, one closing mail. A large backlog takes more than one run.
 - **An answer on an archived ticket** takes it out of the archive.
 - **On the portal**, the ticket number the customer knows from the mails,
   and no files of internal notes. Beside the ticket: a button per stage with

@@ -164,9 +164,11 @@ demo data and `admin`/`admin`:
 | C07 | Manager | Deletes the warning's template | No warning, no error | unit `test_warning_without_a_template` |
 | C08 | Job | 5000 due tickets, 50 per commit | Done over several runs, one mail per ticket | hand, with a cron worker |
 | C09 | Manager | Switches it on with years of old tickets | They get a warning first | ✗ closed at once, as in OCA |
-| C10 | Customer | Out-of-office on the warning | Closes all the same | unit `test_out_of_office_on_the_warning` |
+| C10 | Customer | Out-of-office on the warning, also one that only says a program sent it | Closes all the same | unit `test_out_of_office_on_the_warning`, `test_answer_at_once_on_the_warning` |
 | C11 | Manager | No stage to close in | No mail, ticket stays | unit `test_no_stage_to_close_in` |
 | C12 | Job | Warned the day before the upgrade | No second warning | unit `test_warned_before_the_upgrade` |
+| C13 | Customer behind a forwarder | Answers the warning an hour later or more | Stays open | unit `test_forwarder_on_the_warning` |
+| C14 | Customer | Writes while a long run is going | Stays open | unit `test_customer_writes_while_the_job_runs` |
 
 ## Set-up, install and removal
 

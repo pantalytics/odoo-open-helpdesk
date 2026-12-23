@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.fields import Domain
 from odoo.tools import email_split, parse_contact_from_email
@@ -386,13 +388,25 @@ class HelpdeskTicket(models.Model):
         if self.env.context.get("pan_as_note"):
             kwargs["subtype_id"] = self.env.ref("mail.mt_note").id
         message = super().message_post(**kwargs)
-        # A forwarder's mail can be the customer: it keeps the ticket open.
-        if message and self.env.context.get("pan_automatic_mail") in ("reply", "sent"):
+        if message and self._pan_nobody_wrote():
             message.sudo().pan_automatic = True
         if len(self) == 1 and message:
             self._pan_on_public_reply(message)
             self._pan_on_outside_message(message)
         return message
+
+    def _pan_nobody_wrote(self):
+        """An out-of-office answer, which keeps no ticket open.
+
+        Some say no more than that a program sent them, as what a customer wrote does
+        behind a forwarder. An answer nobody typed comes at once: only right after the
+        warning is such a mail taken for one.
+        """
+        kind = self.env.context.get("pan_automatic_mail")
+        warned = len(self) == 1 and self.sudo().pan_inactive_warned_date
+        return kind == "reply" or bool(
+            kind and warned and fields.Datetime.now() - warned < timedelta(hours=1)
+        )
 
     def _pan_on_public_reply(self, message):
         """An agent's first answer to the customer is the first response.

@@ -21,6 +21,7 @@ from .common import HelpdeskCase
 
 MONDAY_9 = datetime(2026, 12, 7, 9, 0)
 NUMBER = count()
+PROGRAM = [{"Precedence": "bulk"}, {"Auto_Submitted": "auto-generated"}]
 COMMENT = {"message_type": "comment", "subtype_xmlid": "mail.mt_comment"}
 
 
@@ -531,14 +532,56 @@ class TestCloseInactive(ChaosCase):
         self.run_at(14)
         self.assertEqual(self.ticket.stage_id, self.stage_done)
 
+    def answer_warning(self, minutes, **headers):
+        warning = self.run_at(7)
+        moment = MONDAY_9 + timedelta(days=7, minutes=minutes)
+        with self.at(moment):
+            self.env.cr._now = moment
+            self.receive(In_Reply_To=warning.message_id, **headers)
+        self.run_at(14)
+
     def test_forwarder_on_the_warning(self):
         """What a customer wrote through a forwarder keeps the ticket open."""
-        warning = self.run_at(7)
-        with self.at(MONDAY_9 + timedelta(days=8)):
-            self.env.cr._now = MONDAY_9 + timedelta(days=8)
-            self.receive(Precedence="bulk", In_Reply_To=warning.message_id)
-        self.run_at(14)
-        self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+        for number, headers in enumerate(PROGRAM):
+            with self.subTest(headers), self.env.cr.savepoint() as savepoint:
+                self.answer_warning(90 + number, **headers)
+                self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+                savepoint.rollback()
+            self.env.invalidate_all()
+
+    def test_answer_at_once_on_the_warning(self):
+        """Nobody types that fast: an out-of-office that does not say it is one."""
+        for number, headers in enumerate(PROGRAM):
+            with self.subTest(headers), self.env.cr.savepoint() as savepoint:
+                self.answer_warning(1 + number, **headers)
+                self.assertEqual(self.ticket.stage_id, self.stage_done)
+                savepoint.rollback()
+            self.env.invalidate_all()
+
+    def test_customer_writes_while_the_job_runs(self):
+        """The rest of a long run looks again, also at what is gone by then."""
+        gone, last = self.open_ticket(MONDAY_9), self.open_ticket(MONDAY_9)
+        others = gone | last
+        with self.at(MONDAY_9):
+            others.stage_id = self.stage_awaiting
+        first, second, third = self.env["helpdesk.ticket"].search(
+            [("id", "in", (self.ticket | others).ids)]
+        )
+        self.patch(helpdesk_close_inactive, "BATCH", 1)
+        Team = self.env.registry["helpdesk.ticket.team"]
+        close = Team._pan_close_inactive
+
+        def closes(team, ticket):
+            self.env.cr._now = MONDAY_9 + timedelta(days=15)
+            second.message_post(body="Still broken", message_type="comment")
+            third.unlink()
+            return close(team, ticket)
+
+        self.patch(Team, "_pan_close_inactive", closes)
+        self.run_at(15)
+        self.assertEqual(first.stage_id, self.stage_done)
+        self.assertEqual(second.stage_id, self.stage_awaiting)
+        self.assertFalse(third.exists())
 
     def test_warned_before_the_upgrade(self):
         """The job did not write down whom it warned."""

@@ -32,7 +32,7 @@ class HelpdeskTicketTeam(models.Model):
             cron._commit_progress(remaining=len(due))
         for start in range(0, len(due), BATCH):
             batch = due[start : start + BATCH]
-            for team, ticket, days_left in batch:
+            for team, ticket, days_left in self._pan_still_due(batch):
                 try:
                     with self.env.cr.savepoint():
                         if days_left > 0:
@@ -51,15 +51,28 @@ class HelpdeskTicketTeam(models.Model):
             self.env.ref("mail.ir_cron_mail_scheduler_action")._trigger()
         return result
 
-    def _pan_inactive_due(self):
-        """What the job does now: (team, ticket, days left), closing at zero."""
+    def _pan_still_due(self, batch):
+        """What is left of it now: somebody may have written since the job began."""
+        self.env.invalidate_all()
+        per_team = {}
+        for team, ticket, _days_left in batch:
+            per_team.setdefault(team, []).append(ticket.id)
+        return [
+            job for team, ids in per_team.items() for job in team._pan_inactive_due(ids)
+        ]
+
+    def _pan_inactive_due(self, only=None):
+        """What the job does now: (team, ticket, days left), closing at zero.
+
+        `only`: look at the tickets with these ids and no others.
+        """
         now = fields.Datetime.now()
         closing = self.inactive_tickets_day_limit_closing
         warning = self.inactive_tickets_day_limit_warning
         if closing <= 0 or not self.closing_ticket_stage:
             return []
         due = []
-        for ticket, since in self._pan_untouched_tickets(now):
+        for ticket, since in self._pan_untouched_tickets(now, only):
             days = (now - since) / timedelta(days=1)
             warned = ticket.pan_inactive_warned_date
             if days >= closing or (
@@ -68,7 +81,7 @@ class HelpdeskTicketTeam(models.Model):
                 due.append((self, ticket, max(closing - days, 0)))
         return due
 
-    def _pan_untouched_tickets(self, now):
+    def _pan_untouched_tickets(self, now, only=None):
         """Of this team, each with since when nobody did or wrote anything."""
         limits = (
             self.inactive_tickets_day_limit_warning,
@@ -85,6 +98,8 @@ class HelpdeskTicketTeam(models.Model):
                 now - timedelta(days=min(d for d in limits if d > 0)),
             ),
         ]
+        if only is not None:
+            domain.append(("id", "in", only))
         if self.ticket_category_ids:
             domain.append(("category_id", "in", self.ticket_category_ids.ids))
         tickets = self.env["helpdesk.ticket"].search(domain)
