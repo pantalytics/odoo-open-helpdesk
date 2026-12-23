@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.fields import Domain
 from odoo.tools import email_split, parse_contact_from_email
@@ -44,6 +46,21 @@ class HelpdeskTicket(models.Model):
         compute="_compute_pan_partner_phone",
         store=True,
         readonly=False,
+    )
+
+    pan_merged_into_id = fields.Many2one(
+        "helpdesk.ticket",
+        string="Merged into",
+        copy=False,
+        readonly=True,
+        index="btree_not_null",
+        groups="base.group_user",
+    )
+    pan_inactive_warned_date = fields.Datetime(
+        string="Warned about closing on",
+        copy=False,
+        readonly=True,
+        groups="base.group_user",
     )
 
     # A customer may read their ticket, over RPC any field of it. These are ours.
@@ -111,22 +128,50 @@ class HelpdeskTicket(models.Model):
                 if not vals.get("stage_id"):
                     vals.pop("stage_id", None)
         tickets = super().create(vals_list)
-        for ticket in tickets.sudo():
+        tickets._pan_assign()
+        return tickets
+
+    def _pan_assign(self):
+        """Hand out what nobody is assigned to, the way its team does that."""
+        for ticket in self.sudo():
             if ticket.team_id and not ticket.user_id and not ticket.closed:
-                user = ticket.team_id._pan_next_assignee()
+                user = ticket.team_id._pan_next_assignee(ticket.company_id)
                 if user:
                     ticket.user_id = user
-        return tickets
 
     def write(self, vals):
         if "stage_id" in vals:
             # In the cache before: who hands the ticket over does not see its SLAs after.
             self.sudo().mapped("ticket_sla_ids")
+            stage = self.env["helpdesk.ticket.stage"].browse(vals["stage_id"])
+            if stage and not stage.sudo().closed:
+                # Open again: the portal shows the buttons to close by this date.
+                vals = {"closed_date": False, **vals}
+        moved = self.sudo().browse()
+        if vals.get("team_id") and not vals.get("user_id"):
+            # The form empties the assignee itself when the team changes.
+            moved = self.sudo().filtered(lambda t: t.team_id.id != vals["team_id"])
         result = super().write(vals)
+        moved._pan_assign()
         if SLA_FIELDS & vals.keys():
             for ticket in self.sudo().filtered(lambda t: not t.closed):
                 ticket.refresh_sla()
         return result
+
+    def _pan_who_acts(self):
+        """Who is asked to look at this ticket: the assignee, else the team leader,
+        else a member. Not somebody who left, no longer works in the helpdesk, or
+        works for other companies than the ticket's."""
+        ticket = self.sudo()
+        team = ticket.team_id
+        for user in (*ticket.user_id, *team.user_id, *team.user_ids):
+            if (
+                user.active
+                and ticket.company_id <= user.company_ids
+                and user.has_group("helpdesk_mgmt.group_helpdesk_user_own")
+            ):
+                return user
+        return self.env["res.users"]
 
     def refresh_sla(self):
         """ "Set SLA", for an agent too.
@@ -250,9 +295,23 @@ class HelpdeskTicket(models.Model):
         if not msg.get("author_id") and "partner_name" not in custom_values:
             name, email = parse_contact_from_email(msg.get("email_from") or "")
             custom_values["partner_name"] = name or email
+        team = self.env["helpdesk.ticket.team"].browse(custom_values.get("team_id"))
+        team = team.sudo()
+        company = self.env["res.partner"].browse(msg.get("author_id")).sudo().company_id
+        members = team.user_ids.filtered(lambda user: user.active and not user.share)
+        if company and not team.company_id and company in members.company_ids:
+            # A team of every company: the ticket is for the customer's, when
+            # somebody in the team can open it there.
+            custom_values.setdefault("company_id", company.id)
         ticket = super().message_new(msg, custom_values=custom_values)
         ticket._pan_apply_triage()
         return ticket
+
+    @api.private
+    def message_update(self, msg, update_vals=None):
+        """Updating a ticket asks for edit rights. An answer by mail does it from
+        message_process."""
+        return super().message_update(msg, update_vals=update_vals)
 
     def _pan_apply_triage(self):
         """Let an assistant (AI) fill in what it can. Empty by default."""
@@ -269,7 +328,35 @@ class HelpdeskTicket(models.Model):
         self.check_access("write")
         return self.env["pan.helpdesk.assistant"]._suggest_reply(self)
 
+    def _pan_merged_target(self):
+        """The ticket this one goes on in, also when that one was merged later. Not
+        when somebody took it out of the archive to go on with it."""
+        ticket = seen = self.sudo()
+        while (
+            not ticket.active
+            and ticket.pan_merged_into_id
+            and ticket.pan_merged_into_id not in seen
+        ):
+            ticket = ticket.pan_merged_into_id
+            seen |= ticket
+        return ticket
+
     # Mail out
+
+    def _notify_get_reply_to_batch(self, defaults=None, author_ids=None):
+        """Also a mail from a template is answered to the team's address. OCA does it
+        for what an agent writes. An answer that lost its headers on the way is a new
+        ticket there, and is refused at the catchall."""
+        result = super()._notify_get_reply_to_batch(
+            defaults=defaults, author_ids=author_ids
+        )
+        for ticket in self.sudo().filtered("team_id"):
+            team = ticket.team_id
+            result[ticket.id] = team._notify_get_reply_to(
+                default=(defaults or {}).get(ticket.id, False),
+                author_id=(author_ids or {}).get(ticket.id, False),
+            )[team.id]
+        return result
 
     def _track_template(self, tracking):
         """No mail to nobody, as for a customer without an address: it could only fail.
@@ -280,7 +367,15 @@ class HelpdeskTicket(models.Model):
             or not self[0]._pan_has_recipient(res["stage_id"][0])
         ):
             del res["stage_id"]
+        if "stage_id" in res and self.env.context.get("pan_queue_mail"):
+            template, options = res["stage_id"]
+            res["stage_id"] = (template, {**options, "force_send": False})
         return res
+
+    def _send_ticket_rating_mail(self, force_send=False):
+        """From a job the mails wait in the queue: one that dies has sent nothing."""
+        queued = self.env.context.get("pan_queue_mail")
+        return super()._send_ticket_rating_mail(force_send=force_send and not queued)
 
     def _pan_has_recipient(self, template):
         names = ("email_to", "email_cc", "partner_to")
@@ -293,10 +388,25 @@ class HelpdeskTicket(models.Model):
         if self.env.context.get("pan_as_note"):
             kwargs["subtype_id"] = self.env.ref("mail.mt_note").id
         message = super().message_post(**kwargs)
+        if message and self._pan_nobody_wrote():
+            message.sudo().pan_automatic = True
         if len(self) == 1 and message:
             self._pan_on_public_reply(message)
             self._pan_on_outside_message(message)
         return message
+
+    def _pan_nobody_wrote(self):
+        """An out-of-office answer, which keeps no ticket open.
+
+        Some say no more than that a program sent them, as what a customer wrote does
+        behind a forwarder. An answer nobody typed comes at once: only right after the
+        warning is such a mail taken for one.
+        """
+        kind = self.env.context.get("pan_automatic_mail")
+        warned = len(self) == 1 and self.sudo().pan_inactive_warned_date
+        return kind == "reply" or bool(
+            kind and warned and fields.Datetime.now() - warned < timedelta(hours=1)
+        )
 
     def _pan_on_public_reply(self, message):
         """An agent's first answer to the customer is the first response.
@@ -362,14 +472,23 @@ class HelpdeskTicket(models.Model):
             or automatic == "reply"
             or message.message_type not in ("comment", "email")
             or message.subtype_id != self.env.ref("mail.mt_comment")
-            or not team.autoupdate_ticket_stage
-            or ticket.stage_id not in team.autopupdate_src_stage_ids
             or ours
+        ):
+            return
+        if (
+            not automatic
+            and not ticket.active
+            and ticket == ticket._pan_merged_target()
+        ):
+            ticket.active = True  # nobody reads it in the archive
+        if (
+            not team.autoupdate_ticket_stage
+            or ticket.stage_id not in team.autopupdate_src_stage_ids
         ):
             return
         theirs = author.commercial_partner_id
         customer = theirs and theirs == ticket.commercial_partner_id
-        user = ticket.user_id or team.user_id or team.user_ids[:1]
+        user = ticket._pan_who_acts()
         if (customer and not automatic) or not user:
             ticket.stage_id = team.autopupdate_dest_stage_id or ticket.stage_id
             return

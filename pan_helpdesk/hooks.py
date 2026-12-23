@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import datetime, timedelta
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -18,12 +20,24 @@ def post_init_hook(env):
     companies = env["res.company"].with_context(active_test=False).search([])
     companies.helpdesk_mgmt_ticket_auto_assign = False
     announce_old_breaches(env)
+    keep_old_inactive_warnings(env)
     everything = {"active_test": False}
     if not any(
         env[model].with_context(**everything).search_count([], limit=1)
         for model in ("helpdesk.ticket.team", "helpdesk.ticket")
     ):
         first_setup(env)
+
+
+def uninstall_hook(env):
+    """The team, its address and its SLAs are the company's by now: they stay, and
+    mail to the team still becomes a ticket."""
+    names = ["team_support", "team_support_mail_alias"]  # Odoo names the alias
+    for xml_id, *_rest in SLAS:
+        names += [f"sla_{xml_id}_response", f"sla_{xml_id}_resolution"]
+    env["ir.model.data"].search(
+        [("module", "=", "pan_helpdesk"), ("name", "in", names)]
+    ).unlink()
 
 
 def announce_old_breaches(env):
@@ -35,6 +49,36 @@ def announce_old_breaches(env):
     )
     Line.search(late).write({"pan_warned": True, "pan_breach_notified": True})
     Line.search([("pan_warning_date", "<=", now)]).write({"pan_warned": True})
+
+
+def keep_old_inactive_warnings(env):
+    """The job warned on one calendar day and did not write that down. A ticket that
+    was past that day when it last ran has had its warning."""
+    cron = env.ref(
+        "helpdesk_ticket_close_inactive.ir_cron_close_inactive_tickets",
+        raise_if_not_found=False,
+    )
+    if not cron or not cron.lastcall:
+        return
+    teams = env["helpdesk.ticket.team"].search([("close_inactive_tickets", "=", True)])
+    for team in teams:
+        days = timedelta(days=team.inactive_tickets_day_limit_warning)
+        if not days:
+            continue
+        tickets = env["helpdesk.ticket"].search(
+            [
+                ("team_id", "=", team.id),
+                ("stage_id", "in", team.ticket_stage_ids.ids),
+                ("pan_inactive_warned_date", "=", False),
+                ("last_stage_update", "<=", cron.lastcall - days + timedelta(days=1)),
+            ]
+        )
+        for ticket in tickets:
+            day = ticket.last_stage_update.date() + days
+            if day <= cron.lastcall.date():
+                ticket.pan_inactive_warned_date = datetime.combine(
+                    day, cron.lastcall.time()
+                )
 
 
 def first_setup(env):

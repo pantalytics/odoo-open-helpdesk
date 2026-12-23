@@ -49,11 +49,47 @@ class HelpdeskTicketSla(models.Model):
             record.hours += record.sla_id.pan_minutes / 60
         return result
 
+    # Working hours without any hour in them give no deadline. OCA compares it all
+    # the same, and then no ticket of the team opens and no mail becomes one.
+
+    # The same without working hours: the ticket has no team, or its team has none.
+
+    @api.depends("hours", "consumed_time", "ticket_id", "last_state_date", "state")
+    def _compute_deadline(self):
+        timed = self.filtered(lambda line: line.ticket_id.team_id.resource_calendar_id)
+        for line in self - timed:
+            settled = line.state in ("accomplished", "expired")
+            line.deadline = settled and line.deadline
+        return super(HelpdeskTicketSla, timed)._compute_deadline()
+
+    @api.depends("state", "deadline")
+    def _compute_expired(self):
+        timeless = self.filtered(lambda line: not line.deadline)
+        for line in timeless:
+            line.expired = line.state == "expired"
+        return super(HelpdeskTicketSla, self - timeless)._compute_expired()
+
+    @api.depends("state", "deadline")
+    def _compute_color(self):
+        timeless = self.filtered(lambda line: not line.deadline)
+        timeless.color = 0
+        return super(HelpdeskTicketSla, self - timeless)._compute_color()
+
     def _stage_recompute(self):
         """Also when the same change took the ticket out of the user's sight."""
         self = self.sudo()
-        result = super()._stage_recompute()
         stage = self.ticket_id.stage_id
+        result = None
+        if self.ticket_id.team_id.resource_calendar_id:
+            result = super()._stage_recompute()
+        elif self.state != "expired":
+            if stage in self.sla_id.ignore_stage_ids:
+                self.state = "on_hold"
+            elif stage.sequence >= self.expected_stage_id.sequence:
+                self.state = "accomplished"
+            else:
+                self.state = "in_progress"
+            self.last_state_date = fields.Datetime.now()
         if stage.sequence < self.expected_stage_id.sequence:
             self.pan_reached_date = False
         elif not self.pan_reached_date and stage not in self.sla_id.ignore_stage_ids:
@@ -165,7 +201,7 @@ class HelpdeskTicketSla(models.Model):
             body=Markup("<p><strong>%s</strong></p><p>%s</p>") % (summary, note),
             subtype_xmlid="mail.mt_note",
         )
-        user = ticket.user_id or ticket.team_id.user_id
+        user = ticket._pan_who_acts()
         if user and not ticket.closed:
             ticket.activity_schedule(
                 "mail.mail_activity_data_todo",

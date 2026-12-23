@@ -17,6 +17,8 @@ class HelpdeskTicketMerge(models.TransientModel):
         tickets = self.ticket_ids
         if not self.create_new_ticket:
             tickets |= self.dst_ticket_id
+        if len(tickets) < 2:
+            raise UserError(self.env._("Choose at least two tickets to merge."))
         tickets.check_access("write")
         self.dst_helpdesk_team_id.check_access("read")
         if self._pan_customers(tickets) > 1:
@@ -74,6 +76,7 @@ class HelpdeskTicketMerge(models.TransientModel):
         """The new ticket is there and nobody heard of it yet: give it its customer."""
         if self.create_new_ticket:
             self._pan_set_customer(merged_tickets)
+        merged_tickets.pan_merged_into_id = self.dst_ticket_id
         return super()._merge_followers(merged_tickets)
 
     def _pan_set_customer(self, merged_tickets):

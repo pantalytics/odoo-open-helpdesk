@@ -1,0 +1,189 @@
+# Scenarios
+
+What people do with this helpdesk, and what goes wrong while they do it. The last
+column says how each was run:
+
+- `unit`: an Odoo test in `pan_helpdesk/tests/`, run by `tools/ci_test.sh`
+- `http`: an Odoo test that opens the pages, same place
+- `browser`: `tools/e2e/run.cjs`, with the number of the check
+- `hand`: run once on a lab database (December 2026), not kept as a script
+- `✗`: does not do what is expected, or nobody ran it, with the reason
+
+The browser checks need Node with Playwright and a database you can throw away, with
+demo data and `admin`/`admin`:
+`BASE=http://127.0.0.1:8069 DB=mydb node tools/e2e/run.cjs`. Exit code 1 when one fails.
+
+## Mail in
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| E01 | Customer | Mails the team's address | One ticket of that team, stage New, channel Email | unit `test_mail_to_the_team_address_is_a_ticket` |
+| E02 | Customer | Answers the acknowledgement | Same ticket | unit same |
+| E03 | Customer | Answers, and the mail program drops the headers | Goes to the team's address: a new ticket, not refused | unit `test_acknowledgement_is_answered_to_the_team` |
+| E04 | Customer | Empty subject, or only spaces | Ticket "No Subject" | unit `test_odd_mails_are_tickets` |
+| E05 | Customer | Subject of 5000 characters | Ticket | unit same |
+| E06 | Customer | HTML, emoji or Hebrew in subject and name | Text, never HTML | unit same |
+| E07 | Unknown sender | No From, or one that is no address | Ticket without a contact | unit same |
+| E08 | Scanner | A mail that is only a PDF | Ticket | unit same |
+| E09 | Customer | Empty body | Ticket | unit same |
+| E10 | Customer | Broken UTF-8 or a NUL byte | Ticket | hand |
+| E11 | Customer | A character set that does not exist | Ticket | ✗ Odoo's mail parser stops with an error, on every app |
+| E12 | Customer | Attachments: empty, broken, `../` or HTML in the name | Kept, as files of the ticket | unit `test_strange_attachments` |
+| E13 | Customer | 12 MB attachment | Kept | hand |
+| E14 | Mail server | Delivers the same mail twice | One ticket | unit `test_the_same_mail_twice_is_one_ticket` |
+| E15 | A robot | 25 mails in a row from one address | 20 tickets, then it stops | unit `test_flood_of_one_sender_stops` |
+| E16 | Mail server | Bounce from MAILER-DAEMON | No ticket | hand |
+| E17 | A program | `Auto-Submitted` or `Precedence: bulk` | Ticket, no acknowledgement: no mail loop | unit `test_no_acknowledgement_to_a_program` |
+| E18 | Customer | Out-of-office on a waiting ticket | Stays where it is | unit `test_automatic_mail_reopens_nothing` |
+| E19 | Customer | Team in Cc, a colleague of ours in it too | Ticket, the colleague follows | unit `test_team_in_cc` |
+| E20 | Customer | One mail to two teams | A ticket for each | hand |
+| E21 | Colleague | Forwards a customer's mail to the team | Ticket, with the colleague as contact | hand |
+| E22 | Customer | Answers a mail of a ticket that was merged | On the ticket that is left | unit `test_answer_on_a_merged_ticket` |
+| E23 | Customer of company B | Mails a team of every company | Ticket of company B when a member works there, else as any other; who gets it can open it | unit `test_customer_of_another_company` |
+| E24 | Customer | Mails a team that is archived | Still a ticket | hand |
+| E25 | Customer | Mails a team whose working hours have no hours | Ticket, SLA without a deadline | unit `test_working_hours_without_hours` |
+| E26 | Stranger | Answers a closed ticket | Does not reopen, one activity | unit `test_somebody_else_answers_a_closed_ticket` |
+| E27 | Customer | Answers an archived ticket | Out of the archive, with the answer; an out-of-office leaves it there | unit `test_answer_on_an_archived_ticket` |
+| E28 | Mail gateway, customer, employee | Update a ticket over the API | Updating a ticket asks for edit rights; an answer by mail still works | unit `test_updating_a_ticket_asks_for_edit_rights` |
+
+## Working on tickets
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| T01 | Agent | Opens Helpdesk | The queue | browser A01 |
+| T02 | Agent | New ticket by phone, double click on save | One ticket, own team | browser A02 |
+| T03 | Agent | Saves without a title | Says what is missing, nothing saved | browser A03 |
+| T04 | Agent | Goes back with half a ticket | Nothing left behind | browser A04 |
+| T05 | Agent | HTML, emoji, right-to-left in the title | Shown as text | browser A05 |
+| T06 | Agent | First reply | New becomes In Progress, first response stamped | browser A06, unit `test_agent_reply_is_the_first_response` |
+| T07 | Agent | Two tabs on one ticket, a change in each | Both kept | browser A10 |
+| T08 | Agent | Network gone while saving | What was typed stays, saved when it is back | browser A11 |
+| T09 | Agent | Saves a ticket somebody deleted | Said in words | browser A12 |
+| T10 | Agent | On a phone, 390 pixels | Fits, title and stage shown | browser A13 |
+| T11 | Agent | Moves a ticket to a team that assigns | Somebody of that team gets it, also when the form emptied the assignee | unit `test_ticket_that_moves_is_handed_out`, `test_team_changed_in_the_form` |
+| T22 | Agent | Empties Assigned user, same team | Stays empty | unit `test_team_changed_in_the_form` |
+| T23 | Agent | Takes the team off a ticket, or one without working hours | Saved, no deadline | unit `test_no_working_hours_at_all` |
+| T12 | Agent | Moves a ticket that has an assignee | Assignee stays | unit `test_handing_over_a_ticket` |
+| T13 | Agent | Reopens a closed ticket | No closed date, customer can close again | unit `test_open_again_is_not_closed`, browser P10 |
+| T14 | Agent | Opens a ticket of another company by its address | Not shown | browser O02 |
+| T15 | Agent | Another language | Works | browser O01, O03 |
+| T16 | Agent | Another language: all words in it | Translated | ✗ no translations in this module and few in OCA's |
+| T17 | Agent | Looks for Configuration | Not there | browser A14 |
+| T18 | Agent | Queue with no ticket in it | Empty list, no error | browser O01 |
+| T19 | Agent | Queue of 5000 tickets | Opens within a few seconds | hand, 3.5 s |
+| T20 | Agent | Copies a ticket | New ticket, clocks start again | hand |
+| T21 | Two agents | Change the same field at once | Last one wins | ✗ not run: Odoo's own behaviour |
+
+## Merging
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| G01 | Agent | Merges two tickets, double click | One left, one note, the other archived | browser A09 |
+| G02 | Agent | Esc in the dialog | Nothing merged | browser A09 |
+| G03 | Agent | Selects one ticket | Refused in words, no mail | browser A08, unit `test_merge_needs_two` |
+| G04 | Agent | Tickets of two customers | Refused in words | unit `test_merge_is_of_one_customer` |
+| G05 | Agent | Into a new ticket | Keeps the customer | unit `test_merge_into_a_new_ticket_keeps_the_customer` |
+| G06 | Customer | Gets mail about it | One | unit `test_merge_mails_the_customer_once` |
+| G07 | Customer | Opens the link to the merged ticket | The ticket that is left | http `test_link_to_a_merged_ticket`, browser P11 |
+| G08 | Another customer | Opens that link | Sees nothing | http same |
+| G09 | Agent | Takes the merged ticket out of the archive | Answers go to it again | unit `test_answer_on_a_merged_ticket` |
+| G10 | Agent | Opens the merged ticket in the archive | Merged into, with the ticket that is left | unit same |
+
+## SLA clocks
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| S01 | Agent | Ticket outside working hours | Counts from the next opening | unit `test_deadlines_follow_working_hours` |
+| S02 | Agent | Over Easter Monday and the change to summer time | The right hour | unit `test_summer_time_and_a_holiday` |
+| S03 | Agent | Over the change to winter time | The right hour | hand |
+| S04 | Agent | Ticket waits for the customer | Clock stands still | unit `test_time_on_hold_stays_off_the_clock` |
+| S05 | Agent | Another priority, team or category | The SLAs that go with it | unit `test_sla_follows_the_priority` |
+| S06 | Agent | To a team without SLAs | No SLAs | unit `test_sla_goes_with_a_team_that_has_none` |
+| S07 | Job | Warns, then marks the breach, runs twice | One activity each | unit `test_warning_then_breach` |
+| S08 | Job | Assignee left the company | Leader or a member gets it | unit `test_breach_of_somebody_who_left` |
+| S09 | Job | Nobody assigned, no leader | A member gets it | unit `test_breach_with_nobody_but_a_member` |
+| S10 | Agent | Answers late, then reopens | Late stays late | unit `test_late_answer_stays_late` |
+| S11 | Agent | Late ticket in queue and form | Red, and says so | browser A07 |
+| S12 | Manager | New SLA with only name and stage | 8 hours, not zero | browser M01, unit `test_new_sla_has_time` |
+| S13 | Manager | Filter on a field that is gone later | Ticket still comes in | ✗ it does not; needs a removed module and a filter on its field |
+| S14 | Job | 5000 open tickets | Done in seconds | hand, 1 s |
+
+## Assignment
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| D01 | Team | In turn | Each member in turn | unit `test_in_turn` |
+| D02 | Team | Fewest open | That one | unit `test_fewest_open` |
+| D03 | Member | Is on leave | Skipped until back, also in the weekend before it and early on its first morning | unit `test_member_on_leave_is_skipped`, `test_leave_that_starts_when_the_team_opens` |
+| D08 | Member | Works part-time | Skipped on a day without hours left | unit `test_part_time_member` |
+| D04 | All members | Are on leave | Somebody gets it all the same | unit same |
+| D05 | Member | Archived | Gets nothing | unit `test_member_who_left_gets_nothing` |
+| D06 | Team | No members left | Ticket stays unassigned | unit same |
+| D07 | Archived colleague | Still has open tickets | Somebody is told | ✗ only at the next warning or answer |
+
+## Customer portal
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| P01 | Customer | Double click on Submit | One ticket | browser P01 |
+| P02 | Customer | Refreshes after it | No second one | browser P02 |
+| P03 | Customer | On a phone | Fits, shows the number | browser P03 |
+| P04 | Customer | Empty form | Not sent | browser P04 |
+| P05 | Customer | Subject of spaces | "No Subject" | browser P05, http `test_subject_of_spaces_gets_a_name` |
+| P06 | Customer | HTML in subject and text | Text | browser P06 |
+| P07 | Customer | Empty file, odd name, two files | Kept | browser P07 |
+| P08 | Customer | 20 MB file | Kept | hand |
+| P09 | Customer | Other customer's ticket by its number | Not shown, not closed | browser P08, http `test_customer_sees_own_tickets_only` |
+| P10 | Customer | Guesses a token, posts on it, reads over the API | Refused | hand |
+| P11 | Customer | Types a close link by hand | A page, no error | browser P09, http `test_close_link_somebody_typed` |
+| P12 | Customer | Types nonsense after `/my/tickets?sortby=` | A page | ✗ error page from OCA's list, only by typing |
+| P13 | Customer | Closes the ticket | Closed, button gone | browser P10 |
+| P14 | Customer | Message, double click on Send | One message | browser P12 |
+| P15 | Customer | Ticket of a team customers do not see | Not in the portal, not by link | http `test_team_customers_do_not_see` |
+| P16 | Visitor | Any of these pages | Sign in | hand |
+
+## Ratings
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| R01 | Customer | Rates by the link, no account | Kept | browser O04 |
+| R02 | Customer | Uses the link again | Second one counts, one rating | browser O05, http `test_rating_by_link` |
+| R03 | Another customer, signed in | Opens the link | No form | http same |
+| R04 | Customer | Rates a waiting ticket | Does not reopen it | unit `test_rating_reopens_nothing` |
+
+## Closing inactive tickets
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| C01 | Job | Runs daily, skips the day of the warning | One warning, a day later | unit `test_warned_once_then_closed_with_one_mail` |
+| C02 | Job | Runs twice on a day | One warning | unit same |
+| C03 | Job | Closes | One mail, not two | unit same |
+| C04 | Customer | Wrote yesterday | Not closed, counts from then | unit `test_customer_wrote_yesterday` |
+| C05 | Job | One ticket fails | The others are closed | unit `test_one_that_fails_does_not_stop_the_others` |
+| C06 | Job | Dies halfway | What it did stays, the next run does the rest, no double mails | unit `test_job_that_dies_does_it_again`, `test_large_backlog_takes_more_runs`, hand: killed in a run of 5000 |
+| C07 | Manager | Deletes the warning's template | No warning, no error | unit `test_warning_without_a_template` |
+| C08 | Job | 5000 due tickets, 50 per commit | Done over several runs, one mail per ticket | hand, with a cron worker |
+| C09 | Manager | Switches it on with years of old tickets | They get a warning first | ✗ closed at once, as in OCA |
+| C10 | Customer | Out-of-office on the warning, also one that only says a program sent it | Closes all the same | unit `test_out_of_office_on_the_warning`, `test_answer_at_once_on_the_warning` |
+| C11 | Manager | No stage to close in | No mail, ticket stays | unit `test_no_stage_to_close_in` |
+| C12 | Job | Warned the day before the upgrade | No second warning | unit `test_warned_before_the_upgrade` |
+| C13 | Customer behind a forwarder | Answers the warning an hour later or more | Stays open | unit `test_forwarder_on_the_warning` |
+| C14 | Customer | Writes while a long run is going | Stays open | unit `test_customer_writes_while_the_job_runs` |
+
+## Set-up, install and removal
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| I01 | Manager | Deletes working hours in use | Refused in words | browser M02, unit `test_what_the_clock_needs_cannot_go` |
+| I02 | Manager | Deletes a stage with tickets | Refused in words | browser M03 |
+| I03 | Manager | Deletes the stage of an SLA | Refused | unit `test_what_the_clock_needs_cannot_go` |
+| I04 | Manager | SLAs without working hours | Refused in words | browser M04, unit `test_sla_needs_working_hours` |
+| I05 | Manager | Hides a team from customers | Its place in the form goes too | browser M05 |
+| I06 | Manager | Opens dashboard, settings, teams, SLAs, report | No error | browser M06 to M10 |
+| I07 | Manager | Installs on an empty database | Team, address, SLAs | unit `test_install_gives_a_working_helpdesk` |
+| I08 | Manager | Installs where teams and tickets are | Theirs stay as they are | unit `test_install_over_a_helpdesk_in_use` |
+| I09 | Manager | `support@` is taken | Team without address | unit `test_address_that_is_taken` |
+| I10 | Manager | Upgrades from 19.0.1.4.1 with tickets | Same tickets, no warnings in the log | hand |
+| I11 | Manager | Uninstalls | Tickets, team, address and SLAs stay | hand, unit `test_uninstall_leaves_the_team` |
+| I12 | Manager | Installs again | Works, no second team | hand |
+| I13 | Manager | Ticket value in another currency | | ✗ tickets have no amounts |
