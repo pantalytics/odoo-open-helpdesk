@@ -277,8 +277,9 @@ class TestPortal(HttpCase):
             page = self.url_open(f"/rate/{token}/submit_feedback", data=data)
             self.assertEqual(page.status_code, 200)
         self.assertEqual(self.mine.rating_ids.mapped("rating"), [5])
+        self.assertIn("<textarea", self.url_open(f"/rate/{token}/5").text)
         self.authenticate("pan-portal-2", "pan-portal-2-pw")
-        self.assertNotIn("Submit", self.url_open(f"/rate/{token}/5").text)
+        self.assertNotIn("<textarea", self.url_open(f"/rate/{token}/5").text)
 
     def test_pages_of_the_portal_open(self):
         self.env["res.company"].search([]).write(

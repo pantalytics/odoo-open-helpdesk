@@ -215,6 +215,19 @@ class TestPeopleChaos(ChaosCase):
         leave.copy({"resource_id": here.resource_ids.id})
         self.assertTrue(self.open_ticket(MONDAY_9).user_id)
 
+    def test_member_who_left_gets_nothing(self):
+        left, here = self.user("lena"), self.user("mo")
+        self.team.write(
+            {
+                "pan_assign_method": "balanced",
+                "user_ids": [Command.set((left | here).ids)],
+            }
+        )
+        left.active = False
+        self.assertEqual(self.open_ticket(MONDAY_9).user_id, here)
+        here.active = False
+        self.assertFalse(self.open_ticket(MONDAY_9).user_id)
+
     def test_ticket_that_moves_is_handed_out(self):
         member = self.user("mo")
         other = self.env["helpdesk.ticket.team"].create(
@@ -346,6 +359,15 @@ class TestCloseInactive(ChaosCase):
             self.run_at(15)
         self.assertEqual(other.stage_id, self.stage_done)
         self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+
+    def test_job_that_dies_does_it_again(self):
+        """All of it is one transaction, mails included: they leave the queue later."""
+        with self.assertRaises(ZeroDivisionError), self.env.cr.savepoint():
+            self.run_at(14)
+            raise ZeroDivisionError
+        self.env.invalidate_all()
+        self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+        self.assertEqual(len(self.run_at(14)), 1)
 
     def test_warning_without_a_template(self):
         self.team.warning_inactive_mail_template_id = False

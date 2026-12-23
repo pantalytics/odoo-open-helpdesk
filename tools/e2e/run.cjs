@@ -56,6 +56,75 @@ async function data() {
     return d;
 }
 
+// Who does not see what: another company, another language, somebody without an account.
+async function others(d) {
+    const company = await d.admin.create("res.company", {name: `Second ${RUN}`});
+    const group = await d.admin.ref("helpdesk_mgmt.group_helpdesk_user");
+    const lang = await d.admin.ref("base.lang_nl");
+    await d.admin.call("res.lang", "write", [[lang], {active: true}]);
+    await d.admin.create("res.users", {
+        name: `else ${RUN}`,
+        login: `else-${RUN}`,
+        password: `else-${RUN}`,
+        lang: "nl_NL",
+        company_id: company,
+        company_ids: [[6, 0, [company]]],
+        group_ids: [[6, 0, [group]]],
+    });
+    const mine = await d.admin.get("res.users", (await d.admin.call("res.users", "search", [[["login", "=", "admin"]]]))[0], "company_id");
+    await d.admin.call("helpdesk.ticket.team", "write", [[d.team], {company_id: mine[0]}]);
+    const id = await d.ticket("Of the first");
+    const u = await open(`else-${RUN}`);
+    await check("O01", "an agent of another company, in Dutch: the queue without that ticket", async () => {
+        await u.go("odoo/helpdesk-queue");
+        await u.page.waitForSelector(".o_list_view"); // the first page in a new language is slow
+        const text = await u.page.innerText("body");
+        return !text.includes(`Of the first ${RUN}`);
+    });
+    await check("O02", "nor through its address", async () => {
+        await u.go(`odoo/helpdesk-queue/${id}`);
+        return !(await u.page.innerText("body")).includes(`Of the first ${RUN}`);
+    });
+    await check("O03", "and a new ticket there works", async () => {
+        await u.go("odoo/helpdesk-queue/new");
+        await u.page.locator(".o_field_widget[name=name] input, .o_field_widget[name=name] textarea").fill(`Tweede ${RUN}`);
+        await u.page.locator(".o_field_widget[name=description] .odoo-editor-editable").fill("Hallo");
+        await u.page.click(".o_form_button_save");
+        await u.settle();
+        const found = await d.admin.count(T, [["name", "=", `Tweede ${RUN}`]]);
+        return found === 1 || found;
+    });
+    await u.close();
+
+    const rated = await d.ticket("Rated", {user_id: d.agent});
+    const stage = await d.admin.create("helpdesk.ticket.stage", {
+        name: `Rate ${RUN}`,
+        team_ids: [[6, 0, [d.team]]],
+        rating_mail_template_id: await d.admin.ref("helpdesk_mgmt_rating.rating_ticket_email_template"),
+    });
+    await d.admin.call(T, "write", [[rated], {stage_id: stage}]);
+    const [rating] = await d.admin.call("rating.rating", "search_read", [[["res_model", "=", T], ["res_id", "=", rated]], ["access_token"]]);
+    const v = await open(null, {phone: true});
+    const rate = async (value, text) => {
+        await v.go(`rate/${rating.access_token}/${value}`);
+        await v.page.fill("textarea[name=feedback]", text);
+        await v.page.locator("form button[type=submit]").click();
+        await v.settle();
+    };
+    const given = () => d.admin.call("rating.rating", "search_read", [[["res_model", "=", T], ["res_id", "=", rated]], ["rating", "feedback"]]);
+    await check("O04", "rating by the link, without an account", async () => {
+        await rate(5, "Quick");
+        const all = await given();
+        return (all.length === 1 && all[0].rating === 5) || all;
+    });
+    await check("O05", "the link again: the second thought counts, still one rating", async () => {
+        await rate(1, "Broken again");
+        const all = await given();
+        return (all.length === 1 && all[0].rating === 1 && all[0].feedback.includes("again")) || all;
+    });
+    await v.close();
+}
+
 async function agent(d) {
     const u = await open(`agent-${RUN}`);
     const {page} = u;
@@ -381,6 +450,7 @@ async function customer(d) {
     await agent(d);
     await manager(d);
     await customer(d);
+    await others(d);
     await quit();
     done();
 })();
