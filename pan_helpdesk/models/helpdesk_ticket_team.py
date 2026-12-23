@@ -1,10 +1,64 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class HelpdeskTicketTeam(models.Model):
     _inherit = "helpdesk.ticket.team"
+
+    pan_assign_method = fields.Selection(
+        [
+            ("manual", "Manually"),
+            ("round_robin", "Each member in turn"),
+            ("balanced", "Member with the fewest open tickets"),
+        ],
+        string="Assign new tickets",
+        default="manual",
+        required=True,
+        help="Who gets a new ticket of this team that nobody is assigned to.",
+    )
+
+    pan_portal_visible = fields.Boolean(
+        string="Customers see its tickets",
+        default=True,
+        help="In the portal: customers find their tickets of this team there, "
+        "with the messages and files. Without it they only get the emails.",
+    )
+
+    @api.constrains("use_sla", "resource_calendar_id")
+    def _check_pan_working_hours(self):
+        """A deadline is counted on them, also for a ticket that comes by mail."""
+        for team in self:
+            if team.use_sla and not team.resource_calendar_id:
+                raise ValidationError(
+                    self.env._(
+                        "%s uses SLAs: choose its working hours.", team.display_name
+                    )
+                )
+
+    def _pan_next_assignee(self):
+        """The member a new ticket goes to, or no user when it is done by hand."""
+        self.ensure_one()
+        Users = self.env["res.users"]
+        members = self.user_ids.filtered(lambda u: u.active and not u.share)
+        if self.pan_assign_method not in ("round_robin", "balanced") or not members:
+            return Users
+        Ticket = self.env["helpdesk.ticket"].sudo().with_context(active_test=False)
+        domain = [("user_id", "in", members.ids)]
+        if self.pan_assign_method == "balanced":
+            domain += [("closed", "=", False), ("active", "=", True)]
+            load = dict(Ticket._read_group(domain, ["user_id"], ["__count"]))
+            return min(members, key=lambda u: (load.get(u, 0), u.id))
+        domain += [("team_id", "=", self.id), ("assigned_date", "!=", False)]
+        last = {
+            user: (date, ticket_id)
+            for user, date, ticket_id in Ticket._read_group(
+                domain, ["user_id"], ["assigned_date:max", "id:max"]
+            )
+        }
+        never = (fields.Datetime.from_string("1970-01-01 00:00:00"), 0)
+        return min(members, key=lambda u: (last.get(u, never), u.id))
 
     def pan_ticket_from_mail(self, msg_dict, custom_values=None):
         """Make a ticket of this team from a parsed mail.

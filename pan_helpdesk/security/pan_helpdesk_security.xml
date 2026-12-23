@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+    All of these are for everybody, so each holds on top of the rules per group.
+
+    Tickets: which ones are a customer's is the portal rule, of which teams they see
+    them is this one.
+    -->
+    <record id="helpdesk_ticket_rule_portal_team" model="ir.rule">
+        <field name="name">Customers: tickets of teams they can see</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket" />
+        <field
+            name="domain_force"
+        >['|', ('team_id', '=', False), ('team_id.pan_portal_visible', '=', True)] if user.share else [(1, '=', 1)]</field>
+    </record>
+    <record id="helpdesk_ticket_team_rule_portal" model="ir.rule">
+        <field name="name">Customers: teams they can see</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket_team" />
+        <field
+            name="domain_force"
+        >[('pan_portal_visible', '=', True)] if user.share else [(1, '=', 1)]</field>
+    </record>
+
+    <!-- Stages are set up by the helpdesk manager. -->
+    <record id="helpdesk_ticket_stage_rule_write" model="ir.rule">
+        <field name="name">Customers and visitors: stages are read only</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket_stage" />
+        <field name="perm_read" eval="False" />
+        <field
+            name="domain_force"
+        >[(0, '=', 1)] if user.share else [(1, '=', 1)]</field>
+    </record>
+
+    <!--
+    SLAs are for who works in the helpdesk. Of the lines per ticket they see those of
+    the tickets they may read: models/helpdesk_ticket_sla.py.
+    -->
+    <record id="helpdesk_ticket_sla_rule" model="ir.rule">
+        <field name="name">SLAs of tickets: helpdesk users only</field>
+        <field name="model_id" ref="helpdesk_mgmt_sla.model_helpdesk_ticket_sla" />
+        <field
+            name="domain_force"
+        >[(1, '=', 1)] if user.has_group('helpdesk_mgmt.group_helpdesk_user_own') else [(0, '=', 1)]</field>
+    </record>
+    <record id="helpdesk_sla_rule" model="ir.rule">
+        <field name="name">SLA policies: helpdesk users only</field>
+        <field name="model_id" ref="helpdesk_mgmt_sla.model_helpdesk_sla" />
+        <field
+            name="domain_force"
+        >[(1, '=', 1)] if user.has_group('helpdesk_mgmt.group_helpdesk_user_own') else [(0, '=', 1)]</field>
+    </record>
+    <record id="helpdesk_sla_report_rule" model="ir.rule">
+        <field name="name">SLA report: tickets of the own companies</field>
+        <field name="model_id" ref="helpdesk_mgmt_sla.model_helpdesk_sla_report" />
+        <field
+            name="domain_force"
+        >[('ticket_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+</odoo>

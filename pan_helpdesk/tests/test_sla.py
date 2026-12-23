@@ -96,3 +96,29 @@ class TestSla(HelpdeskCase):
             self.ticket.stage_id = self.stage_done
         self.assertEqual(self.resolution.state, "accomplished")
         self.assertEqual(self.cron(datetime(2026, 12, 14, 12, 0)), "done")
+
+    def test_answered_late_leaves_the_next_deadline(self):
+        # Friday 17:00 passes without an answer: that SLA stays breached, but the
+        # queue then shows what is still to do, not a deadline nobody can meet.
+        self.cron(datetime(2026, 12, 11, 17, 30))
+        monday = datetime(2026, 12, 14, 9, 0)
+        with self.at(monday):
+            self.ticket.stage_id = self.stage_progress
+        self.assertEqual(self.response.state, "expired")
+        self.assertEqual(self.response.pan_reached_date, monday)
+        self.assertFalse(self.resolution.pan_reached_date)
+        self.assertEqual(self.ticket.pan_sla_deadline, self.resolution.deadline)
+
+    def test_minutes_count(self):
+        sla = self.env["helpdesk.sla"].create(
+            {
+                "name": "Response in 1h30",
+                "team_ids": self.team.ids,
+                "stage_id": self.stage_progress.id,
+                "hours": 1,
+                "pan_minutes": 30,
+            }
+        )
+        ticket = self.open_ticket(datetime(2026, 12, 11, 9, 0), priority="0")
+        line = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id == sla)
+        self.assertEqual(line.deadline, datetime(2026, 12, 11, 10, 30))

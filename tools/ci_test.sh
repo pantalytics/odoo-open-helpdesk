@@ -31,7 +31,7 @@ if [[ -z "$oca" ]]; then
 fi
 echo "OCA/helpdesk at $(git -C "$oca" rev-parse HEAD 2>/dev/null || echo unknown)"
 
-tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge"
+tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge,/helpdesk_mgmt_rating,/helpdesk_ticket_close_inactive,/helpdesk_ticket_partner_response"
 odoo_args=(-i pan_helpdesk --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
 
 if [[ -n "${ODOO_SRC:-}" ]]; then

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pan.helpdesk</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='helpdesk_mgmt']/block[1]" position="before">
+                <field name="pan_no_first_setup" invisible="1" />
+                <div
+                    class="alert alert-info mx-3 mt-3"
+                    role="status"
+                    invisible="not pan_no_first_setup"
+                >
+                    Helpdesk Pro made no Support team, SLAs or acknowledgement here, because this helpdesk already had teams or tickets (or somebody deleted them since). To send customers an acknowledgement, choose "Helpdesk: ticket received" as Email Template on your first stage.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

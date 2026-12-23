@@ -82,6 +82,36 @@ class TestMailToTicket(HelpdeskCase):
             1,
         )
 
+    def test_no_acknowledgement_to_a_program(self):
+        """Two programs would answer each other for ever. The ticket is there."""
+        marked = (
+            "Auto-Submitted: auto-generated",
+            "Auto-Submitted: auto-replied",
+            "Precedence: bulk",
+            "Precedence: junk",
+            "Precedence: List",
+        )
+        for number, header in enumerate((*marked, "Auto-Submitted: no", "X-Any: 1")):
+            msg_id = f"program-{number}"
+            ticket_id = self.receive(msg_id=msg_id, extra=f"{header}\n")
+            ticket = self.env["helpdesk.ticket"].browse(ticket_id)
+            self.assertEqual(ticket.team_id, self.team, header)
+            self.assertEqual(ticket.stage_id, self.stage_new, header)
+            self.env.cr.precommit.run()
+            mails = self.env["mail.mail"].search(
+                [("model", "=", "helpdesk.ticket"), ("res_id", "=", ticket.id)]
+            )
+            self.assertEqual(bool(mails), header not in marked, header)
+
+    def test_stranger_is_greeted_by_name(self):
+        raw = MAIL.format(subject="Hi", msg_id="new", extra="", body="Hello.")
+        raw = raw.replace("Ada Customer <ada@", "Noor New <noor@")
+        ticket = self.env["helpdesk.ticket"].browse(
+            self.env["mail.thread"].message_process(False, raw)
+        )
+        self.assertFalse(ticket.partner_id)
+        self.assertEqual(ticket.partner_name, "Noor New")
+
     def test_agent_reply_is_the_first_response(self):
         ticket = self.open_ticket(MONDAY_9)
         response = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id.hours == 8)

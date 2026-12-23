@@ -71,13 +71,6 @@
         <field name="model">helpdesk.ticket</field>
         <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_view_search" />
         <field name="arch" type="xml">
-            <filter name="unassigned" position="before">
-                <filter
-                    string="My tickets"
-                    name="pan_mine"
-                    domain="[('user_id', '=', uid)]"
-                />
-            </filter>
             <filter name="open" position="after">
                 <separator />
                 <filter
@@ -93,9 +86,23 @@
                 <filter
                     string="Due today"
                     name="pan_due_today"
-                    domain="[('pan_sla_deadline', '&lt;=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"
+                    domain="[('pan_sla_status', '!=', 'breached'), ('pan_sla_deadline', '&lt;=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"
                 />
             </filter>
+        </field>
+    </record>
+
+    <record id="helpdesk_ticket_form_sla" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.sla.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sla.inherit_helpdesk_ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='refresh_sla']" position="attributes">
+                <attribute name="invisible">sla_fits or not id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ticket_sla_ids']/.." position="attributes">
+                <attribute name="groups">base.group_user</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -116,14 +123,50 @@
                 <div
                     class="alert alert-warning"
                     role="alert"
+                    groups="base.group_user"
                     invisible="pan_sla_status != 'at_risk'"
                 >
                     This ticket is close to its SLA deadline:
                     <field name="pan_sla_deadline" widget="remaining_days" class="d-inline" />.
                 </div>
             </xpath>
+            <xpath expr="//h1/field[@name='number']" position="attributes">
+                <attribute name="invisible">not id</attribute>
+            </xpath>
+            <xpath expr="//h2/field[@name='name']" position="attributes">
+                <attribute name="placeholder">e.g. The printer does not start</attribute>
+            </xpath>
+            <!-- A reply can change the stage, so the form shows it. -->
+            <chatter position="attributes">
+                <attribute name="reload_on_post">True</attribute>
+            </chatter>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="pan_first_response_date" invisible="not pan_first_response_date" />
+            </xpath>
+            <xpath expr="//field[@name='partner_email']" position="after">
+                <field name="pan_partner_phone" widget="phone" />
+            </xpath>
+            <xpath expr="//page[@name='other_info']" position="before">
+                <page
+                    string="SLA"
+                    name="pan_sla"
+                    invisible="not ticket_sla_ids"
+                    groups="base.group_user"
+                >
+                    <field name="ticket_sla_ids" readonly="1">
+                        <list
+                            decoration-danger="expired"
+                            decoration-success="state == 'accomplished'"
+                        >
+                            <field name="expired" column_invisible="1" />
+                            <field name="sla_id" string="SLA" />
+                            <field name="expected_stage_id" string="Reach stage" />
+                            <field name="deadline" />
+                            <field name="pan_reached_date" />
+                            <field name="state" widget="badge" />
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

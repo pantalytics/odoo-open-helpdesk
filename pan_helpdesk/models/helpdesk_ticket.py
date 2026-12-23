@@ -1,15 +1,19 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.fields import Domain
+from odoo.tools import email_split, parse_contact_from_email
 
 SLA_STATUS = [
     ("none", "No SLA"),
     ("ok", "On track"),
     ("at_risk", "At risk"),
     ("breached", "Breached"),
+    ("on_hold", "On hold"),
     ("done", "Met"),
 ]
+# What the policies look at: a change here can ask for another SLA.
+SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
 
 
 class HelpdeskTicket(models.Model):
@@ -19,7 +23,8 @@ class HelpdeskTicket(models.Model):
         string="Due",
         compute="_compute_pan_sla_deadline",
         store=True,
-        help="The earliest deadline of the SLAs not met yet, breached ones "
+        groups="base.group_user",
+        help="The earliest deadline of the SLAs still to reach, breached ones "
         "included, so the queue puts the most overdue ticket first.",
     )
     pan_sla_status = fields.Selection(
@@ -29,15 +34,152 @@ class HelpdeskTicket(models.Model):
         search="_search_pan_sla_status",
     )
     pan_first_response_date = fields.Datetime(
-        string="First response", copy=False, readonly=True
+        string="First response",
+        copy=False,
+        readonly=True,
+        groups="base.group_user",
+    )
+    pan_partner_phone = fields.Char(
+        string="Phone",
+        compute="_compute_pan_partner_phone",
+        store=True,
+        readonly=False,
     )
 
-    @api.depends("ticket_sla_ids.deadline", "ticket_sla_ids.state")
+    # A customer may read their ticket, over RPC any field of it. These are ours.
+    notes = fields.Html(groups="base.group_user")
+    properties = fields.Properties(groups="base.group_user")
+    ticket_sla_ids = fields.One2many(groups="base.group_user")
+    sla_ids = fields.Many2many(groups="base.group_user")
+    sla_expired = fields.Boolean(groups="base.group_user")
+    sla_deadline = fields.Datetime(groups="base.group_user")
+
+    @api.depends("partner_id")
+    def _compute_pan_partner_phone(self):
+        for ticket in self:
+            ticket.pan_partner_phone = ticket.partner_id.phone or False
+
+    @api.model
+    def default_get(self, fields_list):
+        """A mail or a portal request is made by OdooBot or a customer. Neither
+        is who works on it, also when OCA's "assign to the creator" is on."""
+        defaults = super().default_get(fields_list)
+        if self.env.user.share or self.env.user._is_superuser():
+            if "default_user_id" not in self.env.context:
+                defaults.pop("user_id", None)
+        return defaults
+
+    @api.model
+    def _pan_default_team(self):
+        """The team of a ticket nobody named one for: the user's own, else the first.
+        For a customer that is one they see, and best one that takes portal tickets."""
+        teams = self.env["helpdesk.ticket.team"].search(
+            [("company_id", "in", [False, self.env.company.id])]
+        )
+        if self.env.user.share:
+            return teams.sorted(
+                lambda t: (not t.pan_portal_visible, not t.show_in_portal)
+            )[:1]
+        return (teams.filtered(lambda t: self.env.user in t.user_ids) or teams)[:1]
+
+    def onchange(self, values, field_names, fields_spec):
+        """An empty form opens with a team, so it has stages and an SLA."""
+        if not self and not field_names and "default_team_id" not in self.env.context:
+            self = self.with_context(default_team_id=self._pan_default_team().id)
+        return super().onchange(values, field_names, fields_spec)
+
+    @api.depends("number", "name")
+    def _compute_display_name(self):
+        new = self.filtered(lambda t: not t.id and not t._origin)
+        new.display_name = self.env._("New")
+        return super(HelpdeskTicket, self - new)._compute_display_name()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self.env.user.share:
+            # The portal's form names no team when customers may not choose one. Such
+            # a ticket has no stage and no SLA, and an agent does not see it.
+            for vals in vals_list:
+                category = self.env["helpdesk.ticket.category"].browse(
+                    vals.get("category_id") or []
+                )
+                if not vals.get("team_id") and not category.sudo().default_team_id:
+                    company = vals.get("company_id") or self.env.company.id
+                    team = self.sudo().with_company(company)._pan_default_team()
+                    if team:
+                        vals["team_id"] = team.id
+                if not vals.get("stage_id"):
+                    vals.pop("stage_id", None)
+        tickets = super().create(vals_list)
+        for ticket in tickets.sudo():
+            if ticket.team_id and not ticket.user_id and not ticket.closed:
+                user = ticket.team_id._pan_next_assignee()
+                if user:
+                    ticket.user_id = user
+        return tickets
+
+    def write(self, vals):
+        if "stage_id" in vals:
+            # In the cache before: who hands the ticket over does not see its SLAs after.
+            self.sudo().mapped("ticket_sla_ids")
+        result = super().write(vals)
+        if SLA_FIELDS & vals.keys():
+            for ticket in self.sudo().filtered(lambda t: not t.closed):
+                ticket.refresh_sla()
+        return result
+
+    def refresh_sla(self):
+        """ "Set SLA", for an agent too.
+
+        A policy that takes the place of another goes on with its clock: what was
+        used and what was on hold. Once the stage was reached the outcome stands,
+        in time or late.
+        """
+        self.ensure_one()
+        self.check_access("write")
+        ticket = self.sudo()
+        if not ticket.team_id.use_sla:
+            ticket.ticket_sla_ids.unlink()
+            return None
+
+        def key(line):
+            return line.expected_stage_id, line.sla_id.ignore_stage_ids
+
+        clock = ("consumed_time", "last_state_date")
+        before = ticket.ticket_sla_ids
+        clocks = {key(line): {f: line[f] for f in clock} for line in before}
+        outcome = ("state", "pan_reached_date", "pan_warned", "pan_breach_notified")
+        reached = before.filtered("pan_reached_date")
+        settled = {  # of two for the same stage the late one
+            line.expected_stage_id: {f: line[f] for f in outcome}
+            for line in reached.sorted(lambda s: s.state == "expired")
+        }
+        result = super(HelpdeskTicket, ticket).refresh_sla()
+        for line in ticket.ticket_sla_ids - before:
+            line.write(
+                clocks.get(key(line), {}) | settled.get(line.expected_stage_id, {})
+            )
+        return result
+
+    def _get_sla_ticket_domain(self):
+        """Mail comes in as the superuser, whom no company rule holds back."""
+        company = Domain("company_id", "in", [False, self.company_id.id])
+        return Domain(super()._get_sla_ticket_domain()) & company
+
+    @api.depends(
+        "ticket_sla_ids.deadline",
+        "ticket_sla_ids.state",
+        "ticket_sla_ids.pan_reached_date",
+    )
     def _compute_pan_sla_deadline(self):
         for ticket in self:
             ticket.pan_sla_deadline = min(
                 ticket.ticket_sla_ids.filtered(
-                    lambda s: s.state in ("in_progress", "expired") and s.deadline
+                    lambda s: (
+                        s.state in ("in_progress", "expired")
+                        and s.deadline
+                        and not s.pan_reached_date
+                    )
                 ).mapped("deadline"),
                 default=False,
             )
@@ -47,9 +189,13 @@ class HelpdeskTicket(models.Model):
         "ticket_sla_ids.deadline",
         "ticket_sla_ids.pan_warning_date",
     )
+    @api.depends_context("uid", "su")
     def _compute_pan_sla_status(self):
+        if self.env.user.share and not self.env.su:  # not for the customer
+            self.pan_sla_status = "none"
+            return
         now = fields.Datetime.now()
-        rank = ["done", "ok", "at_risk", "breached"]
+        rank = ["done", "on_hold", "ok", "at_risk", "breached"]
         for ticket in self:
             statuses = [s._pan_status(now) for s in ticket.ticket_sla_ids]
             ticket.pan_sla_status = (
@@ -61,7 +207,10 @@ class HelpdeskTicket(models.Model):
             raise ValueError(f"Unsupported operator {operator} on SLA status")
         values = [value] if operator in ("=", "!=") else list(value)
         now = fields.Datetime.now()
-        breached = Domain("sla_expired", "=", True)
+        late = Domain("state", "=", "in_progress") & Domain("deadline", "<", now)
+        breached = Domain(
+            "ticket_sla_ids", "any", Domain("state", "=", "expired") | late
+        )
         running = Domain("state", "=", "in_progress") & Domain("deadline", ">=", now)
         at_risk = ~breached & Domain(
             "ticket_sla_ids",
@@ -74,17 +223,15 @@ class HelpdeskTicket(models.Model):
             & Domain("ticket_sla_ids", "any", Domain("state", "=", "in_progress"))
         )
         none = Domain("ticket_sla_ids", "=", False)
-        done = (
-            ~none
-            & ~breached
-            & ~Domain("ticket_sla_ids", "any", Domain("state", "=", "in_progress"))
-        )
+        still = ~none & ~breached & ~at_risk & ~ok
+        waits = Domain("ticket_sla_ids", "any", Domain("state", "=", "on_hold"))
         by_status = {
             "breached": breached,
             "at_risk": at_risk,
             "ok": ok,
             "none": none,
-            "done": done,
+            "on_hold": still & waits,
+            "done": still & ~waits,
         }
         domain = Domain.OR(by_status[v] for v in values if v in by_status)
         return ~domain if operator in ("!=", "not in") else domain
@@ -100,6 +247,9 @@ class HelpdeskTicket(models.Model):
             )
             if channel:
                 custom_values["channel_id"] = channel.id
+        if not msg.get("author_id") and "partner_name" not in custom_values:
+            name, email = parse_contact_from_email(msg.get("email_from") or "")
+            custom_values["partner_name"] = name or email
         ticket = super().message_new(msg, custom_values=custom_values)
         ticket._pan_apply_triage()
         return ticket
@@ -116,14 +266,36 @@ class HelpdeskTicket(models.Model):
     def pan_action_suggest_reply(self):
         """The assistant's draft reply, or False when there is no assistant."""
         self.ensure_one()
+        self.check_access("write")
         return self.env["pan.helpdesk.assistant"]._suggest_reply(self)
 
     # Mail out
 
+    def _track_template(self, tracking):
+        """No mail to nobody, as for a customer without an address: it could only fail.
+        And none in answer to a program: two would go on for ever."""
+        res = super()._track_template(tracking)
+        if "stage_id" in res and (
+            self.env.context.get("pan_no_acknowledgement")
+            or not self[0]._pan_has_recipient(res["stage_id"][0])
+        ):
+            del res["stage_id"]
+        return res
+
+    def _pan_has_recipient(self, template):
+        names = ("email_to", "email_cc", "partner_to")
+        found = template.sudo()._generate_template(self.ids, names)[self.id]
+        partners = self.env["res.partner"].sudo().browse(found.get("partner_ids") or [])
+        addresses = f"{found.get('email_to') or ''},{found.get('email_cc') or ''}"
+        return bool(any(partners.mapped("email")) or email_split(addresses))
+
     def message_post(self, **kwargs):
+        if self.env.context.get("pan_as_note"):
+            kwargs["subtype_id"] = self.env.ref("mail.mt_note").id
         message = super().message_post(**kwargs)
         if len(self) == 1 and message:
             self._pan_on_public_reply(message)
+            self._pan_on_outside_message(message)
         return message
 
     def _pan_on_public_reply(self, message):
@@ -133,11 +305,18 @@ class HelpdeskTicket(models.Model):
         unattended moves to the next open stage, which is what the default
         response SLAs measure. An internal note does neither.
         """
+        context = self.env.context
         if (
-            message.message_type != "comment"
+            context.get("pan_merging")
+            or context.get("pan_automatic_mail")
+            or message.message_type not in ("comment", "email")
             or message.subtype_id != self.env.ref("mail.mt_comment")
-            or not message.author_id.user_ids.filtered(lambda u: not u.share)
         ):
+            return
+        # A colleague who follows the ticket may answer without the right to edit it.
+        self, message = self.sudo(), message.sudo()
+        author = message.author_id
+        if author == self.partner_id or all(author.user_ids.mapped("share")):
             return
         if not self.pan_first_response_date:
             self.pan_first_response_date = fields.Datetime.now()
@@ -151,3 +330,107 @@ class HelpdeskTicket(models.Model):
             )
             if stages:
                 self.stage_id = stages.sorted("sequence")[0]
+
+    # The customer answers, and the ticket is back (helpdesk_ticket_partner_response)
+
+    def _skip_ticket_stage_update_from_autoreply(self):
+        automatic = self.env.context.get("pan_automatic_mail")
+        return automatic or super()._skip_ticket_stage_update_from_autoreply()
+
+    def _pan_on_outside_message(self, message):
+        """What came in from outside, and did not bring a waiting or closed ticket back.
+
+        A colleague of the customer does bring it back, as the customer would. For
+        anybody else, and for a mail a program sent that may carry a customer's
+        words (a forwarder, a web shop), somebody is asked to look. An out-of-office
+        reply does neither.
+        """
+        context = self.env.context
+        ticket, message = self.sudo(), message.sudo()
+        team = ticket.team_id
+        automatic = context.get("pan_automatic_mail")
+        author = message.author_id.with_context(active_test=False)
+        ours = author.user_ids.filtered(lambda user: not user.share)
+        if message.message_type == "email":
+            # An employee without helpdesk rights is no more one of us than others.
+            ours = ours.filtered(
+                lambda u: u.has_group("helpdesk_mgmt.group_helpdesk_user_own")
+            )
+        if (
+            context.get("pan_merging")
+            or context.get("pan_rating")
+            or automatic == "reply"
+            or message.message_type not in ("comment", "email")
+            or message.subtype_id != self.env.ref("mail.mt_comment")
+            or not team.autoupdate_ticket_stage
+            or ticket.stage_id not in team.autopupdate_src_stage_ids
+            or ours
+        ):
+            return
+        theirs = author.commercial_partner_id
+        customer = theirs and theirs == ticket.commercial_partner_id
+        user = ticket.user_id or team.user_id or team.user_ids[:1]
+        if (customer and not automatic) or not user:
+            ticket.stage_id = team.autopupdate_dest_stage_id or ticket.stage_id
+            return
+        ticket = ticket.with_context(lang=user.lang)
+        summary = ticket.env._("New message on a ticket that is not open")
+        if summary not in ticket.activity_ids.mapped("summary"):
+            ticket.activity_schedule(
+                "mail.mail_activity_data_todo",
+                summary=summary,
+                note=ticket.env._(
+                    "It did not reopen the ticket. Read it, and reopen the ticket "
+                    "when it is a question from the customer."
+                ),
+                user_id=user.id,
+            )
+
+    def rating_apply(self, *args, **kwargs):
+        rated = self.with_context(pan_rating=True)
+        return super(HelpdeskTicket, rated).rating_apply(*args, **kwargs)
+
+    def _message_post_after_hook(self, message, msg_vals):
+        """Only what the customer writes is an answer: a rating is not, and neither
+        is a mail Odoo sends because of what they did."""
+        answer = (
+            message.message_type == "comment"
+            and message.subtype_id == self.env.ref("mail.mt_comment")
+            and not self.env.context.get("pan_rating")
+        )
+        ticket = self if answer else self.with_user(SUPERUSER_ID)
+        return super(HelpdeskTicket, ticket)._message_post_after_hook(message, msg_vals)
+
+    # Portal
+
+    def _pan_hidden_from_customer(self):
+        """The team keeps its tickets out of the portal. A link in an old mail does
+        not open them either, see also controllers/portal.py."""
+        team = self.sudo().team_id
+        return bool(team) and not team.pan_portal_visible
+
+    @api.model
+    def _get_thread_with_access(self, thread_id, **kwargs):
+        thread = super()._get_thread_with_access(thread_id, **kwargs)
+        if self.env.user.share and thread and thread._pan_hidden_from_customer():
+            return self.browse()
+        return thread
+
+    def _notify_get_recipients_groups(self, message, model_description, msg_vals=False):
+        """No button to a page the customer cannot open."""
+        groups = super()._notify_get_recipients_groups(
+            message, model_description, msg_vals=msg_vals
+        )
+        if self and self[0]._pan_hidden_from_customer():
+            for name, _match, data in groups:
+                if name in ("portal_customer", "portal", "customer", "follower"):
+                    data["has_button_access"] = False
+        return groups
+
+    def _pan_portal_attachments(self):
+        """The files a customer may see: not those of an internal note."""
+        self.ensure_one()
+        notes = self.message_ids.filtered(
+            lambda m: m.is_internal or m.subtype_id.internal
+        )
+        return self.attachment_ids - notes.attachment_ids
