@@ -11,7 +11,8 @@ def automatic_kind(message):
     """What kind of mail nobody typed this is, or False when somebody did.
 
     "reply": an out-of-office answer, there is nothing in it. "sent": a program sent
-    it, and that can be one that passes on what a customer wrote.
+    it, and that can be one that passes on what a customer wrote. "bulk": it only
+    says it went through one, as forwarders do.
     """
     submitted = header(message, "Auto-Submitted")
     precedence = header(message, "Precedence")
@@ -24,8 +25,10 @@ def automatic_kind(message):
         )
     ):
         return "reply"
-    if submitted not in ("", "no") or precedence in ("bulk", "junk"):
+    if submitted not in ("", "no"):
         return "sent"
+    if precedence in ("bulk", "junk"):
+        return "bulk"
     return False
 
 

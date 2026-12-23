@@ -531,6 +531,15 @@ class TestCloseInactive(ChaosCase):
         self.run_at(14)
         self.assertEqual(self.ticket.stage_id, self.stage_done)
 
+    def test_forwarder_on_the_warning(self):
+        """What a customer wrote through a forwarder keeps the ticket open."""
+        warning = self.run_at(7)
+        with self.at(MONDAY_9 + timedelta(days=8)):
+            self.env.cr._now = MONDAY_9 + timedelta(days=8)
+            self.receive(Precedence="bulk", In_Reply_To=warning.message_id)
+        self.run_at(14)
+        self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+
     def test_warned_before_the_upgrade(self):
         """The job did not write down whom it warned."""
         cron = self.env.ref(

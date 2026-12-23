@@ -386,7 +386,8 @@ class HelpdeskTicket(models.Model):
         if self.env.context.get("pan_as_note"):
             kwargs["subtype_id"] = self.env.ref("mail.mt_note").id
         message = super().message_post(**kwargs)
-        if message and self.env.context.get("pan_automatic_mail"):
+        # A forwarder's mail can be the customer: it keeps the ticket open.
+        if message and self.env.context.get("pan_automatic_mail") in ("reply", "sent"):
             message.sudo().pan_automatic = True
         if len(self) == 1 and message:
             self._pan_on_public_reply(message)
