@@ -27,7 +27,9 @@ From OCA:
 Added here:
 
 - **Assignment.** Per team: by hand, each member in turn, or the member
-  with the fewest open tickets.
+  with the fewest open tickets. Members with time off today are skipped,
+  unless everybody is away. A ticket that moves to such a team without an
+  assignee gets one there.
 - **A team on every ticket.** A new form opens in your own team. A ticket
   from the portal goes to the first team of that company with Show in portal
   form, or else to the first one customers see, so it has a stage, an SLA and
@@ -81,7 +83,10 @@ Added here:
   same address, or without an address the same name. Otherwise it says so, and
   setting the Contact on the second ticket is the way to merge after all. A new
   ticket made of others gets the customer of the first one. The customer gets
-  one mail about it.
+  one mail about it. An answer to an older mail, or its portal link, goes on to
+  the ticket that is left.
+- **Closing inactive tickets** counts messages as well as stages: a ticket the
+  customer wrote on yesterday is not inactive. One warning, one closing mail.
 - **On the portal**, the ticket number the customer knows from the mails,
   and no files of internal notes. Beside the ticket: a button per stage with
   Close from portal, and who works on it.
@@ -141,10 +146,10 @@ an upgrade leaves the choice alone.
 
 ### Uninstalling
 
-Tickets, their messages and the teams you made stay. With the module go:
+Tickets, their messages, the teams with their address and the SLAs stay, also
+the Support team it made. With the module go:
 
-- the Support team it made, with its address: its tickets then have no team;
-- the SLAs it made that no ticket uses, the acknowledgement mail and the four
+- the acknowledgement mail and the four
   canned replies;
 - its fields: assignment method, minutes and warnings of SLAs, reached and
   first response dates, the phone number on the ticket;
@@ -156,7 +161,7 @@ Tickets, their messages and the teams you made stay. With the module go:
 
 What Odoo Enterprise's Helpdesk has and this does not:
 
-- Assignment by tag, and skipping a member who is on leave.
+- Assignment by tag.
 - Returns, credit notes, coupons and repairs started from a ticket.
 - A ticket form on the website for visitors without a login, tickets from
   live chat, and help articles beside the form.
@@ -194,6 +199,8 @@ Neither is a dependency; both plug in by inheriting.
 |---|---|
 | `pan_helpdesk/` | The Odoo module (technical name `pan_helpdesk`) |
 | `tools/ci_test.sh` | Installs the module with OCA/helpdesk in a fresh database and runs its tests and OCA's. Docker by default; `ODOO_SRC=` for a local Odoo |
+| `tools/e2e/run.cjs` | Uses the helpdesk in a browser as an agent, a manager and a customer, on a database you can throw away |
+| `docs/SCENARIOS.md` | What people do with it and what goes wrong, and how each was run |
 | `tools/ci_version_bump.sh` | Fails when the module changed and its version did not go up |
 | `docs/screenshots/` | The queue and a breached ticket, from a seeded database |
 
