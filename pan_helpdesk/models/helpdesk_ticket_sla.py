@@ -3,6 +3,7 @@
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import format_datetime
 
 
@@ -16,6 +17,48 @@ class HelpdeskTicketSla(models.Model):
     )
     pan_warned = fields.Boolean(copy=False, readonly=True)
     pan_breach_notified = fields.Boolean(copy=False, readonly=True)
+    pan_reached_date = fields.Datetime(
+        string="Reached on",
+        copy=False,
+        readonly=True,
+        help="When the ticket got to the stage this SLA asks for, in time or late.",
+    )
+
+    @api.model
+    def _search(self, domain, *args, bypass_access=False, **kwargs):
+        """Only the lines of tickets the user may read, in every list, count and
+        group. Who has any is in security/pan_helpdesk_security.xml."""
+        if not (self.env.su or bypass_access):
+            tickets = self.env["helpdesk.ticket"].with_context(active_test=False)
+            domain = Domain(domain) & Domain("ticket_id", "in", tickets._search([]))
+        return super()._search(domain, *args, bypass_access=bypass_access, **kwargs)
+
+    def _check_access(self, operation):
+        """The same for lines somebody already has: a clear no, about the lines."""
+        self.sudo().mapped("ticket_id")  # in the cache, the user may not read it
+        result = super()._check_access(operation)
+        if not result or result[0]._name == self._name:
+            return result
+        denied = self.sudo().filtered(lambda line: line.ticket_id.id in result[0].ids)
+        return self.browse(denied.ids), result[1]
+
+    @api.depends("sla_id")
+    def _compute_sla_data(self):
+        result = super()._compute_sla_data()
+        for record in self:
+            record.hours += record.sla_id.pan_minutes / 60
+        return result
+
+    def _stage_recompute(self):
+        """Also when the same change took the ticket out of the user's sight."""
+        self = self.sudo()
+        result = super()._stage_recompute()
+        stage = self.ticket_id.stage_id
+        if stage.sequence < self.expected_stage_id.sequence:
+            self.pan_reached_date = False
+        elif not self.pan_reached_date and stage not in self.sla_id.ignore_stage_ids:
+            self.pan_reached_date = fields.Datetime.now()
+        return result
 
     @api.depends(
         "deadline",
@@ -52,7 +95,7 @@ class HelpdeskTicketSla(models.Model):
         ):
             return "breached"
         if self.state != "in_progress":
-            return "done"
+            return "on_hold" if self.state == "on_hold" else "done"
         if self.pan_warning_date and self.pan_warning_date <= now:
             return "at_risk"
         return "ok"
@@ -61,8 +104,7 @@ class HelpdeskTicketSla(models.Model):
     def _cron_pan_sla_check(self):
         """Mark breaches and send warnings. Runs every few minutes.
 
-        OCA only moves an SLA to expired when the ticket changes stage, so a
-        ticket nobody touches would never say so. This does, once per SLA.
+        Also on a ticket nobody touches, and once per SLA.
         """
         now = fields.Datetime.now()
         breached = self.search(
@@ -75,7 +117,11 @@ class HelpdeskTicketSla(models.Model):
         for record in breached:
             record.state = "expired"
         to_notify = self.search(
-            [("state", "=", "expired"), ("pan_breach_notified", "=", False)]
+            [
+                ("state", "=", "expired"),
+                ("pan_breach_notified", "=", False),
+                ("ticket_id.active", "=", True),
+            ]
         )
         for record in to_notify:
             record._pan_notify(
@@ -112,7 +158,7 @@ class HelpdeskTicketSla(models.Model):
         return format_datetime(self.env, self.deadline, tz=tz, dt_format="short")
 
     def _pan_notify(self, summary, note):
-        """A note on the ticket, and an activity for whoever must act."""
+        """A note on the ticket, and while it is open an activity for who must act."""
         self.ensure_one()
         ticket = self.ticket_id
         ticket.message_post(
@@ -120,7 +166,7 @@ class HelpdeskTicketSla(models.Model):
             subtype_xmlid="mail.mt_note",
         )
         user = ticket.user_id or ticket.team_id.user_id
-        if user:
+        if user and not ticket.closed:
             ticket.activity_schedule(
                 "mail.mail_activity_data_todo",
                 date_deadline=fields.Date.context_today(ticket),

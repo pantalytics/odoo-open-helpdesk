@@ -14,6 +14,16 @@ class HelpdeskSla(models.Model):
         "0 turns the warning off.",
     )
 
+    pan_minutes = fields.Integer(
+        string="Minutes",
+        default=0,
+        help="Working minutes on top of the days and hours of this SLA.",
+    )
+
+    _pan_minutes_range = models.Constraint(
+        "CHECK(pan_minutes >= 0 AND pan_minutes < 60)",
+        "The minutes of an SLA must be between 0 and 59.",
+    )
     _pan_warning_percent_range = models.Constraint(
         "CHECK(pan_warning_percent >= 0 AND pan_warning_percent < 100)",
         "The warning share must be between 0 and 99.",

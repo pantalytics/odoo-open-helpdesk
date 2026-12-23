@@ -1,7 +1,8 @@
 # pan_helpdesk
 
 Helpdesk for Odoo 19 Community, the module `pan_helpdesk`, on top of OCA's
-`helpdesk_mgmt`, `helpdesk_mgmt_sla` and `helpdesk_mgmt_merge`. One of the
+`helpdesk_mgmt`, `helpdesk_mgmt_sla`, `helpdesk_mgmt_merge`,
+`helpdesk_mgmt_rating` and `helpdesk_ticket_close_inactive`. One of the
 gap apps (odoo-mcp-pro-admin `docs/plans/gap-apps.md`): depend on the OCA,
 never copy it; read Odoo Enterprise if useful, never copy it (OEEL-1).
 

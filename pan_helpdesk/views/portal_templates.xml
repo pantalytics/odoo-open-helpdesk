@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template
+        id="portal_helpdesk_ticket_page"
+        inherit_id="helpdesk_mgmt.portal_helpdesk_ticket_page"
+    >
+        <!-- With an id on the call, Odoo 19 leaves out what is in it: the buttons to
+             close, who works on it, whose it is. -->
+        <xpath expr="//t[@id='helpdesk_ticket_portal_sidebar']" position="attributes">
+            <attribute name="id" />
+        </xpath>
+        <!-- The number the customer has from the mails, on a phone too. -->
+        <xpath expr="//small[span[@t-field='ticket.id']]" position="replace">
+            <small class="text-muted">(<span t-field="ticket.number" />)</small>
+        </xpath>
+        <!-- Files of an internal note stay internal. -->
+        <xpath expr="//div[@id='card_body']" position="before">
+            <t t-set="pan_attachments" t-value="ticket._pan_portal_attachments()" />
+        </xpath>
+        <xpath
+            expr="//div[@t-if='ticket.description or ticket.attachment_ids']"
+            position="attributes"
+        >
+            <attribute name="t-if">ticket.description or pan_attachments</attribute>
+        </xpath>
+        <xpath expr="//div[@t-if='ticket.attachment_ids']" position="attributes">
+            <attribute name="t-if">pan_attachments</attribute>
+        </xpath>
+        <xpath expr="//t[@t-foreach='ticket.attachment_ids']" position="attributes">
+            <attribute name="t-foreach">pan_attachments</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_ticket_received" name="Ticket received">
+        <t t-call="portal.portal_layout">
+            <div class="alert alert-success mt-4" role="status">
+                <h4>We received your request</h4>
+                <p>Your request <strong t-out="title" /> has number <strong
+                        t-out="number"
+                    />. We answer by email.</p>
+                <p class="mb-0">You will not find it in the list of tickets here.</p>
+            </div>
+            <a class="btn btn-secondary" href="/my/tickets">My tickets</a>
+        </t>
+    </template>
+</odoo>
