@@ -312,9 +312,14 @@ class HelpdeskTicket(models.Model):
         return self.env["pan.helpdesk.assistant"]._suggest_reply(self)
 
     def _pan_merged_target(self):
-        """The ticket this one goes on in, also when that one was merged later."""
+        """The ticket this one goes on in, also when that one was merged later. Not
+        when somebody took it out of the archive to go on with it."""
         ticket = seen = self.sudo()
-        while ticket.pan_merged_into_id and ticket.pan_merged_into_id not in seen:
+        while (
+            not ticket.active
+            and ticket.pan_merged_into_id
+            and ticket.pan_merged_into_id not in seen
+        ):
             ticket = ticket.pan_merged_into_id
             seen |= ticket
         return ticket

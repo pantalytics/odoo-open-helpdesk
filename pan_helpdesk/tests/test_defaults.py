@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.addons.pan_helpdesk.hooks import give_address, post_init_hook
+from odoo.addons.pan_helpdesk.hooks import give_address, post_init_hook, uninstall_hook
 from odoo.modules.migration import load_script
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import convert_file
@@ -144,3 +144,14 @@ class TestDefaults(TransactionCase):
         self.assertEqual(len(ticket.message_ids), said)
         self.assertFalse(ticket.activity_ids)
         self.assertEqual(self.env["helpdesk.ticket.team"].search_count([]), teams)
+
+    def test_uninstall_leaves_the_team(self):
+        """Odoo deletes what a module's xml ids point at, so also the team that has
+        the company's address and tickets by then."""
+        team = self.env.ref("pan_helpdesk.team_support")
+        slas = self.env["helpdesk.sla"].search([("team_ids", "in", team.ids)])
+        uninstall_hook(self.env)
+        data = self.env["ir.model.data"].search([("module", "=", "pan_helpdesk")])
+        kept = {(d.model, d.res_id) for d in data}
+        for record in (*team, *team.alias_id, *slas):
+            self.assertNotIn((record._name, record.id), kept)

@@ -26,6 +26,17 @@ def post_init_hook(env):
         first_setup(env)
 
 
+def uninstall_hook(env):
+    """The team, its address and its SLAs are the company's by now: they stay, and
+    mail to the team still becomes a ticket."""
+    names = ["team_support", "team_support_mail_alias"]  # Odoo names the alias
+    for xml_id, *_rest in SLAS:
+        names += [f"sla_{xml_id}_response", f"sla_{xml_id}_resolution"]
+    env["ir.model.data"].search(
+        [("module", "=", "pan_helpdesk"), ("name", "in", names)]
+    ).unlink()
+
+
 def announce_old_breaches(env):
     """What was late or nearly late before this module is no news: no warnings."""
     now = fields.Datetime.now()

@@ -140,6 +140,8 @@ class TestMailChaos(ChaosCase):
         answer = self.receive(body="More", In_Reply_To=rating.message_id)
         self.assertEqual(answer, first)
         self.assertIn("More", first.message_ids[0].body)
+        second.active = True
+        self.assertEqual(self.receive(In_Reply_To=rating.message_id), second)
 
     def test_merge_needs_two(self):
         ticket = self.open_ticket(MONDAY_9)
