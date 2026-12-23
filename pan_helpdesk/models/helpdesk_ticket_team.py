@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from pytz import timezone, utc
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -40,14 +42,20 @@ class HelpdeskTicketTeam(models.Model):
                     )
                 )
 
-    def _pan_next_assignee(self):
-        """The member a new ticket goes to, or no user when it is done by hand."""
+    def _pan_next_assignee(self, company=None):
+        """The member a new ticket of this company goes to, or no user when it is
+        done by hand or nobody in the team works for that company."""
         self.ensure_one()
         Users = self.env["res.users"]
-        members = self.user_ids.filtered(lambda u: u.active and not u.share)
+        none = self.env["res.company"]
+        members = self.user_ids.filtered(
+            lambda u: u.active and not u.share and (company or none) <= u.company_ids
+        )
         if self.pan_assign_method not in ("round_robin", "balanced") or not members:
             return Users
-        members = (members - self._pan_on_leave(members)) or members
+        at = self._pan_next_work_time()
+        here = members - self._pan_on_leave(members, at)
+        members = (here - self._pan_not_working(here, at)) or here or members
         Ticket = self.env["helpdesk.ticket"].sudo().with_context(active_test=False)
         domain = [("user_id", "in", members.ids)]
         if self.pan_assign_method == "balanced":
@@ -64,18 +72,38 @@ class HelpdeskTicketTeam(models.Model):
         never = (fields.Datetime.from_string("1970-01-01 00:00:00"), 0)
         return min(members, key=lambda u: (last.get(u, never), u.id))
 
-    def _pan_on_leave(self, users):
-        """Who of them has time off now. The Time Off app writes it down here too."""
+    def _pan_next_work_time(self):
+        """Now, or when the team is closed the moment it opens again."""
         now = fields.Datetime.now()
+        calendar = self.resource_calendar_id
+        return (calendar and calendar.plan_hours(0, now, compute_leaves=True)) or now
+
+    def _pan_on_leave(self, users, at):
+        """Who of them has time off then. The Time Off app writes it down here too."""
         leaves = self.env["resource.calendar.leaves"].sudo()
         return leaves.search(
             [
                 ("resource_id.user_id", "in", users.ids),
                 ("time_type", "=", "leave"),
-                ("date_from", "<=", now),
-                ("date_to", ">=", now),
+                ("date_from", "<=", at),
+                ("date_to", ">=", at),
             ]
         ).resource_id.user_id
+
+    def _pan_not_working(self, users, at):
+        """Who of them has no working hours left that day, as a part-timer."""
+        start = utc.localize(at)
+        local = start.astimezone(timezone(self.resource_calendar_id.tz or "UTC"))
+        end = local.replace(hour=23, minute=59, second=59)
+        resources = self.env["resource.resource"].sudo()
+        resources = resources.search([("user_id", "in", users.ids)])
+        working = resources.filtered(
+            lambda r: (
+                r._is_flexible()
+                or list(r.calendar_id._work_intervals_batch(start, end, r)[r.id])
+            )
+        )
+        return resources.user_id - working.user_id
 
     def pan_ticket_from_mail(self, msg_dict, custom_values=None):
         """Make a ticket of this team from a parsed mail.

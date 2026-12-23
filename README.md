@@ -27,9 +27,10 @@ From OCA:
 Added here:
 
 - **Assignment.** Per team: by hand, each member in turn, or the member
-  with the fewest open tickets. Members with time off today are skipped,
-  unless everybody is away. A ticket that moves to such a team without an
-  assignee gets one there.
+  with the fewest open tickets. Who has time off when the team works next is
+  skipped, and so is a part-timer with no working hours left that day, unless
+  that is everybody. Only members who work for the ticket's company get it. A
+  ticket that moves to such a team without an assignee gets one there.
 - **A team on every ticket.** A new form opens in your own team. A ticket
   from the portal goes to the first team of that company with Show in portal
   form, or else to the first one customers see, so it has a stage, an SLA and
@@ -86,7 +87,9 @@ Added here:
   one mail about it. An answer to an older mail, or its portal link, goes on to
   the ticket that is left.
 - **Closing inactive tickets** counts messages as well as stages: a ticket the
-  customer wrote on yesterday is not inactive. One warning, one closing mail.
+  customer wrote on yesterday is not inactive. A mail a program sent does not
+  count. One warning, one closing mail. A large backlog takes more than one run.
+- **An answer on an archived ticket** takes it out of the archive.
 - **On the portal**, the ticket number the customer knows from the mails,
   and no files of internal notes. Beside the ticket: a button per stage with
   Close from portal, and who works on it.

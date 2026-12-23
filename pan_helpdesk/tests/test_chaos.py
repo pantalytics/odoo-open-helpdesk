@@ -9,11 +9,14 @@ from itertools import count
 from psycopg2 import IntegrityError
 
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
+from odoo.service.model import call_kw
 from odoo.tests import Form
 from odoo.tests.common import tagged
 from odoo.tools import mute_logger
 
+from ..hooks import keep_old_inactive_warnings
+from ..models import helpdesk_close_inactive
 from .common import HelpdeskCase
 
 MONDAY_9 = datetime(2026, 12, 7, 9, 0)
@@ -123,13 +126,67 @@ class TestMailChaos(ChaosCase):
         self.assertIn("support@help.example.com", ack.reply_to)
 
     def test_customer_of_another_company(self):
-        """The Support team is for every company, its ticket for the customer's."""
-        company = self.env["res.company"].create({"name": "Second"})
-        self.customer.company_id = company
-        self.assertEqual(self.receive().company_id, company)
-        self.team.company_id = self.env.company
-        self.customer.company_id = company
-        self.assertEqual(self.receive().company_id, self.env.company)
+        """The Support team is for every company, its ticket for the customer's when
+        a member works there. Who gets it can open it."""
+        own, second = self.env.company, self.env["res.company"].create({"name": "2nd"})
+        one, both = self.user("one"), self.user("both")
+        self.team.write(
+            {
+                "user_id": one.id,
+                "user_ids": [Command.set((one | both).ids)],
+                "pan_assign_method": "balanced",
+            }
+        )
+        self.customer.company_id = second
+        ticket = self.receive()
+        self.assertEqual((ticket.company_id, ticket.user_id), (own, one))
+        self.assertTrue(ticket.with_user(one).read(["name"]))
+        both.company_ids |= second
+        ticket = self.receive()
+        self.assertEqual((ticket.company_id, ticket.user_id), (second, both))
+        agent = ticket.with_user(both).with_context(allowed_company_ids=second.ids)
+        self.assertTrue(agent.read(["name"]))
+        ticket.user_id = False  # the leader does not work for that company
+        self.assertEqual(ticket._pan_who_acts(), both)
+        self.team.company_id = own
+        self.assertEqual(self.receive().company_id, own)
+
+    def test_answer_on_an_archived_ticket(self):
+        ticket = self.receive()
+        mail = ticket.message_ids.filtered(lambda m: m.message_type == "email")
+        ticket.active = False
+        ticket.message_post(body="Old", author_id=self.agent.partner_id.id, **COMMENT)
+        reply = {"In_Reply_To": mail.message_id}
+        self.receive(Auto_Submitted="auto-replied", **reply)
+        self.assertFalse(ticket.active)
+        self.assertEqual(self.receive(body="Still burning", **reply), ticket)
+        self.assertTrue(ticket.active)
+        self.assertIn("Still burning", ticket.message_ids[0].body)
+
+    def test_updating_a_ticket_asks_for_edit_rights(self):
+        """An answer by mail does it, from the mail gateway."""
+        portal = self.user("pat", "base.group_portal")
+        employee = self.user("emma", "base.group_user")
+        ticket = self.receive()
+        ticket.message_subscribe((portal | employee).partner_id.ids)
+        ticket.stage_id = self.stage_awaiting
+        for user in portal | employee:
+            tickets = ticket.with_user(user)
+            self.assertTrue(tickets.has_access("read"))
+            with self.assertRaises(AccessError):
+                values = {"email_from": self.customer.email}
+                call_kw(tickets, "message_update", [ticket.ids, values], {})
+            self.assertEqual(ticket.stage_id, self.stage_awaiting)
+        mail = ticket.message_ids.filtered(lambda m: m.message_type == "email")
+        raw = (
+            f"From: {self.customer.email}\nTo: support@help.example.com\n"
+            f"Subject: Re\nMessage-ID: <gate@x.example.com>\n"
+            f"In-Reply-To: {mail.message_id}\n\nBy the mail gateway\n"
+        )
+        gateway = self.env["mail.thread"].with_user(self.agent)
+        call_kw(gateway, "message_process", [False, raw.encode()], {})
+        self.assertIn("By the mail gateway", ticket.message_ids[0].body)
+        self.assertEqual(ticket.stage_id, self.stage_progress)
 
     def test_answer_on_a_merged_ticket(self):
         first, second = self.receive(), self.receive()
@@ -140,6 +197,8 @@ class TestMailChaos(ChaosCase):
         answer = self.receive(body="More", In_Reply_To=rating.message_id)
         self.assertEqual(answer, first)
         self.assertIn("More", first.message_ids[0].body)
+        form = Form(second)
+        self.assertEqual(form.pan_merged_into_id, first)
         second.active = True
         self.assertEqual(self.receive(In_Reply_To=rating.message_id), second)
 
@@ -215,6 +274,75 @@ class TestPeopleChaos(ChaosCase):
         leave.copy({"resource_id": here.resource_ids.id})
         self.assertTrue(self.open_ticket(MONDAY_9).user_id)
 
+    def works(self, user, calendar=None):
+        return self.env["resource.resource"].create(
+            {
+                "name": user.name,
+                "user_id": user.id,
+                "calendar_id": (calendar or self.calendar).id,
+                "tz": "UTC",
+            }
+        )
+
+    def test_leave_that_starts_when_the_team_opens(self):
+        """In the weekend before it, and early on its first morning."""
+        away, here = self.user("ann"), self.user("ben")
+        self.team.write(
+            {
+                "pan_assign_method": "balanced",
+                "user_ids": [Command.set((away | here).ids)],
+            }
+        )
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Skiing",
+                "resource_id": self.works(away).id,
+                "date_from": MONDAY_9.replace(hour=8),
+                "date_to": MONDAY_9 + timedelta(days=4),
+            }
+        )
+        for when in (MONDAY_9 - timedelta(days=2), MONDAY_9.replace(hour=5)):
+            self.assertEqual(self.open_ticket(when).user_id, here, when)
+        friday = self.open_ticket(MONDAY_9 - timedelta(days=3))
+        self.assertEqual(friday.user_id, away, "still here")
+
+    def test_part_time_member(self):
+        away, here = self.user("ann"), self.user("ben")
+        self.team.write(
+            {
+                "pan_assign_method": "balanced",
+                "user_ids": [Command.set((away | here).ids)],
+            }
+        )
+        calendar = self.calendar.copy()
+        calendar.attendance_ids.filtered(lambda a: a.dayofweek == "0").unlink()
+        self.works(away, calendar)
+        for _count in range(2):
+            self.assertEqual(self.open_ticket(MONDAY_9).user_id, here)
+        self.assertEqual(self.open_ticket(MONDAY_9 + timedelta(days=1)).user_id, away)
+        self.works(here, calendar)
+        self.assertTrue(self.open_ticket(MONDAY_9).user_id, "nobody works today")
+
+    def test_team_changed_in_the_form(self):
+        """The form empties the assignee when the team changes. Somebody who empties
+        it and leaves the team as it is wants nobody."""
+        member = self.user("mo")
+        other = self.env["helpdesk.ticket.team"].create(
+            {
+                "name": "Second line",
+                "pan_assign_method": "balanced",
+                "user_ids": [Command.set(member.ids)],
+            }
+        )
+        self.team.user_ids |= self.agent
+        ticket = self.open_ticket(MONDAY_9, user_id=self.agent.id)
+        with Form(ticket) as form:
+            form.team_id = other
+        self.assertEqual(ticket.user_id, member)
+        with Form(ticket) as form:
+            form.user_id = self.env["res.users"]
+        self.assertFalse(ticket.user_id)
+
     def test_member_who_left_gets_nothing(self):
         left, here = self.user("lena"), self.user("mo")
         self.team.write(
@@ -256,6 +384,28 @@ class TestSetupChaos(ChaosCase):
         Form(ticket)
         ticket.stage_id = self.stage_done
         self.assertEqual(set(ticket.ticket_sla_ids.mapped("state")), {"accomplished"})
+
+    def test_no_working_hours_at_all(self):
+        """A ticket that loses its team, or goes to one without hours."""
+        self.env.cr.execute(
+            "UPDATE helpdesk_ticket_team SET resource_calendar_id = NULL WHERE id = %s",
+            [self.team.id],
+        )
+        self.team.invalidate_recordset()
+        ticket = self.receive()
+        self.assertTrue(ticket.ticket_sla_ids)
+        self.assertFalse(any(ticket.ticket_sla_ids.mapped("deadline")))
+        ticket.stage_id = self.stage_awaiting
+        self.assertIn("on_hold", ticket.ticket_sla_ids.mapped("state"))
+        ticket.stage_id = self.stage_done
+        self.assertEqual(set(ticket.ticket_sla_ids.mapped("state")), {"accomplished"})
+        self.team.resource_calendar_id = self.calendar
+        ticket = self.receive()
+        ticket.write({"team_id": False, "stage_id": self.stage_progress.id})
+        self.assertFalse(ticket.ticket_sla_ids)
+        self.assertTrue(
+            self.env["helpdesk.ticket"].create({"name": "None", "description": "x"})
+        )
 
     def test_what_the_clock_needs_cannot_go(self):
         stage = self.env["helpdesk.ticket.stage"].create({"name": "Checked"})
@@ -368,6 +518,65 @@ class TestCloseInactive(ChaosCase):
         self.env.invalidate_all()
         self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
         self.assertEqual(len(self.run_at(14)), 1)
+
+    def test_out_of_office_on_the_warning(self):
+        """It is no news of the customer: the ticket closes all the same."""
+        warning = self.run_at(7)
+        with self.at(MONDAY_9 + timedelta(days=8)):
+            self.env.cr._now = MONDAY_9 + timedelta(days=8)
+            answered = self.receive(
+                Auto_Submitted="auto-replied", In_Reply_To=warning.message_id
+            )
+        self.assertEqual(answered, self.ticket)
+        self.run_at(14)
+        self.assertEqual(self.ticket.stage_id, self.stage_done)
+
+    def test_warned_before_the_upgrade(self):
+        """The job did not write down whom it warned."""
+        cron = self.env.ref(
+            "helpdesk_ticket_close_inactive.ir_cron_close_inactive_tickets"
+        )
+        other = self.open_ticket(MONDAY_9)
+        with self.at(MONDAY_9 + timedelta(days=1)):
+            other.stage_id = self.stage_awaiting
+        cron.lastcall = MONDAY_9 + timedelta(days=7, hours=2)
+        keep_old_inactive_warnings(self.env)
+        self.assertFalse(self.run_at(8))
+        self.assertTrue(other.pan_inactive_warned_date, "its day came later")
+        self.assertEqual(len(self.run_at(14)), 1)
+
+    def test_no_stage_to_close_in(self):
+        self.team.closing_ticket_stage = False
+        self.assertFalse(self.run_at(8))
+        self.assertFalse(self.run_at(15))
+        self.assertEqual(self.ticket.stage_id, self.stage_awaiting)
+
+    def test_large_backlog_takes_more_runs(self):
+        """What a run did is kept, and the next one goes on with the rest."""
+        others = self.env["helpdesk.ticket"]
+        for _count in range(2):
+            others |= self.open_ticket(MONDAY_9)
+        with self.at(MONDAY_9):
+            others.stage_id = self.stage_awaiting
+        tickets = self.ticket | others
+        left = []
+
+        def commit(cron, processed=0, *, remaining=None, deactivate=False):
+            left.append(remaining if remaining is not None else left[-1] - processed)
+            return 0  # no time left
+
+        self.patch(self.env.registry["ir.cron"], "_commit_progress", commit)
+        self.patch(helpdesk_close_inactive, "BATCH", 2)
+        job = self.env["helpdesk.ticket.team"].with_context(ir_cron_progress_id=1)
+        for closed in (2, 3):
+            with self.at(MONDAY_9 + timedelta(days=15)):
+                job.close_team_inactive_tickets()
+            done = tickets.filtered(lambda t: t.stage_id == self.stage_done)
+            self.assertEqual(len(done), closed)
+        self.assertEqual(left, [3, 1, 1, 0])
+        mails = self.mails(tickets).filtered(lambda m: "closed" in (m.subject or ""))
+        self.assertEqual(len(mails), 3)
+        self.assertEqual(set(mails.mapped("state")), {"outgoing"})
 
     def test_warning_without_a_template(self):
         self.team.warning_inactive_mail_template_id = False

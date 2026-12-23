@@ -7,14 +7,15 @@ from datetime import timedelta
 from odoo import fields, models
 
 _logger = logging.getLogger(__name__)
+BATCH = 50
 
 
 class HelpdeskTicketTeam(models.Model):
     """Closing tickets nobody touched, with the settings of OCA's module.
 
     OCA counts from the last change of stage only, so it closes a ticket the customer
-    wrote on yesterday. Here a message counts too. And the warning goes out once, also
-    when the job did not run that day.
+    wrote on yesterday. Here a message counts too, but not one a program sent. And the
+    warning goes out once, also when the job did not run that day.
     """
 
     _inherit = "helpdesk.ticket.team"
@@ -22,27 +23,50 @@ class HelpdeskTicketTeam(models.Model):
     def close_team_inactive_tickets(self):
         teams = self or self.search([("close_inactive_tickets", "=", True)])
         result = {"warning_email_ids": [], "closing_email_ids": []}
-        now = fields.Datetime.now()
-        for team in teams.filtered(lambda t: t.inactive_tickets_day_limit_closing > 0):
-            closing = team.inactive_tickets_day_limit_closing
-            warning = team.inactive_tickets_day_limit_warning
-            for ticket, since in team._pan_untouched_tickets(now):
-                days = (now - since) / timedelta(days=1)
+        due = [job for team in teams for job in team._pan_inactive_due()]
+        # As a job it keeps what it did: a large backlog takes more than one run.
+        cron = self.env["ir.cron"]
+        if not self.env.context.get("ir_cron_progress_id"):
+            cron = None
+        elif due:
+            cron._commit_progress(remaining=len(due))
+        for start in range(0, len(due), BATCH):
+            batch = due[start : start + BATCH]
+            for team, ticket, days_left in batch:
                 try:
                     with self.env.cr.savepoint():
-                        if days >= closing:
+                        if days_left > 0:
+                            sent = result["warning_email_ids"]
+                            mail = team._pan_warn_inactive(ticket, math.ceil(days_left))
+                        else:
+                            sent = result["closing_email_ids"]
                             mail = team._pan_close_inactive(ticket)
-                            result["closing_email_ids"] += [mail] if mail else []
-                        elif 0 < warning <= days and not (
-                            ticket.pan_inactive_warned_date
-                            and ticket.pan_inactive_warned_date >= since
-                        ):
-                            left = math.ceil(closing - days)
-                            mail = team._pan_warn_inactive(ticket, left)
-                            result["warning_email_ids"] += [mail] if mail else []
+                    if mail:
+                        sent.append(mail)
                 except Exception:  # the others must not wait for this one
-                    _logger.exception("Ticket %s was not closed", ticket.number)
+                    _logger.exception("Ticket %s was not closed", ticket.id)
+            if cron is not None and not cron._commit_progress(len(batch)):
+                break
+        if cron is not None and due:
+            self.env.ref("mail.ir_cron_mail_scheduler_action")._trigger()
         return result
+
+    def _pan_inactive_due(self):
+        """What the job does now: (team, ticket, days left), closing at zero."""
+        now = fields.Datetime.now()
+        closing = self.inactive_tickets_day_limit_closing
+        warning = self.inactive_tickets_day_limit_warning
+        if closing <= 0 or not self.closing_ticket_stage:
+            return []
+        due = []
+        for ticket, since in self._pan_untouched_tickets(now):
+            days = (now - since) / timedelta(days=1)
+            warned = ticket.pan_inactive_warned_date
+            if days >= closing or (
+                0 < warning <= days and not (warned and warned >= since)
+            ):
+                due.append((self, ticket, max(closing - days, 0)))
+        return due
 
     def _pan_untouched_tickets(self, now):
         """Of this team, each with since when nobody did or wrote anything."""
@@ -54,6 +78,7 @@ class HelpdeskTicketTeam(models.Model):
             ("team_id", "=", self.id),
             ("stage_id", "in", self.ticket_stage_ids.ids),
             ("stage_id.closed", "=", False),
+            ("stage_id", "!=", self.closing_ticket_stage.id),
             (
                 "last_stage_update",
                 "<=",
@@ -68,6 +93,7 @@ class HelpdeskTicketTeam(models.Model):
                 ("model", "=", tickets._name),
                 ("res_id", "in", tickets.ids),
                 ("message_type", "in", ["comment", "email"]),
+                ("pan_automatic", "=", False),
             ],
             ["res_id"],
             ["date:max"],
@@ -90,6 +116,7 @@ class HelpdeskTicketTeam(models.Model):
 
     def _pan_close_inactive(self, ticket):
         before = ticket.stage_id.name
+        ticket = ticket.with_context(pan_queue_mail=True, mail_notify_force_send=False)
         ticket.stage_id = self.closing_ticket_stage
         ticket.message_post(
             body=self.env._("Closed automatically: nobody wrote or changed anything.")

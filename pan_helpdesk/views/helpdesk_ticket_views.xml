@@ -141,6 +141,7 @@
                 <attribute name="reload_on_post">True</attribute>
             </chatter>
             <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="pan_merged_into_id" invisible="active or not pan_merged_into_id" />
                 <field name="pan_first_response_date" invisible="not pan_first_response_date" />
             </xpath>
             <xpath expr="//field[@name='partner_email']" position="after">

@@ -1,3 +1,4 @@
+from . import mail_message
 from . import mail_thread
 from . import pan_helpdesk_assistant
 from . import helpdesk_close_inactive

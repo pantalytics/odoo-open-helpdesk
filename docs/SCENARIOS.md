@@ -39,10 +39,12 @@ demo data and `admin`/`admin`:
 | E20 | Customer | One mail to two teams | A ticket for each | hand |
 | E21 | Colleague | Forwards a customer's mail to the team | Ticket, with the colleague as contact | hand |
 | E22 | Customer | Answers a mail of a ticket that was merged | On the ticket that is left | unit `test_answer_on_a_merged_ticket` |
-| E23 | Customer of company B | Mails a team of every company | Ticket of company B | unit `test_customer_of_another_company` |
+| E23 | Customer of company B | Mails a team of every company | Ticket of company B when a member works there, else as any other; who gets it can open it | unit `test_customer_of_another_company` |
 | E24 | Customer | Mails a team that is archived | Still a ticket | hand |
 | E25 | Customer | Mails a team whose working hours have no hours | Ticket, SLA without a deadline | unit `test_working_hours_without_hours` |
 | E26 | Stranger | Answers a closed ticket | Does not reopen, one activity | unit `test_somebody_else_answers_a_closed_ticket` |
+| E27 | Customer | Answers an archived ticket | Out of the archive, with the answer; an out-of-office leaves it there | unit `test_answer_on_an_archived_ticket` |
+| E28 | Mail gateway, customer, employee | Update a ticket over the API | Updating a ticket asks for edit rights; an answer by mail still works | unit `test_updating_a_ticket_asks_for_edit_rights` |
 
 ## Working on tickets
 
@@ -58,7 +60,9 @@ demo data and `admin`/`admin`:
 | T08 | Agent | Network gone while saving | What was typed stays, saved when it is back | browser A11 |
 | T09 | Agent | Saves a ticket somebody deleted | Said in words | browser A12 |
 | T10 | Agent | On a phone, 390 pixels | Fits, title and stage shown | browser A13 |
-| T11 | Agent | Moves a ticket to a team that assigns | Somebody of that team gets it | unit `test_ticket_that_moves_is_handed_out` |
+| T11 | Agent | Moves a ticket to a team that assigns | Somebody of that team gets it, also when the form emptied the assignee | unit `test_ticket_that_moves_is_handed_out`, `test_team_changed_in_the_form` |
+| T22 | Agent | Empties Assigned user, same team | Stays empty | unit `test_team_changed_in_the_form` |
+| T23 | Agent | Takes the team off a ticket, or one without working hours | Saved, no deadline | unit `test_no_working_hours_at_all` |
 | T12 | Agent | Moves a ticket that has an assignee | Assignee stays | unit `test_handing_over_a_ticket` |
 | T13 | Agent | Reopens a closed ticket | No closed date, customer can close again | unit `test_open_again_is_not_closed`, browser P10 |
 | T14 | Agent | Opens a ticket of another company by its address | Not shown | browser O02 |
@@ -83,6 +87,7 @@ demo data and `admin`/`admin`:
 | G07 | Customer | Opens the link to the merged ticket | The ticket that is left | http `test_link_to_a_merged_ticket`, browser P11 |
 | G08 | Another customer | Opens that link | Sees nothing | http same |
 | G09 | Agent | Takes the merged ticket out of the archive | Answers go to it again | unit `test_answer_on_a_merged_ticket` |
+| G10 | Agent | Opens the merged ticket in the archive | Merged into, with the ticket that is left | unit same |
 
 ## SLA clocks
 
@@ -109,7 +114,8 @@ demo data and `admin`/`admin`:
 |---|---|---|---|---|
 | D01 | Team | In turn | Each member in turn | unit `test_in_turn` |
 | D02 | Team | Fewest open | That one | unit `test_fewest_open` |
-| D03 | Member | Is on leave | Skipped until back | unit `test_member_on_leave_is_skipped` |
+| D03 | Member | Is on leave | Skipped until back, also in the weekend before it and early on its first morning | unit `test_member_on_leave_is_skipped`, `test_leave_that_starts_when_the_team_opens` |
+| D08 | Member | Works part-time | Skipped on a day without hours left | unit `test_part_time_member` |
 | D04 | All members | Are on leave | Somebody gets it all the same | unit same |
 | D05 | Member | Archived | Gets nothing | unit `test_member_who_left_gets_nothing` |
 | D06 | Team | No members left | Ticket stays unassigned | unit same |
@@ -154,10 +160,13 @@ demo data and `admin`/`admin`:
 | C03 | Job | Closes | One mail, not two | unit same |
 | C04 | Customer | Wrote yesterday | Not closed, counts from then | unit `test_customer_wrote_yesterday` |
 | C05 | Job | One ticket fails | The others are closed | unit `test_one_that_fails_does_not_stop_the_others` |
-| C06 | Job | Dies halfway | Next run does it all, no double mails | unit `test_job_that_dies_does_it_again` |
+| C06 | Job | Dies halfway | What it did stays, the next run does the rest, no double mails | unit `test_job_that_dies_does_it_again`, `test_large_backlog_takes_more_runs`, hand: killed in a run of 5000 |
 | C07 | Manager | Deletes the warning's template | No warning, no error | unit `test_warning_without_a_template` |
-| C08 | Job | 500 warnings at once | Done | hand, 15 s |
+| C08 | Job | 5000 due tickets, 50 per commit | Done over several runs, one mail per ticket | hand, with a cron worker |
 | C09 | Manager | Switches it on with years of old tickets | They get a warning first | ✗ closed at once, as in OCA |
+| C10 | Customer | Out-of-office on the warning | Closes all the same | unit `test_out_of_office_on_the_warning` |
+| C11 | Manager | No stage to close in | No mail, ticket stays | unit `test_no_stage_to_close_in` |
+| C12 | Job | Warned the day before the upgrade | No second warning | unit `test_warned_before_the_upgrade` |
 
 ## Set-up, install and removal
 

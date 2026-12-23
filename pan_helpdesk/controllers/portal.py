@@ -67,7 +67,7 @@ class PanTicketController(HelpdeskTicketController):
 
     @route()
     def support_ticket_close(self, **kw):
-        if not all(str(kw.get(key)).isdigit() for key in ("ticket_id", "stage_id")):
+        if not all(str(kw.get(key)).isdecimal() for key in ("ticket_id", "stage_id")):
             return request.redirect("/my")
         if hidden(kw["ticket_id"]):
             return request.redirect("/my")
