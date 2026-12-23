@@ -232,6 +232,54 @@ class TestPortal(HttpCase):
         page = self.url_open("/my/tickets/received")
         self.assertNotIn(ticket.number, page.text)
 
+    def test_subject_of_spaces_gets_a_name(self):
+        self.submit(subject="  \n ", description="Only spaces above")
+        ticket = self.env["helpdesk.ticket"].search([], order="id desc", limit=1)
+        self.assertIn("Only spaces above", ticket.description)
+        self.assertEqual(ticket.name, "No Subject")
+
+    def test_close_link_somebody_typed(self):
+        self.authenticate("pan-portal", "pan-portal-pw")
+        for query in ("", "?ticket_id=abc&stage_id=1", f"?ticket_id={self.mine.id}"):
+            page = self.url_open(f"/ticket/close{query}")
+            self.assertEqual(page.status_code, 200, query)
+
+    def test_link_to_a_merged_ticket(self):
+        """What a customer writes there has to be seen: they go on to the other one."""
+        goes_on = self.mine.copy({"name": "Goes on"})
+        goes_on.partner_id = self.mine.partner_id
+        links = {None: self.mine.get_portal_url(), "pan-portal": self.mine.access_url}
+        merge = self.env["helpdesk.ticket.merge"]
+        merge = merge.with_context(active_ids=(goes_on | self.mine).ids)
+        merge.create({"dst_ticket_id": goes_on.id}).merge_tickets()
+        for login, link in links.items():
+            self.authenticate(login, login and "pan-portal-pw")
+            page = self.url_open(link)
+            self.assertIn(f"/my/ticket/{goes_on.id}", page.url)
+            self.assertIn("Goes on", page.text)
+        self.authenticate("pan-portal-2", "pan-portal-2-pw")
+        page = self.url_open(self.mine.access_url)
+        self.assertNotIn("Goes on", page.text)
+        # Of a team customers do not see it stays out of the portal.
+        goes_on.team_id = self.mine.team_id.copy(
+            {"name": "Inside", "alias_name": False, "pan_portal_visible": False}
+        )
+        self.authenticate("pan-portal", "pan-portal-pw")
+        self.assertNotIn("Goes on", self.url_open(self.mine.access_url).text)
+
+    def test_rating_by_link(self):
+        """Twice is a second thought; another customer's login does not open it."""
+        self.mine.user_id = self.env.ref("base.user_admin")
+        token = self.mine._rating_get_access_token()
+        self.authenticate(None, None)
+        for rate in (1, 5):
+            data = {"rate": rate, "csrf_token": http.Request.csrf_token(self)}
+            page = self.url_open(f"/rate/{token}/submit_feedback", data=data)
+            self.assertEqual(page.status_code, 200)
+        self.assertEqual(self.mine.rating_ids.mapped("rating"), [5])
+        self.authenticate("pan-portal-2", "pan-portal-2-pw")
+        self.assertNotIn("Submit", self.url_open(f"/rate/{token}/5").text)
+
     def test_pages_of_the_portal_open(self):
         self.env["res.company"].search([]).write(
             {

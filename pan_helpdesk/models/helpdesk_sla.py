@@ -6,6 +6,10 @@ from odoo import fields, models
 class HelpdeskSla(models.Model):
     _inherit = "helpdesk.sla"
 
+    # A new SLA of no time at all is breached by every ticket that comes in.
+    hours = fields.Integer(default=8)
+    # Without its stage it would count as met on every ticket.
+    stage_id = fields.Many2one(ondelete="restrict")
     pan_warning_percent = fields.Integer(
         string="Warn at (%)",
         default=80,

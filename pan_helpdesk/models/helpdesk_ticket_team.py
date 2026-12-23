@@ -26,6 +26,9 @@ class HelpdeskTicketTeam(models.Model):
         "with the messages and files. Without it they only get the emails.",
     )
 
+    # Deleted, it would take the clock of every ticket of the team along.
+    resource_calendar_id = fields.Many2one(ondelete="restrict")
+
     @api.constrains("use_sla", "resource_calendar_id")
     def _check_pan_working_hours(self):
         """A deadline is counted on them, also for a ticket that comes by mail."""
@@ -44,6 +47,7 @@ class HelpdeskTicketTeam(models.Model):
         members = self.user_ids.filtered(lambda u: u.active and not u.share)
         if self.pan_assign_method not in ("round_robin", "balanced") or not members:
             return Users
+        members = (members - self._pan_on_leave(members)) or members
         Ticket = self.env["helpdesk.ticket"].sudo().with_context(active_test=False)
         domain = [("user_id", "in", members.ids)]
         if self.pan_assign_method == "balanced":
@@ -59,6 +63,19 @@ class HelpdeskTicketTeam(models.Model):
         }
         never = (fields.Datetime.from_string("1970-01-01 00:00:00"), 0)
         return min(members, key=lambda u: (last.get(u, never), u.id))
+
+    def _pan_on_leave(self, users):
+        """Who of them has time off now. The Time Off app writes it down here too."""
+        now = fields.Datetime.now()
+        leaves = self.env["resource.calendar.leaves"].sudo()
+        return leaves.search(
+            [
+                ("resource_id.user_id", "in", users.ids),
+                ("time_type", "=", "leave"),
+                ("date_from", "<=", now),
+                ("date_to", ">=", now),
+            ]
+        ).resource_id.user_id
 
     def pan_ticket_from_mail(self, msg_dict, custom_values=None):
         """Make a ticket of this team from a parsed mail.

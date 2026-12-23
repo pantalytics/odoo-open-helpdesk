@@ -49,6 +49,22 @@ class HelpdeskTicketSla(models.Model):
             record.hours += record.sla_id.pan_minutes / 60
         return result
 
+    # Working hours without any hour in them give no deadline. OCA compares it all
+    # the same, and then no ticket of the team opens and no mail becomes one.
+
+    @api.depends("state", "deadline")
+    def _compute_expired(self):
+        timeless = self.filtered(lambda line: not line.deadline)
+        for line in timeless:
+            line.expired = line.state == "expired"
+        return super(HelpdeskTicketSla, self - timeless)._compute_expired()
+
+    @api.depends("state", "deadline")
+    def _compute_color(self):
+        timeless = self.filtered(lambda line: not line.deadline)
+        timeless.color = 0
+        return super(HelpdeskTicketSla, self - timeless)._compute_color()
+
     def _stage_recompute(self):
         """Also when the same change took the ticket out of the user's sight."""
         self = self.sudo()
@@ -165,7 +181,7 @@ class HelpdeskTicketSla(models.Model):
             body=Markup("<p><strong>%s</strong></p><p>%s</p>") % (summary, note),
             subtype_xmlid="mail.mt_note",
         )
-        user = ticket.user_id or ticket.team_id.user_id
+        user = ticket._pan_who_acts()
         if user and not ticket.closed:
             ticket.activity_schedule(
                 "mail.mail_activity_data_todo",
