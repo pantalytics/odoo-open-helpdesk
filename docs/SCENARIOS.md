@@ -194,4 +194,4 @@ demo data and `admin`/`admin`:
 | I11 | Manager | Uninstalls | Tickets, team, address and SLAs stay | hand, unit `test_uninstall_leaves_the_team` |
 | I12 | Manager | Installs again | Works, no second team | hand |
 | I13 | Manager | Ticket value in another currency | | ✗ tickets have no amounts |
-| I15 | Manager | Installs or upgrades, looks at the home screen | Helpdesk has our icon; one they chose themselves stays | unit `test_menu_icon.py` |
+| I15 | Manager | Installs or upgrades, looks at the home screen | Helpdesk has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit `test_menu_icon.py` |
