@@ -313,6 +313,11 @@ msgid "Member with the fewest open tickets"
 msgstr "Teamlid met de minste open vragen"
 
 #. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_merged_into_id
 msgid "Merged into"
 msgstr "Samengevoegd met"

@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .common import HelpdeskCase
@@ -343,6 +343,33 @@ Hello.
 
     def who(self, ticket):
         return ticket.partner_id, ticket.partner_name, ticket.partner_email
+
+    def test_company_is_no_contact_person(self):
+        mill = self.env["res.partner"].create(
+            {"name": "Mill", "is_company": True, "email": "info@mill.example.com"}
+        )
+        nobody = (mill, False, "info@mill.example.com")
+        ticket = self.open_ticket(MONDAY_9, partner_id=mill.id)
+        self.assertEqual(self.who(ticket), nobody)
+        with Form(self.env["helpdesk.ticket"].with_user(self.bo)) as form:
+            form.name = "By phone"
+            form.partner_id = self.customer
+            self.assertEqual(form.partner_name, "Ada Customer")
+            form.partner_id = mill
+            self.assertFalse(form.partner_name)
+        self.assertEqual(self.who(form.record), nobody)
+        for template in (
+            "pan_helpdesk.mail_template_ticket_received",
+            "helpdesk_mgmt.assignment_email_template",
+            "helpdesk_mgmt.changed_stage_template",
+            "helpdesk_mgmt.closed_ticket_template",
+        ):
+            mail = self.env.ref(template)._render_field("body_html", ticket.ids)
+            self.assertRegex(mail[ticket.id], r"Hello\s+(<[^>]*>)?\s*Mill", template)
+        # Who somebody typed stays, and so does a person who is the customer.
+        named = self.open_ticket(MONDAY_9, partner_id=mill.id, partner_name="Bea")
+        self.assertEqual(named.partner_name, "Bea")
+        self.assertEqual(self.open_ticket(MONDAY_9).partner_name, "Ada Customer")
 
     def test_merge_into_a_new_ticket_keeps_the_customer(self):
         mill = self.env["res.partner"].create({"name": "Mill", "is_company": True})

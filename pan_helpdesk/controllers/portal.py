@@ -44,7 +44,10 @@ class PanTicketController(HelpdeskTicketController):
         kw["description"] = kw.get("description") or ""
         subject = " ".join((kw.get("subject") or "").split())
         kw["subject"] = subject or request.env._("No Subject")
-        return super()._prepare_submit_ticket_vals(**kw)
+        vals = super()._prepare_submit_ticket_vals(**kw)
+        if request.env.user.partner_id.is_company:
+            vals["partner_name"] = False  # a company is no contact person
+        return vals
 
     @route()
     def submit_ticket(self, **kw):

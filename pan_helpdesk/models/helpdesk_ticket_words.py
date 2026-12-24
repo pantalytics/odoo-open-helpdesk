@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 
@@ -13,6 +13,24 @@ class HelpdeskTicket(models.Model):
     partner_name = fields.Char(string="Contact person")
     # On the phone the subject says it all.
     description = fields.Html(required=False)
+
+    @api.onchange("partner_id")
+    def _onchange_partner_id(self):
+        super()._onchange_partner_id()
+        self._pan_no_company_as_person()
+
+    @api.depends("partner_id")
+    def _compute_partner_name(self):
+        super()._compute_partner_name()
+        self._pan_no_company_as_person()
+
+    def _pan_no_company_as_person(self):
+        """OCA fills in the name of the customer, and a company is no person. The
+        mails greet the customer by name when there is no contact person."""
+        for ticket in self:
+            company = ticket.partner_id
+            if company.is_company and ticket.partner_name == company.name:
+                ticket.partner_name = False
 
     def _pan_reader_lang(self, customer=False):
         """The language of the customer, or of the colleague who acts on this ticket."""

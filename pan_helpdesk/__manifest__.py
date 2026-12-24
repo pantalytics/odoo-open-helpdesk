@@ -3,7 +3,7 @@
 {
     "name": "Helpdesk Pro",
     "summary": "Customer tickets from email and the portal, with teams, SLA deadlines, automatic assignment, ratings and canned replies",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.6.3",
     "category": "After-Sales",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-helpdesk",
@@ -26,6 +26,7 @@
         "views/helpdesk_ticket_views.xml",
         "views/portal_templates.xml",
         "views/res_config_settings_views.xml",
+        "views/menus.xml",
     ],
     "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",
