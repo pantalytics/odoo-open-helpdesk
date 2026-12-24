@@ -72,6 +72,13 @@ Added here:
 - **First response.** An agent's first reply to the customer, in Odoo or by
   mail (not an internal note), is stamped on the ticket and moves a New ticket
   to In Progress, which is what the response SLAs measure.
+- **Dutch.** All words of this app, and those of the OCA modules it shows, which
+  have little or no Dutch of their own. A mail is in the language of
+  who gets it, a portal page in the one chosen there. A mail text you changed yourself stays when the
+  Dutch comes in.
+- **A ticket without a description.** On the phone a title is enough.
+- **Closing by the customer.** The portal says "My question is solved" and
+  "Withdraw my question"; the second asks first.
 - **An acknowledgement** to the customer when a ticket comes in, with the
   ticket number and a link to the portal (the New stage's template). Not in
   answer to a mail marked as automatic or from a list (`Auto-Submitted`,

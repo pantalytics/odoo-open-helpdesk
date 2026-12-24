@@ -42,6 +42,19 @@ class HelpdeskTicketTeam(models.Model):
                     )
                 )
 
+    def _retrieve_dashboard(self):
+        """OCA's words for these are in English only."""
+        names = {
+            "helpdesk_mgmt.helpdesk_ticket_action_unassigned": self.env._(
+                "Open tickets without a team"
+            ),
+            "helpdesk_mgmt.helpdesk_ticket_action_opened": self.env._("Open tickets"),
+        }
+        return [
+            {**number, "name": names.get(number.get("action"), number["name"])}
+            for number in super()._retrieve_dashboard()
+        ]
+
     def _pan_next_assignee(self, company=None):
         """The member a new ticket of this company goes to, or no user when it is
         done by hand or nobody in the team works for that company."""

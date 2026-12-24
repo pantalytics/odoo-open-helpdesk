@@ -125,16 +125,19 @@ class HelpdeskTicketTeam(models.Model):
     def _pan_warn_inactive(self, ticket, days_left):
         ticket.pan_inactive_warned_date = fields.Datetime.now()
         template = self.warning_inactive_mail_template_id.with_context(
-            stage=ticket.stage_id.name, close=False, remaining_days=days_left
+            stage=ticket.with_context(lang=ticket._pan_reader_lang(True)).stage_id.name,
+            close=False,
+            remaining_days=days_left,
         )
         return template and template.send_mail(ticket.id)
 
     def _pan_close_inactive(self, ticket):
-        before = ticket.stage_id.name
+        before = ticket.with_context(lang=ticket._pan_reader_lang(True)).stage_id.name
         ticket = ticket.with_context(pan_queue_mail=True, mail_notify_force_send=False)
         ticket.stage_id = self.closing_ticket_stage
+        ticket = ticket.with_context(lang=ticket._pan_reader_lang())
         ticket.message_post(
-            body=self.env._("Closed automatically: nobody wrote or changed anything.")
+            body=ticket.env._("Closed automatically: nobody wrote or changed anything.")
         )
         template = self.close_inactive_mail_template_id
         if template == ticket.stage_id.mail_template_id:

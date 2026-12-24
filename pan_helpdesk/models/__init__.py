@@ -6,7 +6,10 @@ from . import helpdesk_sla
 from . import helpdesk_ticket_sla
 from . import helpdesk_ticket
 from . import helpdesk_ticket_merge
+from . import helpdesk_ticket_stage
 from . import helpdesk_ticket_team
+from . import helpdesk_ticket_words
+from . import ir_http
 from . import rating_rating
 from . import res_company
 from . import res_config_settings

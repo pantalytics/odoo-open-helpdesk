@@ -91,7 +91,7 @@ class TestPortal(HttpCase):
         sidebar = page.xpath("//div[hasclass('o_portal_helpdesk_sidebar')]")[0]
         self.assertIn("Rowan Agent", sidebar.text_content())
         forms = sidebar.xpath(".//form[@action='/ticket/close']")
-        [form] = [f for f in forms if f.text_content().strip() == done.name]
+        [form] = [f for f in forms if "My question is solved" in f.text_content()]
         fields = dict(form.form_values())
         self.assertEqual(int(fields["ticket_id"]), self.mine.id)
         # Not somebody else's, whatever the form is made to say.

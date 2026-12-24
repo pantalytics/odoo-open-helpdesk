@@ -375,7 +375,7 @@ Hello.
         other = self.open_ticket(MONDAY_9, partner_name="Walter Walk-in", **nobody)
         with self.assertRaises(UserError) as refused:
             self.merge(self.bo, mine, other)
-        for text in (mine.number, other.number, "Contact"):
+        for text in (mine.number, other.number, "Customer"):
             self.assertIn(text, str(refused.exception))
         self.assertTrue(other.active)
         another = self.open_ticket(MONDAY_9, partner_name="Wilma Walk-in", **nobody)

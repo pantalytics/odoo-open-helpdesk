@@ -160,10 +160,14 @@ class HelpdeskTicketSla(models.Model):
             ]
         )
         for record in to_notify:
+            record = record.with_context(lang=record.ticket_id._pan_reader_lang())
             record._pan_notify(
-                self.env._("SLA breached: %s", record.sla_id.name),
-                self.env._("The deadline of %(sla)s was %(deadline)s.")
-                % {"sla": record.sla_id.name, "deadline": record._pan_deadline_text()},
+                record.env._("SLA breached: %s", record.sla_id.name),
+                record.env._(
+                    "The deadline of %(sla)s was %(deadline)s.",
+                    sla=record.sla_id.name,
+                    deadline=record._pan_deadline_text(),
+                ),
             )
             record.pan_breach_notified = True
         at_risk = self.search(
@@ -176,10 +180,14 @@ class HelpdeskTicketSla(models.Model):
             ]
         )
         for record in at_risk:
+            record = record.with_context(lang=record.ticket_id._pan_reader_lang())
             record._pan_notify(
-                self.env._("SLA at risk: %s", record.sla_id.name),
-                self.env._("%(sla)s is due %(deadline)s.")
-                % {"sla": record.sla_id.name, "deadline": record._pan_deadline_text()},
+                record.env._("SLA at risk: %s", record.sla_id.name),
+                record.env._(
+                    "%(sla)s is due %(deadline)s.",
+                    sla=record.sla_id.name,
+                    deadline=record._pan_deadline_text(),
+                ),
             )
             record.pan_warned = True
 

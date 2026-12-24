@@ -1,0 +1,1005 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* helpdesk_mgmt and the other modules of OCA/helpdesk this app uses
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.inherit_helpdesk_ticket_view_form
+msgid "<i class=\"fa fa-lg fa-clock-o mx-2\" aria-label=\"SLA Deadline\" title=\"SLA Deadline\"/>"
+msgstr "<i class=\"fa fa-lg fa-clock-o mx-2\" aria-label=\"SLA-deadline\" title=\"SLA-deadline\"/>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_ticket_new_button
+msgid "<i class=\"fa fa-plus\"/> New"
+msgstr "<i class=\"fa fa-plus\"/> Nieuw"
+
+#. module: helpdesk_mgmt_rating
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_rating.view_helpdesk_ticket_kanban_inherit
+msgid "<i class=\"fa fa-smile-o\" role=\"img\" aria-label=\"Percentage of satisfaction\" title=\"Percentage of satisfaction\"/>"
+msgstr "<i class=\"fa fa-smile-o\" role=\"img\" aria-label=\"Percentage tevreden\" title=\"Percentage tevreden\"/>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "<small class=\"text-end\">Stage:</small>"
+msgstr "<small class=\"text-end\">Fase:</small>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "<small class=\"text-muted\">Assignee</small>"
+msgstr "<small class=\"text-muted\">Behandelaar</small>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "<small class=\"text-muted\">Customer</small>"
+msgstr "<small class=\"text-muted\">Klant</small>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.helpdesk_ticket_kanban_view
+msgid "<span class=\"fw-bolder\">View</span>"
+msgstr "<span class=\"fw-bolder\">Weergave</span>"
+
+#. module: helpdesk_mgmt_merge
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_merge.helpdesk_ticket_merge_view_form
+msgid ""
+"<span class=\"text-muted\">NB: This will archive the selected tickets (Except the destination ticket)\n"
+"                    </span>"
+msgstr "<span class=\"text-muted\">Let op: de gekozen vragen gaan naar het archief (behalve de vraag die verdergaat)</span>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "<strong>Closed Date:</strong>"
+msgstr "<strong>Gesloten op:</strong>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "<strong>Create Date:</strong>"
+msgstr "<strong>Aangemaakt op:</strong>"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_sla_report__state__accomplished model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_ticket_sla__state__accomplished
+msgid "Accomplished"
+msgstr "Gehaald"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_rating, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__message_needaction model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__message_needaction
+msgid "Action Needed"
+msgstr "Actie nodig"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__active model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__active
+msgid "Active"
+msgstr "Actief"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__activity_ids
+msgid "Activities"
+msgstr "Activiteiten"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Additional fields"
+msgstr "Extra velden"
+
+#. module: helpdesk_mgmt
+#: model:ir.ui.menu,name:helpdesk_mgmt.helpdesk_all_ticket_menu
+msgid "All Tickets"
+msgstr "Alle vragen"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__sla_ids
+msgid "Applicable SLAs"
+msgstr "SLA's die gelden"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Apply on"
+msgstr "Geldt voor"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.view_helpdesk_sla_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__user_id
+msgid "Assigned to"
+msgstr "Toegewezen aan"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "Attachments"
+msgstr "Bijlagen"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autoupdate_ticket_stage model_terms:ir.ui.view,arch_db:helpdesk_ticket_partner_response.view_helpdesk_team_form_inherit
+msgid "Auto Update Ticket Stage"
+msgstr "Fase automatisch bijwerken"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Auto assign User"
+msgstr "Gebruiker automatisch toewijzen"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_res_company__helpdesk_mgmt_ticket_auto_assign model:ir.model.fields,field_description:helpdesk_mgmt.field_res_config_settings__helpdesk_mgmt_ticket_auto_assign
+msgid "Auto assign tickets"
+msgstr "Vragen automatisch toewijzen"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__close_inactive_tickets model_terms:ir.ui.view,arch_db:helpdesk_ticket_close_inactive.inherit_view_project
+msgid "Automatic closure of inactive tickets"
+msgstr "Stille vragen automatisch sluiten"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autopupdate_dest_stage_id
+msgid "Autoupdate Destination Stage"
+msgstr "Nieuwe fase na een antwoord"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autopupdate_src_stage_ids
+msgid "Autoupdate Source Stages"
+msgstr "Fases waarin een antwoord telt"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_avg
+msgid "Average Rating"
+msgstr "Gemiddelde beoordeling"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_ticket_duplicate_form model_terms:ir.ui.view,arch_db:helpdesk_mgmt_merge.helpdesk_ticket_merge_view_form
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__category_ids
+msgid "Categories"
+msgstr "Categorieën"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_category__child_id
+msgid "Child Categories"
+msgstr "Onderliggende categorieën"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_team_form
+msgid "Choose or configure a custom domain"
+msgstr "Kies een eigen domein of stel er een in"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Choose which fields are required in the portal form"
+msgstr "Kies welke velden verplicht zijn in het portaalformulier"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.actions.server,name:helpdesk_ticket_close_inactive.ir_cron_close_inactive_tickets_ir_actions_server
+msgid "Close Inactive Tickets"
+msgstr "Stille vragen sluiten"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__closing_ticket_stage
+msgid "Closing Stage"
+msgstr "Fase bij sluiten"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__close_inactive_mail_template_id
+msgid "Closing email template"
+msgstr "E-mailsjabloon bij sluiten"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__color
+msgid "Color"
+msgstr "Kleur"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.helpdesk_ticket_view_search
+msgid "Commercial Entity"
+msgstr "Commerciële entiteit"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__commercial_partner_id
+msgid "Commercial Partner"
+msgstr "Bedrijf van de klant"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_helpdesk_ticket_page
+msgid "Communication history"
+msgstr "Berichten"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_category__complete_name model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_team__complete_name
+msgid "Complete Name"
+msgstr "Volledige naam"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__consumed_time
+msgid "Consumed time"
+msgstr "Gebruikte tijd"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__partner_id
+msgid "Contact"
+msgstr "Klant"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Controls if the tickets created are automatically assigned to the user."
+msgstr "Wijst een nieuwe vraag automatisch toe aan wie hem aanmaakt."
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__create_new_ticket
+msgid "Create a new ticket"
+msgstr "Nieuwe vraag aanmaken"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__create_uid model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__create_uid model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__create_date model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__create_date model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.actions.act_window,name:helpdesk_mgmt_rating.all_helpdesk_ticket_rating_action model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_status model:ir.ui.menu,name:helpdesk_mgmt_rating.helpdesk_ticket_rating_menu model_terms:ir.ui.view,arch_db:helpdesk_mgmt_rating.view_helpdesk_ticket_kanban_inherit
+msgid "Customer Rating"
+msgstr "Klantbeoordeling"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__date
+msgid "Date"
+msgstr "Datum"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__days
+msgid "Days"
+msgstr "Dagen"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__deadline
+msgid "Deadline"
+msgstr "Deadline"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_category__default_team_id
+msgid "Default team"
+msgstr "Standaardteam"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Description"
+msgstr "Beschrijving"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Description of the policy..."
+msgstr "Omschrijving van de SLA..."
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__dst_helpdesk_team_id
+msgid "Destination Helpdesk Team"
+msgstr "Team van de nieuwe vraag"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge, helpdesk_mgmt_rating,
+#. helpdesk_mgmt_sla, helpdesk_ticket_partner_response
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__display_name model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket_stage__display_name model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__display_name model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__display_name model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__display_name model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_ticket_category_search
+msgid "Displayed in portal"
+msgstr "Zichtbaar in het portaal"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__duplicate_count
+msgid "Duplicate Count"
+msgstr "Aantal dubbele"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_duplicate_wizard__duplicate_of_id
+msgid "Duplicate Of"
+msgstr "Dubbel met"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__duplicate_id
+msgid "Duplicate of"
+msgstr "Dubbel met"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Duplicate stage"
+msgstr "Fase voor dubbele vragen"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__duplicate_ids
+msgid "Duplicate tickets"
+msgstr "Dubbele vragen"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Duplicate tracking"
+msgstr "Dubbele vragen bijhouden"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.ticket_view_form
+msgid "Duplicates"
+msgstr "Dubbele vragen"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__duplicate_tracking_enabled model:ir.model.fields,field_description:helpdesk_mgmt.field_res_company__helpdesk_mgmt_duplicate_tracking model:ir.model.fields,field_description:helpdesk_mgmt.field_res_config_settings__helpdesk_mgmt_duplicate_tracking
+msgid "Enable duplicate ticket tracking."
+msgstr "Dubbele vragen bijhouden."
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Enable duplicate tracking"
+msgstr "Dubbele vragen bijhouden"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__expected_stage_id
+msgid "Expected Stage"
+msgstr "Fase te halen"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__expired model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_sla_report__state__expired model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_ticket_sla__state__expired
+msgid "Expired"
+msgstr "Verlopen"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__domain
+msgid "Filter"
+msgstr "Filter"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.portal_my_home
+msgid "Follow and comment your helpdesk tickets"
+msgstr "Volg je vragen en reageer erop"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_rating, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__message_follower_ids model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__message_follower_ids
+msgid "Followers"
+msgstr "Volgers"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_rating, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__message_partner_ids model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Volgers (relaties)"
+
+#. module: helpdesk_mgmt
+#: model:res.groups.privilege,name:helpdesk_mgmt.group_helpdesk_privilege
+msgid "Helpdesk Access Levels"
+msgstr "Helpdesk-toegangsniveaus"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:mail.template,name:helpdesk_ticket_close_inactive.warning_inactive_ticket_template
+msgid "Helpdesk Inactivity Warning Ticket Notification Email"
+msgstr "Helpdesk: waarschuwing voor sluiten"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.actions.act_window,name:helpdesk_mgmt_sla.action_helpdesk_sla_tree model:ir.model,name:helpdesk_mgmt_sla.model_helpdesk_sla
+msgid "Helpdesk SLA"
+msgstr "Helpdesk-SLA"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model,name:helpdesk_mgmt_sla.model_helpdesk_sla_report
+msgid "Helpdesk SLA Report"
+msgstr "SLA-rapport"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.view_helpdesk_sla_search
+msgid "Helpdesk SLA Search"
+msgstr "Zoek op SLA"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model,name:helpdesk_mgmt_merge.model_helpdesk_ticket_merge
+msgid "Helpdesk Ticket Merge"
+msgstr "Helpdeskvragen samenvoegen"
+
+#. module: helpdesk_mgmt_rating
+#: model:mail.template,name:helpdesk_mgmt_rating.rating_ticket_email_template
+msgid "Helpdesk Ticket: Rating Request"
+msgstr "Helpdesk: verzoek om beoordeling"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__hours model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__hours
+msgid "Hours"
+msgstr "Uren"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,help:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autopupdate_src_stage_ids
+msgid "If a partner posts a message in a ticket on this stages, the own stage of the ticket will be update by the one set on Autoupdate Destination Stage "
+msgstr "Reageert een klant op een vraag in een van deze fases, dan gaat de vraag naar de nieuwe fase."
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,help:helpdesk_mgmt_rating.field_helpdesk_ticket_stage__rating_mail_template_id
+msgid "If set, an email will be sent to the customer  with a rating survey when the ticket reaches this stage."
+msgstr "Als dit is ingevuld, krijgt de klant een verzoek om een beoordeling zodra de vraag in deze fase komt."
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__ignore_stage_ids
+msgid "Ignore Stages"
+msgstr "Fases waarin de klok stilstaat"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_ticket_sla__state__on_hold
+msgid "In Hold"
+msgstr "In de wacht"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_ticket_sla__state__in_progress
+msgid "In Progress"
+msgstr "Loopt"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__inactive_tickets_day_limit_closing
+msgid "Inactive Tickets Day Limit Closing"
+msgstr "Sluiten na (dagen)"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__inactive_tickets_day_limit_warning
+msgid "Inactive days limit before send a warning"
+msgstr "Waarschuwen na (dagen)"
+
+#. module: helpdesk_ticket_close_inactive
+#: model_terms:ir.ui.view,arch_db:helpdesk_ticket_close_inactive.inherit_view_project
+msgid "Inactivity Warning Notification"
+msgstr "Waarschuwing voor sluiten"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__warning_inactive_mail_template_id
+msgid "Inactivity warning email template"
+msgstr "E-mailsjabloon voor de waarschuwing"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__notes
+msgid "Internal notes"
+msgstr "Interne notities"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__last_state_date
+msgid "Last State Date"
+msgstr "Laatste wijziging van status"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__write_uid model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__write_uid model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_merge, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__write_date model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__write_date model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Leave blank for all companies."
+msgstr "Leeg laten voor alle bedrijven."
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_team__alias_incoming_local
+msgid "Local-part based incoming detection"
+msgstr "Inkomende e-mail herkennen aan het deel voor de @"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.ticket_view_form model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_ticket_duplicate_form
+msgid "Mark as duplicate"
+msgstr "Markeren als dubbel"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.actions.act_window,name:helpdesk_mgmt_merge.action_helpdesk_ticket_merge
+msgid "Merge Helpdesk Tickets"
+msgstr "Vragen samenvoegen"
+
+#. module: helpdesk_mgmt_merge
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_merge.helpdesk_ticket_merge_view_form
+msgid "Merge Tickets"
+msgstr "Vragen samenvoegen"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__dst_ticket_id
+msgid "Merge into an existing ticket"
+msgstr "Samenvoegen met bestaande vraag"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_rating, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__message_ids model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__message_ids
+msgid "Messages"
+msgstr "Berichten"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_res_company__helpdesk_mgmt_duplicate_ticket_stage_id model:ir.model.fields,field_description:helpdesk_mgmt.field_res_config_settings__helpdesk_mgmt_duplicate_ticket_stage_id
+msgid "Move duplicate tickets to this stage"
+msgstr "Dubbele vragen naar deze fase"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Deadline van mijn activiteit"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__name model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__name model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__dst_ticket_name
+msgid "New ticket name"
+msgstr "Onderwerp van de nieuwe vraag"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Deadline van volgende activiteit"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__activity_summary
+msgid "Next Activity Summary"
+msgstr "Samenvatting van volgende activiteit"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__activity_type_id
+msgid "Next Activity Type"
+msgstr "Soort volgende activiteit"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_rating.selection__helpdesk_ticket__rating_status__no_rate
+msgid "No rating"
+msgstr "Geen beoordeling"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.helpdesk_ticket_view_search
+msgid "Not Blocked"
+msgstr "Niet geblokkeerd"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__note
+msgid "Note"
+msgstr "Notitie"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__inactive_tickets_day_limit_closing
+msgid "Number of days of inactivity after which the ticket is automatically closed. Must be greater than 0."
+msgstr "Na zoveel dagen stilte sluit de vraag automatisch. Moet meer dan 0 zijn."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__inactive_tickets_day_limit_warning
+msgid "Number of days of inactivity before a warning email is sent. Set to 0 to disable the warning phase entirely."
+msgstr "Na zoveel dagen stilte krijgt de klant een waarschuwing per e-mail. 0: geen waarschuwing."
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_sla.selection__helpdesk_sla_report__state__on_going
+msgid "Ongoing"
+msgstr "Loopt"
+
+#. module: helpdesk_mgmt
+#: model:helpdesk.ticket.channel,name:helpdesk_mgmt.helpdesk_ticket_channel_other
+msgid "Other"
+msgstr "Overig"
+
+#. module: helpdesk_mgmt
+#: model:mail.template,body_html:helpdesk_mgmt.assignment_email_template
+msgid "Our own Dutch for this mail: assignment_email_template"
+msgstr "<p>Hallo <t t-out=\"object.partner_name or object.partner_id.name or ''\"/>,</p><p><t t-out=\"object.user_id.name or ''\"/> gaat aan de slag met je vraag <strong t-out=\"object.number\"/>.</p>"
+
+#. module: helpdesk_mgmt
+#: model:mail.template,body_html:helpdesk_mgmt.changed_stage_template
+msgid "Our own Dutch for this mail: changed_stage_template"
+msgstr "<p>Hallo <t t-out=\"object.partner_name or object.partner_id.name or ''\"/>,</p><p>Je vraag <strong t-out=\"object.display_name\"/> staat nu op: <t t-out=\"object.stage_id.name\"/>.</p>"
+
+#. module: helpdesk_mgmt
+#: model:mail.template,body_html:helpdesk_mgmt.closed_ticket_template
+msgid "Our own Dutch for this mail: closed_ticket_template"
+msgstr "<p>Hallo <t t-out=\"object.partner_name or object.partner_id.name or ''\"/>,</p><p>Je vraag <strong t-out=\"object.display_name\"/> is gesloten. Klopt er nog iets niet? Beantwoord dan deze e-mail.</p>"
+
+#. module: helpdesk_mgmt_rating
+#: model:mail.template,body_html:helpdesk_mgmt_rating.rating_ticket_email_template
+msgid "Our own Dutch for this mail: rating_ticket_email_template"
+msgstr "<div><t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/><p>Hallo <t t-out=\"object.partner_name or object.partner_id.name or ''\"/>,</p><p><t t-out=\"object._rating_get_operator().name or ''\"/> heeft je geholpen met je vraag <strong><t t-out=\"object.number\"/> - <t t-out=\"object.name\"/></strong>. Hoe vond je dat? Klik op een gezicht.</p><table style=\"text-align:center; margin:16px 0;\"><tr><td style=\"padding:10px;\"><a t-attf-href=\"/rate/{{ access_token }}/5\"><img src=\"/rating/static/src/img/rating_5.png\" alt=\"Tevreden\" title=\"Tevreden\"/></a></td><td style=\"padding:10px;\"><a t-attf-href=\"/rate/{{ access_token }}/3\"><img src=\"/rating/static/src/img/rating_3.png\" alt=\"Niet zo tevreden\" title=\"Niet zo tevreden\"/></a></td><td style=\"padding:10px;\"><a t-attf-href=\"/rate/{{ access_token }}/1\"><img src=\"/rating/static/src/img/rating_1.png\" alt=\"Ontevreden\" title=\"Ontevreden\"/></a></td></tr></table><p>Bedankt, zo leren we ervan.</p></div>"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:mail.template,body_html:helpdesk_ticket_close_inactive.warning_inactive_ticket_template
+msgid "Our own Dutch for this mail: warning_inactive_ticket_template"
+msgstr "<p>Hallo <t t-out=\"object.partner_name or object.partner_id.name or ''\"/>,</p><p>We hebben een tijd niets gehoord over je vraag <strong t-out=\"object.display_name\"/>. Over <t t-out=\"ctx.get('remaining_days') or 0\"/> <t t-if=\"ctx.get('remaining_days') == 1\">dag</t><t t-else=\"\">dagen</t> sluiten we hem. Speelt het nog? Beantwoord dan deze e-mail.</p>"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_category__parent_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_ticket_category_search
+msgid "Parent Category"
+msgstr "Bovenliggende categorie"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_team__parent_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_team_form
+msgid "Parent Team"
+msgstr "Bovenliggend team"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_team_form
+msgid "Parent Team name..."
+msgstr "Naam van bovenliggend team..."
+
+#. module: helpdesk_mgmt
+#: model:helpdesk.ticket.channel,name:helpdesk_mgmt.helpdesk_ticket_channel_phone
+msgid "Phone"
+msgstr "Telefoon"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__positive_rate_percentage
+msgid "Positive Rates Percentage"
+msgstr "Percentage positief"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__properties
+msgid "Properties"
+msgstr "Eigenschappen"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.actions.act_window,name:helpdesk_mgmt_rating.helpdesk_ticket_rating_action
+msgid "Rating"
+msgstr "Beoordeling"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_avg_text
+msgid "Rating Avg Text"
+msgstr "Gemiddelde beoordeling (tekst)"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket_stage__rating_mail_template_id
+msgid "Rating Email Template"
+msgstr "E-mailsjabloon voor beoordeling"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_last_feedback
+msgid "Rating Last Feedback"
+msgstr "Laatste toelichting"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_last_image
+msgid "Rating Last Image"
+msgstr "Laatste gezicht"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_last_value
+msgid "Rating Last Value"
+msgstr "Laatste beoordeling"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_percentage_satisfaction
+msgid "Rating Satisfaction"
+msgstr "Tevredenheid"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_last_text
+msgid "Rating Text"
+msgstr "Beoordeling (tekst)"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_count
+msgid "Rating count"
+msgstr "Aantal beoordelingen"
+
+#. module: helpdesk_mgmt_rating
+#: model:ir.model.fields.selection,name:helpdesk_mgmt_rating.selection__helpdesk_ticket__rating_status__stage_change
+msgid "Rating when changing stage"
+msgstr "Beoordeling bij nieuwe fase"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_rating, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_rating.field_helpdesk_ticket__rating_ids model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__rating_ids model:mail.message.subtype,description:helpdesk_mgmt_rating.mt_ticket_rating model_terms:ir.ui.view,arch_db:helpdesk_mgmt_rating.ticket_view_form_inherit
+msgid "Ratings"
+msgstr "Beoordelingen"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Reach In"
+msgstr "Te halen binnen"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Required fields"
+msgstr "Verplichte velden"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__activity_user_id
+msgid "Responsible User"
+msgstr "Verantwoordelijke"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__is_rotting
+msgid "Rotting"
+msgstr "Ligt te lang stil"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.ui.menu,name:helpdesk_mgmt_sla.helpdesk_sla model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "SLA"
+msgstr "SLA"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_view_search
+msgid "SLA Expired"
+msgstr "SLA verlopen"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_view_search
+msgid "SLA Not Expired"
+msgstr "SLA niet verlopen"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.actions.act_window,name:helpdesk_mgmt_sla.helpdesk_sla_report_act_window model:ir.ui.menu,name:helpdesk_mgmt_sla.helpdesk_sla_report_menu
+msgid "SLA Report"
+msgstr "SLA-rapport"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__sla_deadline
+msgid "SLA deadline"
+msgstr "SLA-deadline"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__sla_expired
+msgid "SLA expired"
+msgstr "SLA verlopen"
+
+#. module: helpdesk_mgmt_rating
+#: model:mail.template,subject:helpdesk_mgmt_rating.rating_ticket_email_template
+msgid "Satisfaction Survey of the ticket {{object.number}} - {{object.name}}"
+msgstr "Hoe hebben we je geholpen? {{object.number}} - {{object.name}}"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_res_company__helpdesk_mgmt_portal_select_category model:ir.model.fields,field_description:helpdesk_mgmt.field_res_config_settings__helpdesk_mgmt_portal_select_category
+msgid "Select category in Helpdesk portal"
+msgstr "Klant kiest categorie in het portaal"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.inherit_helpdesk_ticket_view_form
+msgid "Set SLA"
+msgstr "SLA instellen"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__closing_ticket_stage
+msgid "Set this stage for autoclosing tickets"
+msgstr "Automatisch gesloten vragen komen in deze fase"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_category__show_in_portal
+msgid "Show In Portal"
+msgstr "Tonen in portaal"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__sla_id
+msgid "Sla"
+msgstr "SLA"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__sla_fits
+msgid "Sla Fits"
+msgstr "SLA past"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#. odoo-python
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__stage_id
+msgid "Stage"
+msgstr "Fase"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__state model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__state model_terms:ir.ui.view,arch_db:helpdesk_mgmt.helpdesk_ticket_view_search model_terms:ir.ui.view,arch_db:helpdesk_mgmt.ticket_view_tree
+msgid "State"
+msgstr "Status"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket__duration_tracking
+msgid "Status time"
+msgstr "Tijd per fase"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__tag_ids
+msgid "Tags"
+msgstr "Trefwoorden"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid "Target"
+msgstr "Doel"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_duplicate_wizard__target_stage_id
+msgid "Target Stage"
+msgstr "Nieuwe fase"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,help:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autopupdate_dest_stage_id
+msgid "Target stage on partner's message post "
+msgstr "De fase waar een vraag naartoe gaat als de klant reageert"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__team_id
+msgid "Team"
+msgstr "Team"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__team_sla
+msgid "Team SLA"
+msgstr "SLA van team"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla__team_ids
+msgid "Teams"
+msgstr "Teams"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__warning_inactive_mail_template_id
+msgid "Template to be sent as an inactivity warning. Required when the warning day limit is greater than 0."
+msgstr "De e-mail die waarschuwt dat de vraag sluit. Verplicht als het aantal dagen voor de waarschuwing groter is dan 0."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__close_inactive_mail_template_id
+msgid "Template to be sent when a ticket is automatically closed. Leave empty to close the ticket silently without sending a notification email."
+msgstr "De e-mail bij automatisch sluiten. Leeg: de vraag sluit zonder e-mail."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__ticket_stage_ids
+msgid "The cronjob will check for inactivity in         tickets that are in these stages."
+msgstr "Alleen vragen in deze fases sluiten automatisch."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__ticket_category_ids
+msgid "The cronjob will check for inactivity in tickets that belong to these categories. Leave empty to apply to all categories."
+msgstr "Alleen vragen in deze categorieën sluiten automatisch. Leeg: alle categorieën."
+
+#. module: helpdesk_mgmt
+#. odoo-javascript
+#: code:addons/helpdesk_mgmt/static/src/js/new_ticket.esm.js:0
+msgid "The selected file (%sB) is over the maximum allowed file size (%sB)."
+msgstr "Het bestand (%sB) is te groot. Het mag hooguit %sB zijn."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:mail.template,subject:helpdesk_ticket_close_inactive.warning_inactive_ticket_template
+msgid "The ticket {{object.number}} will be closed."
+msgstr "We sluiten vraag {{object.number}} binnenkort."
+
+#. module: helpdesk_mgmt_rating
+#: model_terms:ir.actions.act_window,help:helpdesk_mgmt_rating.all_helpdesk_ticket_rating_action
+msgid "There are no rated tickets at this moment."
+msgstr "Er zijn nog geen beoordelingen."
+
+#. module: helpdesk_mgmt_rating
+#: model_terms:ir.actions.act_window,help:helpdesk_mgmt_rating.helpdesk_ticket_rating_action
+msgid "There are no ratings for this ticket at the moment."
+msgstr "Deze vraag is nog niet beoordeeld."
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,help:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__close_inactive_tickets
+msgid "This option enables a cronjob to automatically close inactive tickets."
+msgstr "Sluit vragen waar niets meer mee gebeurt automatisch."
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.ticket_view_form
+msgid ""
+"This ticket is a\n"
+"                            duplicate of"
+msgstr ""
+"Deze vraag is\n"
+"                            dubbel met"
+
+#. modules: helpdesk_mgmt, helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_sla_report__ticket_id model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_sla__ticket_id
+msgid "Ticket"
+msgstr "Vraag"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__ticket_category_ids
+msgid "Ticket Category"
+msgstr "Categorie"
+
+#. module: helpdesk_ticket_close_inactive
+#: model_terms:ir.ui.view,arch_db:helpdesk_ticket_close_inactive.inherit_view_project
+msgid "Ticket Category Filter"
+msgstr "Filter op categorie"
+
+#. module: helpdesk_ticket_close_inactive
+#: model_terms:ir.ui.view,arch_db:helpdesk_ticket_close_inactive.inherit_view_project
+msgid "Ticket Closing"
+msgstr "Vraag sluiten"
+
+#. module: helpdesk_mgmt
+#: model:ir.model.fields,field_description:helpdesk_mgmt.field_helpdesk_ticket_team__ticket_properties
+msgid "Ticket Properties"
+msgstr "Eigenschappen van vragen"
+
+#. module: helpdesk_mgmt_rating
+#. odoo-python
+#: model:mail.message.subtype,name:helpdesk_mgmt_rating.mt_ticket_rating
+msgid "Ticket Rating"
+msgstr "Beoordeling van vraag"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model,name:helpdesk_mgmt_sla.model_helpdesk_ticket_sla model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket__ticket_sla_ids
+msgid "Ticket Sla"
+msgstr "SLA van vraag"
+
+#. module: helpdesk_ticket_close_inactive
+#: model:ir.model.fields,field_description:helpdesk_ticket_close_inactive.field_helpdesk_ticket_team__ticket_stage_ids
+msgid "Ticket Stage"
+msgstr "Fase"
+
+#. module: helpdesk_ticket_close_inactive
+#: model_terms:ir.ui.view,arch_db:helpdesk_ticket_close_inactive.inherit_view_project
+msgid "Ticket Stage Filter"
+msgstr "Filter op fase"
+
+#. module: helpdesk_mgmt_merge
+#: model:ir.model.fields,field_description:helpdesk_mgmt_merge.field_helpdesk_ticket_merge__ticket_ids
+msgid "Tickets to Merge"
+msgstr "Vragen om samen te voegen"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.helpdesk_ticket_view_search
+msgid "Unread Messages"
+msgstr "Ongelezen berichten"
+
+#. module: helpdesk_ticket_partner_response
+#: model:ir.model.fields,help:helpdesk_ticket_partner_response.field_helpdesk_ticket_team__autoupdate_ticket_stage
+msgid "Update ticket stage when a new message is registered by the partner."
+msgstr "Zet de vraag in een andere fase als de klant reageert."
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_team__use_sla
+msgid "Use SLA"
+msgstr "SLA gebruiken"
+
+#. module: helpdesk_mgmt
+#: model:helpdesk.ticket.channel,name:helpdesk_mgmt.helpdesk_ticket_channel_web
+msgid "Web"
+msgstr "Web"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "When marked as duplicate, tickets will be moved to this stage"
+msgstr "Dubbele vragen gaan naar deze fase"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.res_config_settings_view_form
+msgid "Whether to display additional fields in the portal form"
+msgstr "Welke extra velden het portaalformulier toont"
+
+#. module: helpdesk_mgmt_sla
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sla.field_helpdesk_ticket_team__resource_calendar_id
+msgid "Working Hours"
+msgstr "Werkuren"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_team_form
+msgid "alias"
+msgstr "alias"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid ""
+"days\n"
+"                                <br/>"
+msgstr ""
+"dagen\n"
+"                                <br/>"
+
+#. module: helpdesk_mgmt
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt.view_helpdesk_team_form
+msgid "e.g. mycompany.com"
+msgstr "bijv. mijnbedrijf.nl"
+
+#. module: helpdesk_mgmt_sla
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sla.helpdesk_ticket_sla_form
+msgid ""
+"hours\n"
+"                                <br/>"
+msgstr ""
+"uren\n"
+"                                <br/>"
