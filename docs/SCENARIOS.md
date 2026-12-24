@@ -85,6 +85,7 @@ demo data and `admin`/`admin`:
 | T26 | Agent who sees own or team tickets | Hands an unassigned ticket to another team or colleague in the form | Saved, no error, also when it goes out of sight | unit `test_handing_over_in_the_form`, hand in the browser |
 | T27 | Agent without the right to make contacts | Answers somebody who is no contact yet | The mail goes out, a contact is made; an address typed by hand makes none | unit `test_answer_to_somebody_who_is_no_contact_yet`, hand in the browser |
 | T28 | Two agents | Press Assign to me on the same ticket | The second one hears who has it | unit `test_two_agents_take_the_same_ticket`, hand in the browser |
+| T29 | Agent | Picks another team on a phone, taps its name | The team is filled in, the ticket stays open | unit `test_picking_a_team_on_a_phone`, hand in the browser |
 
 ## Merging
 

@@ -28,6 +28,23 @@
         </field>
     </record>
 
+    <!-- To pick a team on a phone. There Odoo shows the cards of the model: the
+         dashboard, and a tap on the name of a team left the ticket. -->
+    <record id="helpdesk_team_pick" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.pick</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <!-- The same words, with Dutch that tells this number from the one above it. -->
     <record id="helpdesk_dashboard" model="ir.ui.view">
         <field name="name">helpdesk.dashboard.pan</field>
