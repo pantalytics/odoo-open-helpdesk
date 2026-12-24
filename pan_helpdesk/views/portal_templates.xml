@@ -9,6 +9,74 @@
         <xpath expr="//t[@id='helpdesk_ticket_portal_sidebar']" position="attributes">
             <attribute name="id" />
         </xpath>
+        <!-- What each button does for the customer. What cannot be undone here asks
+             first: a phone in a pocket presses it too. -->
+        <xpath expr="//div[@name='ticket_close_buttons']/t" position="replace">
+            <t
+                t-foreach="closed_stages.sorted(lambda s: s._pan_closes_as() != 'solved')"
+                t-as="stage"
+            >
+                <t t-set="closes_as" t-value="stage._pan_closes_as()" />
+                <t t-set="close_label">
+                    <t t-if="closes_as == 'solved'">My question is solved</t>
+                    <t t-elif="closes_as == 'withdrawn'">Withdraw my question</t>
+                    <t t-else="">Close as “<t t-out="stage.name" />”</t>
+                </t>
+                <button
+                    t-if="closes_as != 'solved'"
+                    type="button"
+                    class="btn btn-light w-100 mb-2"
+                    data-bs-toggle="modal"
+                    t-attf-data-bs-target="#pan_close_#{stage.id}"
+                    t-out="close_label"
+                />
+                <form
+                    method="GET"
+                    action="/ticket/close"
+                    t-att-id="closes_as != 'solved' and 'pan_close_%s' % stage.id"
+                    t-att-class="closes_as != 'solved' and 'modal fade'"
+                    t-att-tabindex="closes_as != 'solved' and '-1'"
+                >
+                    <input type="hidden" name="ticket_id" t-att-value="ticket.id" />
+                    <input type="hidden" name="stage_id" t-att-value="stage.id" />
+                    <input
+                        t-if="access_token"
+                        type="hidden"
+                        name="access_token"
+                        t-att-value="access_token"
+                    />
+                    <button
+                        t-if="closes_as == 'solved'"
+                        class="btn btn-secondary w-100 mb-2"
+                        t-out="close_label"
+                    />
+                    <div t-else="" class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">
+                                    <t t-if="closes_as == 'withdrawn'">Withdraw your question?</t>
+                                    <t t-else="" t-out="close_label" />
+                                </h4>
+                            </div>
+                            <div class="modal-body">We stop working on it.</div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" t-out="close_label" />
+                                <button
+                                    type="button"
+                                    class="btn btn-light"
+                                    data-bs-dismiss="modal"
+                                >Go back</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </t>
+        </xpath>
+        <xpath expr="//div[@id='card']" position="before">
+            <div t-if="ticket._pan_message_reopens()" class="alert alert-info" role="status">
+                This question is closed. Still something wrong? Write it below, and we go on with it.
+            </div>
+        </xpath>
         <!-- The number the customer has from the mails, on a phone too. -->
         <xpath expr="//small[span[@t-field='ticket.id']]" position="replace">
             <small class="text-muted">(<span t-field="ticket.number" />)</small>

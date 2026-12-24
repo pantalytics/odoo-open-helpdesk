@@ -16,7 +16,7 @@
                 <field name="priority" widget="priority" nolabel="1" />
                 <field name="number" decoration-bf="1" />
                 <field name="name" />
-                <field name="partner_id" widget="many2one_avatar" />
+                <field name="partner_id" string="Customer" widget="many2one_avatar" />
                 <field name="team_id" optional="hide" />
                 <field name="user_id" widget="many2one_avatar_user" optional="show" />
                 <field name="channel_id" optional="hide" />
@@ -71,6 +71,12 @@
         <field name="model">helpdesk.ticket</field>
         <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_view_search" />
         <field name="arch" type="xml">
+            <filter name="unattended" position="attributes">
+                <attribute name="string">Unattended</attribute>
+            </filter>
+            <filter name="group_partner" position="attributes">
+                <attribute name="string">Customer</attribute>
+            </filter>
             <filter name="open" position="after">
                 <separator />
                 <filter
@@ -140,6 +146,12 @@
             <chatter position="attributes">
                 <attribute name="reload_on_post">True</attribute>
             </chatter>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="string">Customer</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_name']" position="attributes">
+                <attribute name="string">Contact person</attribute>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="pan_merged_into_id" invisible="active or not pan_merged_into_id" />
                 <field name="pan_first_response_date" invisible="not pan_first_response_date" />

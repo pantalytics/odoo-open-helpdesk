@@ -27,4 +27,20 @@
             </field>
         </field>
     </record>
+
+    <!-- The same words, with Dutch that tells this number from the one above it. -->
+    <record id="helpdesk_dashboard" model="ir.ui.view">
+        <field name="name">helpdesk.dashboard.pan</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_kanban_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//a[contains(@context, 'search_default_unattended')]" position="replace">
+                <a
+                    name="%(helpdesk_mgmt.action_helpdesk_ticket_kanban_from_dashboard)d"
+                    type="action"
+                    context="{'search_default_unattended': 1}"
+                >Unattended</a>
+            </xpath>
+        </field>
+    </record>
 </odoo>

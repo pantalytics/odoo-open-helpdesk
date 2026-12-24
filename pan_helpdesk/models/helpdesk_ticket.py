@@ -546,6 +546,16 @@ class HelpdeskTicket(models.Model):
                     data["has_button_access"] = False
         return groups
 
+    def _pan_message_reopens(self):
+        """The customer writes on this closed ticket, and it is back."""
+        ticket = self.sudo()
+        team = ticket.team_id
+        return (
+            ticket.closed
+            and team.autoupdate_ticket_stage
+            and ticket.stage_id in team.autopupdate_src_stage_ids
+        )
+
     def _pan_portal_attachments(self):
         """The files a customer may see: not those of an internal note."""
         self.ensure_one()

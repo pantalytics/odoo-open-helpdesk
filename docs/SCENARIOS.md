@@ -67,7 +67,9 @@ demo data and `admin`/`admin`:
 | T13 | Agent | Reopens a closed ticket | No closed date, customer can close again | unit `test_open_again_is_not_closed`, browser P10 |
 | T14 | Agent | Opens a ticket of another company by its address | Not shown | browser O02 |
 | T15 | Agent | Another language | Works | browser O01, O03 |
-| T16 | Agent | Another language: all words in it | Translated | ✗ no translations in this module and few in OCA's |
+| T16 | Agent | Dutch: our screens, mails and errors, and those of OCA we show | In Dutch; a mail in the language of who gets it | unit `test_dutch.py`, browser P15 |
+| T20 | Agent | Another language than Dutch | English where OCA has none | ✗ Dutch only |
+| T21 | Agent | Types only a title for a caller, double click on Save | One ticket, no description asked | browser A16 |
 | T17 | Agent | Looks for Configuration | Not there | browser A14 |
 | T18 | Agent | Queue with no ticket in it | Empty list, no error | browser O01 |
 | T19 | Agent | Queue of 5000 tickets | Opens within a few seconds | hand, 3.5 s |
@@ -137,7 +139,9 @@ demo data and `admin`/`admin`:
 | P10 | Customer | Guesses a token, posts on it, reads over the API | Refused | hand |
 | P11 | Customer | Types a close link by hand | A page, no error | browser P09, http `test_close_link_somebody_typed` |
 | P12 | Customer | Types nonsense after `/my/tickets?sortby=` | A page | ✗ error page from OCA's list, only by typing |
-| P13 | Customer | Closes the ticket | Closed, button gone | browser P10 |
+| P13 | Customer | Closes the ticket | "My question is solved" closes it at once, button gone | browser P10 |
+| P17 | Customer | Withdraws the question | Asked first; Go back changes nothing | browser P14 |
+| P18 | Customer | Opens a closed ticket | Says that a message brings it back, when it does | http `test_closed_ticket_says_how_to_go_on` |
 | P14 | Customer | Message, double click on Send | One message | browser P12 |
 | P15 | Customer | Ticket of a team customers do not see | Not in the portal, not by link | http `test_team_customers_do_not_see` |
 | P16 | Visitor | Any of these pages | Sign in | hand |
@@ -184,6 +188,7 @@ demo data and `admin`/`admin`:
 | I08 | Manager | Installs where teams and tickets are | Theirs stay as they are | unit `test_install_over_a_helpdesk_in_use` |
 | I09 | Manager | `support@` is taken | Team without address | unit `test_address_that_is_taken` |
 | I10 | Manager | Upgrades from 19.0.1.4.1 with tickets | Same tickets, no warnings in the log | hand |
+| I14 | Manager | Upgrades from 19.0.1.5.0 with Dutch on and texts of their own | New Dutch, their own texts stay | hand, unit `test_dutch.py` |
 | I11 | Manager | Uninstalls | Tickets, team, address and SLAs stay | hand, unit `test_uninstall_leaves_the_team` |
 | I12 | Manager | Installs again | Works, no second team | hand |
 | I13 | Manager | Ticket value in another currency | | ✗ tickets have no amounts |

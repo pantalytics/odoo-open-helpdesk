@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from markupsafe import Markup
+
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize
@@ -26,8 +28,8 @@ class HelpdeskTicketMerge(models.TransientModel):
                 self.env._(
                     "These tickets are not from one customer: %(tickets)s. Merged, each "
                     "would see the other's messages.\n\nAre they from one customer after "
-                    "all? Open the second ticket, set its Contact to that customer, and "
-                    "merge again.",
+                    "all? Open the second ticket, choose that Customer on it, and merge "
+                    "again.",
                     tickets=", ".join(
                         f"{t.number} ({self._pan_who(t)})" for t in tickets.sudo()
                     ),
@@ -98,8 +100,39 @@ class HelpdeskTicketMerge(models.TransientModel):
             values["company_id"] = first.company_id.id
         self.dst_ticket_id.write(values)
 
+    def _merge_description(self, tickets):
+        """The customer reads it too. A ticket nobody described adds nothing but its
+        number and its subject."""
+        env = self.env(
+            context={
+                **self.env.context,
+                "lang": (self.dst_ticket_id or tickets)._pan_reader_lang(True),
+            }
+        )
+        return Markup("").join(
+            Markup("<p><strong>%s</strong></p>%s")
+            % (
+                env._("From ticket %s", f"{ticket.number}: {ticket.name}"),
+                ticket.description or "",
+            )
+            for ticket in tickets
+        )
+
     def _add_message(self, way, ticket_numbers, ticket):
-        """The customer hears it once, on the ticket that goes on."""
-        if ticket != self.dst_ticket_id:
-            ticket = ticket.with_context(pan_as_note=True)
-        return super()._add_message(way, ticket_numbers, ticket)
+        """The customer hears it once, on the ticket that goes on. OCA's own words are
+        in English only."""
+        goes_on = ticket == self.dst_ticket_id
+        ticket = ticket.with_context(
+            lang=ticket._pan_reader_lang(customer=goes_on), pan_as_note=not goes_on
+        )
+        numbers = Markup(ticket_numbers)
+        if goes_on:
+            body = ticket.env._("Merged with %s. We go on here.", numbers)
+        else:
+            body = ticket.env._("Merged into %s.", numbers)
+        ticket.message_post(
+            body=body,
+            subject=ticket.env._("Tickets merged"),
+            message_type="comment",
+            subtype_id=self.env.ref("mail.mt_comment").id,
+        )

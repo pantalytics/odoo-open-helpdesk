@@ -218,7 +218,7 @@ async function agent(d) {
         const old = await d.admin.call(T, "search_read", [[["id", "in", [a, b]], ["active", "=", false]], ["pan_merged_into_id"]]);
         const kept = old.length === 1 && [a, b].find((id) => id !== old[0].id);
         d.merged = {gone: old[0]?.id, kept};
-        const notes = await d.admin.count("mail.message", [["res_id", "=", kept], ["model", "=", T], ["body", "ilike", "merged from"]]);
+        const notes = await d.admin.count("mail.message", [["res_id", "=", kept], ["model", "=", T], ["body", "ilike", "Merged with"]]);
         return (old.length === 1 && old[0].pan_merged_into_id[0] === kept && notes === 1) || [old, notes];
     });
     await check("A10", "two tabs on one ticket: both changes are kept", async () => {
@@ -277,6 +277,14 @@ async function agent(d) {
     await check("A14", "an agent sets up nothing: no Configuration menu", async () => {
         await u.go("odoo/helpdesk-queue");
         return (await page.locator(".o_menu_sections", {hasText: "Configuration"}).count()) === 0;
+    });
+    await check("A16", "a caller, a title and Save: nothing else is asked", async () => {
+        await u.go("odoo/helpdesk-queue/new");
+        await title.fill(`On the phone ${RUN}`);
+        await save.dblclick();
+        await u.settle(1000);
+        const found = await d.named(`On the phone ${RUN}`);
+        return found === 1 || found;
     });
     await check("A15", "every screen of an agent opened without an error", () => u.errors.length === 0 || u.errors);
     await u.close();
@@ -417,7 +425,7 @@ async function customer(d) {
         return true;
     });
     await check("P10", "closing, and after reopening the button to close is back", async () => {
-        const close = page.locator("form[action='/ticket/close'] button", {hasText: "Done"});
+        const close = page.locator("form[action='/ticket/close'] button", {hasText: "My question is solved"});
         await u.go(`my/ticket/${d.portal}`);
         await close.click();
         await u.settle();
@@ -440,6 +448,27 @@ async function customer(d) {
         await u.settle(1000);
         const found = await d.admin.count("mail.message", [["res_id", "=", d.portal], ["model", "=", T], ["body", "ilike", `Extra ${RUN}`]]);
         return found === 1 || found;
+    });
+    await check("P14", "withdrawing asks first, and Go back leaves the ticket as it was", async () => {
+        await u.go(`my/ticket/${d.portal}`);
+        await page.getByRole("button", {name: "Withdraw my question"}).first().click();
+        await u.dialog().getByText("Go back").click();
+        await u.settle(600);
+        const kept = (await d.admin.get(T, d.portal, "stage_id"))[0];
+        await page.getByRole("button", {name: "Withdraw my question"}).first().click();
+        await u.dialog().getByRole("button", {name: "Withdraw my question"}).click();
+        await u.settle(600);
+        const after = (await d.admin.get(T, d.portal, "stage_id"))[1];
+        return (kept === d.stage.in_progress && after === "Cancelled") || [kept, after];
+    });
+    await check("P15", "the page of a ticket in Dutch", async () => {
+        const id = await d.ticket("Dutch");
+        await u.context.addCookies([{name: "frontend_lang", value: "nl_NL", url: BASE}]);
+        await u.go(`my/ticket/${id}`);
+        const buttons = (await page.locator("form[action='/ticket/close'] button, [data-bs-toggle=modal]").allInnerTexts()).join("|");
+        await u.context.clearCookies({name: "frontend_lang"});
+        const good = buttons.includes("Mijn vraag is opgelost") && buttons.includes("Mijn vraag intrekken");
+        return (good && !/Done|Cancelled|question/.test(buttons)) || buttons;
     });
     await check("P13", "no script error on any of these pages", () => u.errors.length === 0 || u.errors);
     await u.close();
