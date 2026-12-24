@@ -239,6 +239,26 @@ class TestAccess(HelpdeskCase):
         self.assertTrue(response.pan_reached_date)
         self.assertEqual(response.state, "accomplished")
 
+    def test_handing_over_in_the_form(self):
+        """The form reads the ticket after it saved it. That must not undo the save
+        when it went out of sight."""
+        self.of_kim.write({"user_id": False, "partner_id": False})
+        self.of_kim.message_unsubscribe(self.of_kim.message_partner_ids.ids)
+        mine = self.of_kim.with_user(self.tess)
+        asked = {
+            "name": {},
+            "team_id": {"fields": {"display_name": {}, "alias_id": {}}},
+        }
+        [saved] = mine.web_save({"team_id": self.inside.id}, asked)
+        self.assertEqual(saved["name"], "Oven")
+        self.assertEqual(
+            saved["team_id"], {"id": self.inside.id, "display_name": "Inside"}
+        )
+        self.assertEqual(self.of_kim.team_id, self.inside)
+        self.assertFalse(mine.has_access("read"))
+        with self.assertRaises(AccessError):  # it is somebody else's now
+            mine.web_save({"name": "Again"}, {"name": {}})
+
     def test_moving_a_ticket_to_a_team_of_others(self):
         self.of_kim.with_user(self.tess).team_id = self.inside
         self.assertEqual(self.of_kim.team_id, self.inside)

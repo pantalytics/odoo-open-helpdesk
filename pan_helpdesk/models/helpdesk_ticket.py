@@ -17,6 +17,9 @@ SLA_STATUS = [
 # What the policies look at: a change here can ask for another SLA.
 SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
 
+# What the record rules look at: a change here can take a ticket out of sight.
+SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id"}
+
 
 class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
@@ -157,6 +160,24 @@ class HelpdeskTicket(models.Model):
             for ticket in self.sudo().filtered(lambda t: not t.closed):
                 ticket.refresh_sla()
         return result
+
+    def web_save(self, vals, specification, next_id=None):
+        """Handing a ticket over can take it out of the user's sight. The form reads
+        the ticket after it saved it, and the error about that undid the save. It gets
+        what the user could read before, and what was changed."""
+        if len(self) != 1 or next_id or not SIGHT_FIELDS & vals.keys():
+            return super().web_save(vals, specification, next_id=next_id)
+        [ticket] = self.with_context(bin_size=True).web_read(specification)
+        super().web_save(vals, {})
+        if self.has_access("read"):
+            return self.with_context(bin_size=True).web_read(specification)
+        # Names only: what is asked of a record behind it, sudo would give as well.
+        changed = {
+            name: {"fields": {"display_name": {}}} if field.type == "many2one" else {}
+            for name in (vals.keys() | {"user_id", "stage_id"}) & specification.keys()
+            if not (field := self._fields[name]).type.endswith("2many")
+        }
+        return [{**ticket, **self.sudo().web_read(changed)[0]}]
 
     def _pan_who_acts(self):
         """Who is asked to look at this ticket: the assignee, else the team leader,
