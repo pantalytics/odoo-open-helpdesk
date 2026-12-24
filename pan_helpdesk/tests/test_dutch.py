@@ -6,7 +6,7 @@ from datetime import datetime
 import polib
 
 from odoo.addons.pan_helpdesk import hooks, own_texts
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import file_path, html2plaintext
 from odoo.tools.translate import TranslationModuleReader
 
@@ -189,6 +189,18 @@ class TestDutchForTheReader(HelpdeskCase):
         self.assertEqual(sla.name, "Zeer hoog: reactie binnen 1 uur")
         self.assertEqual(kept.name, "Our own name")
         self.assertIn("Bedankt", canned.substitution)
+
+    def test_dutch_that_comes_after_the_install(self):
+        """Somebody without rights to set up the helpdesk picks the language."""
+        sla = self.env.ref("pan_helpdesk.sla_very_high_response")
+        cancelled = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_cancelled")
+        cancelled.with_context(lang="nl_NL").name = "Geannulleerd"
+        everybody = self.env["res.users"].search([("share", "=", False)])
+        user = new_test_user(self.env, "pan-dutch", groups="base.group_user")
+        (everybody - user).write({"active": False})
+        user.with_user(user).lang = "nl_NL"
+        self.assertEqual(sla.name, "Zeer hoog: reactie binnen 1 uur")
+        self.assertEqual(cancelled.with_context(lang="nl_NL").name, "Geannuleerd")
 
     def test_a_mail_somebody_rewrote_stays_theirs(self):
         template = self.env.ref("pan_helpdesk.mail_template_ticket_received")

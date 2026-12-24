@@ -45,6 +45,11 @@ demo data and `admin`/`admin`:
 | E26 | Stranger | Answers a closed ticket | Does not reopen, one activity | unit `test_somebody_else_answers_a_closed_ticket` |
 | E27 | Customer | Answers an archived ticket | Out of the archive, with the answer; an out-of-office leaves it there | unit `test_answer_on_an_archived_ticket` |
 | E28 | Mail gateway, customer, employee | Update a ticket over the API | Updating a ticket asks for edit rights; an answer by mail still works | unit `test_updating_a_ticket_asks_for_edit_rights` |
+| E29 | Stranger | Mails for the first time, then again | A contact with the name from the mail, customer of both tickets, greeted by name | unit `test_stranger_becomes_a_customer`, hand |
+| E30 | Agent | Opens the message box on a ticket without a customer | Looking for who to write to changes nothing | unit `test_looking_for_recipients_changes_no_customer` |
+| E31 | Colleague of the customer, in Cc | Answers the first mail | Same ticket | hand |
+| E32 | Agent | Answers from their own mail program | Same ticket, first response stamped, In Progress | hand |
+| E33 | Mail server | Refuses our mail | The ticket is made, the message shows that it failed | hand |
 
 ## Working on tickets
 
@@ -77,6 +82,10 @@ demo data and `admin`/`admin`:
 | T21 | Two agents | Change the same field at once | Last one wins | ✗ not run: Odoo's own behaviour |
 | T24 | Agent | Chooses a company as customer | Contact person stays empty, a mail greets the company; tickets from before 19.0.1.6.2 keep the name they had | unit `test_company_is_no_contact_person` |
 | T25 | Customer | Signs in to the portal as a company and sends a ticket | Contact person stays empty | unit `test_company_in_the_portal` |
+| T26 | Agent who sees own or team tickets | Hands an unassigned ticket to another team or colleague in the form | Saved, no error, also when it goes out of sight | unit `test_handing_over_in_the_form`, hand in the browser |
+| T27 | Agent without the right to make contacts | Answers somebody who is no contact yet | The mail goes out, a contact is made; an address typed by hand makes none | unit `test_answer_to_somebody_who_is_no_contact_yet`, hand in the browser |
+| T28 | Two agents | Press Assign to me on the same ticket | The second one hears who has it | unit `test_two_agents_take_the_same_ticket`, hand in the browser |
+| T29 | Agent | Picks another team on a phone, taps its name | The team is filled in, the ticket stays open | unit `test_picking_a_team_on_a_phone`, hand in the browser |
 
 ## Merging
 
@@ -92,6 +101,8 @@ demo data and `admin`/`admin`:
 | G08 | Another customer | Opens that link | Sees nothing | http same |
 | G09 | Agent | Takes the merged ticket out of the archive | Answers go to it again | unit `test_answer_on_a_merged_ticket` |
 | G10 | Agent | Opens the merged ticket in the archive | Merged into, with the ticket that is left | unit same |
+| G11 | Agent | Merges a ticket with activities on it | They go along | hand |
+| G12 | Agent | Merges a late ticket into a new one | Stays late | ✗ the new ticket starts its own clock |
 
 ## SLA clocks
 
@@ -111,6 +122,8 @@ demo data and `admin`/`admin`:
 | S12 | Manager | New SLA with only name and stage | 8 hours, not zero | browser M01, unit `test_new_sla_has_time` |
 | S13 | Manager | Filter on a field that is gone later | Ticket still comes in | ✗ it does not; needs a removed module and a filter on its field |
 | S14 | Job | 5000 open tickets | Done in seconds | hand, 1 s |
+| S15 | Agent | Moves a ticket to a team with other working hours, same SLA | Deadline on the hours of the new team; an SLA that was met or missed stays as it was | unit `test_deadline_goes_with_the_hours_of_the_team` |
+| S16 | Manager | Changes the hours of an SLA | Open tickets follow | ✗ only new tickets do |
 
 ## Assignment
 
@@ -124,6 +137,8 @@ demo data and `admin`/`admin`:
 | D05 | Member | Archived | Gets nothing | unit `test_member_who_left_gets_nothing` |
 | D06 | Team | No members left | Ticket stays unassigned | unit same |
 | D07 | Archived colleague | Still has open tickets | Somebody is told | ✗ only at the next warning or answer |
+| D09 | Team | 6 tickets made at once | Shared out as one by one | hand |
+| D10 | Team that assigns by hand | A new ticket comes in | Somebody is told | ✗ nobody is |
 
 ## Customer portal
 
@@ -146,6 +161,10 @@ demo data and `admin`/`admin`:
 | P18 | Customer | Opens a closed ticket | Says that a message brings it back, when it does | http `test_closed_ticket_says_how_to_go_on` |
 | P14 | Customer | Message, double click on Send | One message | browser P12 |
 | P15 | Customer | Ticket of a team customers do not see | Not in the portal, not by link | http `test_team_customers_do_not_see` |
+| P19 | Customer without an account | Closes the ticket on the page from the mail | Closed; refused without the token | http `test_customer_without_an_account_closes`, hand in the browser |
+| P20 | Customer | Is signed out while writing, presses Submit | Back at the form after signing in; what was typed is gone | http `test_signed_out_while_writing`, hand in the browser |
+| P21 | Customer | Searches, groups, sorts and pages through the tickets | A page each time | hand in the browser |
+| P22 | Customer | Goes back after Submit and sends again | One ticket | ✗ two, as sent |
 | P16 | Visitor | Any of these pages | Sign in | hand |
 
 ## Ratings
@@ -195,3 +214,6 @@ demo data and `admin`/`admin`:
 | I12 | Manager | Installs again | Works, no second team | hand |
 | I13 | Manager | Ticket value in another currency | | ✗ tickets have no amounts |
 | I15 | Manager | Installs or upgrades, looks at the home screen | Helpdesk has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit `test_menu_icon.py` |
+| I16 | Manager | Turns Dutch on after the install | SLAs and canned replies in Dutch once most colleagues use it | unit `test_dutch_that_comes_after_the_install` |
+| I17 | Manager | Uninstalls and installs again with 74 tickets | Tickets, SLAs and deadlines stay | hand |
+| I18 | Manager | Upgrades from 19.0.1.6.3 with tickets | Same tickets, stages and deadlines | hand |

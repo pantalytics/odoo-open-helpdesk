@@ -1,6 +1,9 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from ast import literal_eval
 from datetime import datetime
+
+from lxml import etree
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
@@ -285,6 +288,31 @@ Hello.
         ticket.with_user(cas).message_post(body="Any news?", **COMMENT)
         self.assertFalse(ticket.pan_first_response_date)
         self.assertEqual(ticket.stage_id, self.stage_new)
+
+    def test_two_agents_take_the_same_ticket(self):
+        """The second one looks at a screen from before the first one took it."""
+        ticket = self.open_ticket(MONDAY_9)
+        second = new_test_user(
+            self.env, "second-agent", groups="helpdesk_mgmt.group_helpdesk_user"
+        )
+        self.team.user_ids |= second
+        ticket.with_user(self.agent).assign_to_me()
+        with self.assertRaisesRegex(UserError, self.agent.name):
+            ticket.with_user(second).assign_to_me()
+        self.assertEqual(ticket.user_id, self.agent)
+
+    def test_picking_a_team_on_a_phone(self):
+        """There the form shows cards, and a link on one leaves the ticket."""
+        form = self.env.ref("helpdesk_mgmt.ticket_view_form")
+        arch = etree.fromstring(
+            self.env["helpdesk.ticket"].get_view(form.id, "form")["arch"]
+        )
+        [team] = arch.xpath("//field[@name='team_id']")
+        context = literal_eval(team.get("context") or "{}")
+        Team = self.env["helpdesk.ticket.team"].with_context(**context)
+        cards = etree.fromstring(Team.get_view(view_type="kanban")["arch"])
+        self.assertTrue(cards.xpath("//field[@name='name']"))
+        self.assertFalse(cards.xpath("//a | //button"))
 
     def test_late_answer_stays_late(self):
         ticket = self.open_ticket(MONDAY_9)

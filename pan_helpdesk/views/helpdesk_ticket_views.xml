@@ -117,6 +117,11 @@
         <field name="model">helpdesk.ticket</field>
         <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_id']" position="attributes">
+                <attribute
+                    name="context"
+                >{'kanban_view_ref': 'pan_helpdesk.helpdesk_team_pick'}</attribute>
+            </xpath>
             <xpath expr="//div[@name='title']" position="before">
                 <field name="pan_sla_status" invisible="1" />
                 <div

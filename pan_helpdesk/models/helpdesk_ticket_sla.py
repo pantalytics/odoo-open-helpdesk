@@ -42,6 +42,9 @@ class HelpdeskTicketSla(models.Model):
         denied = self.sudo().filtered(lambda line: line.ticket_id.id in result[0].ids)
         return self.browse(denied.ids), result[1]
 
+    # On the working hours of the team the ticket is in now, see _compute_deadline.
+    hours = fields.Float(compute="_compute_pan_hours")
+
     @api.depends("sla_id")
     def _compute_sla_data(self):
         result = super()._compute_sla_data()
@@ -49,12 +52,27 @@ class HelpdeskTicketSla(models.Model):
             record.hours += record.sla_id.pan_minutes / 60
         return result
 
+    @api.depends("sla_id", "ticket_id.team_id.resource_calendar_id")
+    def _compute_pan_hours(self):
+        for record in self:
+            if record.state in ("accomplished", "expired") and record.hours:
+                continue  # what it was judged by
+            sla = record.sla_id
+            day = record.ticket_id.team_id.resource_calendar_id.hours_per_day
+            record.hours = sla.hours + sla.pan_minutes / 60 + day * sla.days
+
     # Working hours without any hour in them give no deadline. OCA compares it all
     # the same, and then no ticket of the team opens and no mail becomes one.
 
     # The same without working hours: the ticket has no team, or its team has none.
 
-    @api.depends("hours", "consumed_time", "ticket_id", "last_state_date", "state")
+    @api.depends(
+        "hours",
+        "consumed_time",
+        "ticket_id.team_id.resource_calendar_id",
+        "last_state_date",
+        "state",
+    )
     def _compute_deadline(self):
         timed = self.filtered(lambda line: line.ticket_id.team_id.resource_calendar_id)
         for line in self - timed:

@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.fields import Domain
-from odoo.tools import email_split, parse_contact_from_email
+from odoo.tools import email_normalize, email_split, parse_contact_from_email
 
 SLA_STATUS = [
     ("none", "No SLA"),
@@ -16,6 +16,9 @@ SLA_STATUS = [
 ]
 # What the policies look at: a change here can ask for another SLA.
 SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
+
+# What the record rules look at: a change here can take a ticket out of sight.
+SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id"}
 
 
 class HelpdeskTicket(models.Model):
@@ -157,6 +160,24 @@ class HelpdeskTicket(models.Model):
             for ticket in self.sudo().filtered(lambda t: not t.closed):
                 ticket.refresh_sla()
         return result
+
+    def web_save(self, vals, specification, next_id=None):
+        """Handing a ticket over can take it out of the user's sight. The form reads
+        the ticket after it saved it, and the error about that undid the save. It gets
+        what the user could read before, and what was changed."""
+        if len(self) != 1 or next_id or not SIGHT_FIELDS & vals.keys():
+            return super().web_save(vals, specification, next_id=next_id)
+        [ticket] = self.with_context(bin_size=True).web_read(specification)
+        super().web_save(vals, {})
+        if self.has_access("read"):
+            return self.with_context(bin_size=True).web_read(specification)
+        # Names only: what is asked of a record behind it, sudo would give as well.
+        changed = {
+            name: {"fields": {"display_name": {}}} if field.type == "many2one" else {}
+            for name in (vals.keys() | {"user_id", "stage_id"}) & specification.keys()
+            if not (field := self._fields[name]).type.endswith("2many")
+        }
+        return [{**ticket, **self.sudo().web_read(changed)[0]}]
 
     def _pan_who_acts(self):
         """Who is asked to look at this ticket: the assignee, else the team leader,
@@ -342,6 +363,67 @@ class HelpdeskTicket(models.Model):
         return ticket
 
     # Mail out
+
+    def _get_customer_information(self):
+        """A contact made from a ticket gets the name and phone that are on it."""
+        information = super()._get_customer_information()
+        for ticket in self.sudo():
+            email = email_normalize(ticket.partner_email)
+            if email and not ticket.partner_id:
+                values = {
+                    "name": ticket.partner_name,
+                    "phone": ticket.pan_partner_phone,
+                }
+                information.setdefault(email, {}).update(
+                    {name: value for name, value in values.items() if value}
+                )
+        return information
+
+    def _partner_find_from_emails_single(self, emails, no_create=False, **kwargs):
+        """The form names who an answer goes to, also somebody who is no contact yet.
+        From an agent who may not make contacts Odoo leaves them out and says nothing:
+        the ticket was answered, and the customer never heard."""
+        user = self.env.user
+        if (
+            no_create
+            and self
+            and not self.env.su
+            and user.has_group("helpdesk_mgmt.group_helpdesk_user_own")
+            and self.has_access("write")
+        ):
+            named = {
+                recipient["email"]
+                for recipient in self._message_get_suggested_recipients(
+                    reply_discussion=True
+                )
+            }
+            new = [email for email in emails if email_normalize(email) in named]
+            super(HelpdeskTicket, self.sudo())._partner_find_from_emails_single(
+                new, no_create=False, **kwargs
+            )
+        return super()._partner_find_from_emails_single(
+            emails, no_create=no_create, **kwargs
+        )
+
+    def _partner_find_from_emails(self, records_emails, no_create=False, **kwargs):
+        """The first mail to somebody new makes a contact of them. That is the
+        customer of the ticket."""
+        found = super()._partner_find_from_emails(
+            records_emails, no_create=no_create, **kwargs
+        )
+        if not no_create:
+            for ticket in self.sudo().filtered(lambda t: not t.partner_id):
+                email = email_normalize(ticket.partner_email)
+                contact = found[ticket.id].filtered(
+                    lambda p, email=email, company=ticket.company_id: (
+                        email
+                        and p.email_normalized == email
+                        and p.company_id in (company, company.browse())
+                    )
+                )[:1]
+                if contact:
+                    ticket.partner_id = contact
+        return found
 
     def _notify_get_reply_to_batch(self, defaults=None, author_ids=None):
         """Also a mail from a template is answered to the team's address. OCA does it

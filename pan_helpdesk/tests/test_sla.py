@@ -2,11 +2,13 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import datetime
 
+from odoo import Command
 from odoo.tests.common import tagged
 
 from .common import HelpdeskCase
 
 FRIDAY_16 = datetime(2026, 12, 11, 16, 0)
+SATURDAY_18 = datetime(2026, 12, 12, 18, 0)
 
 
 @tagged("post_install", "-at_install")
@@ -122,3 +124,53 @@ class TestSla(HelpdeskCase):
         ticket = self.open_ticket(datetime(2026, 12, 11, 9, 0), priority="0")
         line = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id == sla)
         self.assertEqual(line.deadline, datetime(2026, 12, 11, 10, 30))
+
+    def test_deadline_goes_with_the_hours_of_the_team(self):
+        """An SLA of every team stays on a ticket that moves. Its deadline is counted
+        on the working hours of where the ticket is now."""
+        night = self.env["resource.calendar"].create(
+            {
+                "name": "Day and night",
+                "tz": "UTC",
+                "hours_per_day": 24,
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "name": f"Day {day}",
+                            "dayofweek": str(day),
+                            "hour_from": 0,
+                            "hour_to": 24,
+                        }
+                    )
+                    for day in range(7)
+                ],
+            }
+        )
+        everywhere = self.env["helpdesk.sla"].create(
+            {
+                "name": "Everywhere",
+                "stage_id": self.stage_done.id,
+                "days": 1,
+                "hours": 2,
+            }
+        )
+        ticket = self.open_ticket(FRIDAY_16)
+        line = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id == everywhere)
+        response = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id.hours == 8)
+        self.assertGreater(line.deadline, datetime(2026, 12, 13))
+        other = self.env["helpdesk.ticket.team"].create(
+            {
+                "name": "Night",
+                "company_id": False,
+                "use_sla": True,
+                "resource_calendar_id": night.id,
+            }
+        )
+        ticket.team_id = other
+        self.assertEqual(line.hours, 26)
+        self.assertEqual(line.deadline.replace(microsecond=0), SATURDAY_18)
+        self.assertFalse(response.exists())
+        # What is settled keeps the deadline it was judged by.
+        line.state = "expired"
+        other.resource_calendar_id = self.calendar
+        self.assertEqual(line.deadline.replace(microsecond=0), SATURDAY_18)

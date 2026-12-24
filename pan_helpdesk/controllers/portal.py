@@ -68,7 +68,13 @@ class PanTicketController(HelpdeskTicketController):
         values = {"page_name": "ticket", "number": ticket.number, "title": ticket.name}
         return request.render("pan_helpdesk.portal_ticket_received", values)
 
-    @route()
+    @route(["/submitted/ticket"], type="http", auth="user", methods=["GET"])
+    def pan_submit_after_login(self, **kw):
+        """Signed out while writing, the login page comes back here: to the form."""
+        return request.redirect("/new/ticket")
+
+    # Public: who opened the ticket from a mail has a token and maybe no account.
+    @route(auth="public")
     def support_ticket_close(self, **kw):
         if not all(str(kw.get(key)).isdecimal() for key in ("ticket_id", "stage_id")):
             return request.redirect("/my")

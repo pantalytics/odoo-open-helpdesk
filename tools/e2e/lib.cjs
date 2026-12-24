@@ -94,7 +94,7 @@ async function open(login, {password = login, phone = false} = {}) {
         await page.goto(`${BASE}/web/login`);
         await page.fill("#login", login);
         await page.fill("#password", password);
-        await page.click("button[type=submit]");
+        await page.click(".oe_login_form button[type=submit]");
         await page.waitForURL((url) => !url.pathname.startsWith("/web/login"));
     }
     const settle = async (ms = 300) => {
