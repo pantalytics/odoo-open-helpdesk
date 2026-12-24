@@ -259,6 +259,25 @@ class TestAccess(HelpdeskCase):
         with self.assertRaises(AccessError):  # it is somebody else's now
             mine.web_save({"name": "Again"}, {"name": {}})
 
+    def test_answer_to_somebody_who_is_no_contact_yet(self):
+        """An agent without the right to make contacts. Nobody else is made."""
+        ticket = self.of_kim
+        ticket.write(
+            {
+                "partner_id": False,
+                "partner_name": "Lena Caller",
+                "partner_email": "lena@caller.example.com",
+            }
+        )
+        emails = ["lena@caller.example.com", "typed@else.example.com"]
+        for user, made in ((self.kim, False), (self.emma, False), (self.tess, True)):
+            found = ticket.with_user(user)._partner_find_from_emails_single(
+                emails, no_create=True
+            )
+            self.assertEqual(found.sudo().mapped("name"), ["Lena Caller"] * made)
+        self.assertEqual(ticket.partner_id, found)
+        self.assertEqual(found.email, "lena@caller.example.com")
+
     def test_moving_a_ticket_to_a_team_of_others(self):
         self.of_kim.with_user(self.tess).team_id = self.inside
         self.assertEqual(self.of_kim.team_id, self.inside)

@@ -112,6 +112,33 @@ class TestMailToTicket(HelpdeskCase):
         self.assertFalse(ticket.partner_id)
         self.assertEqual(ticket.partner_name, "Noor New")
 
+    def test_stranger_becomes_a_customer(self):
+        """The acknowledgement makes a contact of who wrote: under their name, and it
+        is the customer of the ticket, who finds it in the portal later."""
+        raw = MAIL.format(subject="Hi", msg_id="new", extra="", body="Hello.")
+        raw = raw.replace("Ada Customer <ada@", "Noor New <noor@")
+        ticket = self.env["helpdesk.ticket"].browse(
+            self.env["mail.thread"].message_process(False, raw)
+        )
+        self.env.cr.precommit.run()
+        contact = self.env["res.partner"].search(
+            [("email_normalized", "=", "noor@customer.example.com")]
+        )
+        self.assertEqual(contact.name, "Noor New")
+        self.assertEqual(ticket.partner_id, contact)
+        self.assertEqual(ticket.partner_name, "Noor New")
+        mails = self.env["mail.mail"].search(
+            [("model", "=", "helpdesk.ticket"), ("res_id", "=", ticket.id)]
+        )
+        self.assertEqual(len(mails), 1)
+
+    def test_looking_for_recipients_changes_no_customer(self):
+        ticket = self.open_ticket(
+            MONDAY_9, partner_id=False, partner_email=self.customer.email
+        )
+        ticket._message_get_suggested_recipients()
+        self.assertFalse(ticket.partner_id)
+
     def test_agent_reply_is_the_first_response(self):
         ticket = self.open_ticket(MONDAY_9)
         response = ticket.ticket_sla_ids.filtered(lambda s: s.sla_id.hours == 8)
