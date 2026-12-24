@@ -75,6 +75,8 @@ demo data and `admin`/`admin`:
 | T19 | Agent | Queue of 5000 tickets | Opens within a few seconds | hand, 3.5 s |
 | T20 | Agent | Copies a ticket | New ticket, clocks start again | hand |
 | T21 | Two agents | Change the same field at once | Last one wins | ✗ not run: Odoo's own behaviour |
+| T24 | Agent | Chooses a company as customer | Contact person stays empty, a mail greets the company; tickets from before 19.0.1.6.2 keep the name they had | unit `test_company_is_no_contact_person` |
+| T25 | Customer | Signs in to the portal as a company and sends a ticket | Contact person stays empty | unit `test_company_in_the_portal` |
 
 ## Merging
 

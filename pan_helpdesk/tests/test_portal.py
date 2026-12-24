@@ -199,6 +199,12 @@ class TestPortal(HttpCase):
         )
         return page, ticket
 
+    def test_company_in_the_portal(self):
+        self.portal_user.partner_id.is_company = True
+        ticket = self.submit()[1]
+        self.assertEqual(ticket.partner_id, self.portal_user.partner_id)
+        self.assertFalse(ticket.partner_name)
+
     def test_ticket_for_a_team_customers_see(self):
         page, ticket = self.submit()
         self.assertTrue(page.url.endswith(f"/my/ticket/{ticket.id}"))
