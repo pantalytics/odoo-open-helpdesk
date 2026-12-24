@@ -286,6 +286,18 @@ Hello.
         self.assertFalse(ticket.pan_first_response_date)
         self.assertEqual(ticket.stage_id, self.stage_new)
 
+    def test_two_agents_take_the_same_ticket(self):
+        """The second one looks at a screen from before the first one took it."""
+        ticket = self.open_ticket(MONDAY_9)
+        second = new_test_user(
+            self.env, "second-agent", groups="helpdesk_mgmt.group_helpdesk_user"
+        )
+        self.team.user_ids |= second
+        ticket.with_user(self.agent).assign_to_me()
+        with self.assertRaisesRegex(UserError, self.agent.name):
+            ticket.with_user(second).assign_to_me()
+        self.assertEqual(ticket.user_id, self.agent)
+
     def test_late_answer_stays_late(self):
         ticket = self.open_ticket(MONDAY_9)
         self.env.flush_all()

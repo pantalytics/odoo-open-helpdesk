@@ -35,6 +35,12 @@ msgstr ""
 
 #. module: pan_helpdesk
 #. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket_words.py:0
+msgid "%s already has this ticket."
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_team.py:0
 msgid "%s uses SLAs: choose its working hours."
 msgstr ""
@@ -269,6 +275,7 @@ msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__hours
 msgid "Hours"
 msgstr ""
 

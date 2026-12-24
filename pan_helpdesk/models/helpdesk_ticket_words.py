@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 
 class HelpdeskTicket(models.Model):
@@ -48,6 +48,9 @@ class HelpdeskTicket(models.Model):
                     self.team_id.display_name,
                 )
             )
+        taken_by = self.user_id - self.env.user
+        if taken_by:  # the button was on a screen from before
+            raise UserError(self.env._("%s already has this ticket.", taken_by.name))
         return super().assign_to_me()
 
     def action_open_duplicate_wizard(self):
