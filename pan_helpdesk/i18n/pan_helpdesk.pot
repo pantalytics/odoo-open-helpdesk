@@ -662,6 +662,11 @@ msgid "Unattended"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/hooks.py:0
 msgid "Very high"
