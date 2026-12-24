@@ -105,6 +105,27 @@ class TestPortal(HttpCase):
         page = html.fromstring(self.url_open(url).text)
         self.assertFalse(page.xpath("//form[@action='/ticket/close']"))
 
+    def test_customer_without_an_account_closes(self):
+        """The link in the mails opens the ticket, and its buttons work there too."""
+        done = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_done")
+        page = html.fromstring(self.url_open(self.mine.get_portal_url()).text)
+        forms = page.xpath("//form[@action='/ticket/close']")
+        [form] = [f for f in forms if "My question is solved" in f.text_content()]
+        fields = dict(form.form_values())
+        for token in ({"access_token": ""}, {"access_token": "guessed"}):
+            self.url_open(f"/ticket/close?{urlencode(fields | token)}")
+            self.assertNotEqual(self.mine.stage_id, done)
+        response = self.url_open(f"/ticket/close?{urlencode(fields)}")
+        self.assertEqual(self.mine.stage_id, done)
+        self.assertIn(self.mine.number, response.text)
+
+    def test_signed_out_while_writing(self):
+        """Signing in again goes back to the page of the form, not to an error."""
+        self.authenticate("pan-portal", "pan-portal-pw")
+        response = self.url_open("/submitted/ticket")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.url.endswith("/new/ticket"))
+
     def test_customer_closes_and_it_stays_closed(self):
         """The mail about it is posted as the customer: that is not an answer."""
         done = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_done")
