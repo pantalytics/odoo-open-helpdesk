@@ -3,7 +3,7 @@
 What people do with this helpdesk, and what goes wrong while they do it. The last
 column says how each was run:
 
-- `unit`: an Odoo test in `pan_helpdesk/tests/`, run by `tools/ci_test.sh`
+- `unit`: an Odoo test in the `tests/` of the module, run by `tools/ci_test.sh`
 - `http`: an Odoo test that opens the pages, same place
 - `browser`: `tools/e2e/run.cjs`, with the number of the check
 - `hand`: run once on a lab database (December 2026), not kept as a script
@@ -102,7 +102,7 @@ demo data and `admin`/`admin`:
 | G09 | Agent | Takes the merged ticket out of the archive | Answers go to it again | unit `test_answer_on_a_merged_ticket` |
 | G10 | Agent | Opens the merged ticket in the archive | Merged into, with the ticket that is left | unit same |
 | G11 | Agent | Merges a ticket with activities on it | They go along | hand |
-| G12 | Agent | Merges a late ticket into a new one | Stays late | ✗ the new ticket starts its own clock |
+| G12 | Agent | Merges a late ticket into a new one, or into one that is there | Stays late, the time it waited goes along | unit `test_late_ticket_merged_into_a_new_one`, `test_waiting_time_goes_along` |
 
 ## SLA clocks
 
@@ -120,10 +120,10 @@ demo data and `admin`/`admin`:
 | S10 | Agent | Answers late, then reopens | Late stays late | unit `test_late_answer_stays_late` |
 | S11 | Agent | Late ticket in queue and form | Red, and says so | browser A07 |
 | S12 | Manager | New SLA with only name and stage | 8 hours, not zero | browser M01, unit `test_new_sla_has_time` |
-| S13 | Manager | Filter on a field that is gone later | Ticket still comes in | ✗ it does not; needs a removed module and a filter on its field |
+| S13 | Manager | Filter on a field that is gone later | Ticket comes in without that SLA, the manager hears of it once | unit `test_filter_that_no_longer_works` |
 | S14 | Job | 5000 open tickets | Done in seconds | hand, 1 s |
 | S15 | Agent | Moves a ticket to a team with other working hours, same SLA | Deadline on the hours of the new team; an SLA that was met or missed stays as it was | unit `test_deadline_goes_with_the_hours_of_the_team` |
-| S16 | Manager | Changes the hours of an SLA | Open tickets follow | ✗ only new tickets do |
+| S16 | Manager | Changes the hours of an SLA | Open tickets follow; what was met or missed stays | unit `test_open_tickets_follow_the_hours`, `test_missed_before_the_job_saw_it` |
 
 ## Assignment
 
@@ -136,9 +136,10 @@ demo data and `admin`/`admin`:
 | D04 | All members | Are on leave | Somebody gets it all the same | unit same |
 | D05 | Member | Archived | Gets nothing | unit `test_member_who_left_gets_nothing` |
 | D06 | Team | No members left | Ticket stays unassigned | unit same |
-| D07 | Archived colleague | Still has open tickets | Somebody is told | ✗ only at the next warning or answer |
+| D07 | Archived colleague | Still has open tickets | Handed out by the team's method, else unassigned and somebody is told | unit `test_colleague_who_leaves_a_team_that_assigns`, `test_colleague_who_leaves_a_team_by_hand` |
 | D09 | Team | 6 tickets made at once | Shared out as one by one | hand |
-| D10 | Team that assigns by hand | A new ticket comes in | Somebody is told | ✗ nobody is |
+| D10 | Team that assigns by hand | A new ticket comes in | Who the team names hears of it | unit `test_new_ticket_nobody_has`, `test_no_match_and_moved` |
+| D11 | Team | By tag | Who goes with the tag; nobody for it: unassigned | unit `test_tag_of_a_new_ticket`, `test_tag_that_comes_later`, `test_tag_of_who_left_the_team` |
 
 ## Customer portal
 
@@ -155,7 +156,7 @@ demo data and `admin`/`admin`:
 | P09 | Customer | Other customer's ticket by its number | Not shown, not closed | browser P08, http `test_customer_sees_own_tickets_only` |
 | P10 | Customer | Guesses a token, posts on it, reads over the API | Refused | hand |
 | P11 | Customer | Types a close link by hand | A page, no error | browser P09, http `test_close_link_somebody_typed` |
-| P12 | Customer | Types nonsense after `/my/tickets?sortby=` | A page | ✗ error page from OCA's list, only by typing |
+| P12 | Customer | Types nonsense after `/my/tickets?sortby=` | A page | http `test_list_with_nonsense_in_the_address` |
 | P13 | Customer | Closes the ticket | "My question is solved" closes it at once, button gone | browser P10 |
 | P17 | Customer | Withdraws the question | Asked first; Go back changes nothing | browser P14 |
 | P18 | Customer | Opens a closed ticket | Says that a message brings it back, when it does | http `test_closed_ticket_says_how_to_go_on` |
@@ -164,7 +165,7 @@ demo data and `admin`/`admin`:
 | P19 | Customer without an account | Closes the ticket on the page from the mail | Closed; refused without the token | http `test_customer_without_an_account_closes`, hand in the browser |
 | P20 | Customer | Is signed out while writing, presses Submit | Back at the form after signing in; what was typed is gone | http `test_signed_out_while_writing`, hand in the browser |
 | P21 | Customer | Searches, groups, sorts and pages through the tickets | A page each time | hand in the browser |
-| P22 | Customer | Goes back after Submit and sends again | One ticket | ✗ two, as sent |
+| P22 | Customer | Goes back after Submit and sends again within 10 minutes | One ticket, new files added | http `test_sent_again_after_going_back` |
 | P16 | Visitor | Any of these pages | Sign in | hand |
 
 ## Ratings
@@ -188,12 +189,64 @@ demo data and `admin`/`admin`:
 | C06 | Job | Dies halfway | What it did stays, the next run does the rest, no double mails | unit `test_job_that_dies_does_it_again`, `test_large_backlog_takes_more_runs`, hand: killed in a run of 5000 |
 | C07 | Manager | Deletes the warning's template | No warning, no error | unit `test_warning_without_a_template` |
 | C08 | Job | 5000 due tickets, 50 per commit | Done over several runs, one mail per ticket | hand, with a cron worker |
-| C09 | Manager | Switches it on with years of old tickets | They get a warning first | ✗ closed at once, as in OCA |
+| C09 | Manager | Switches it on with years of old tickets | They get a warning first | unit `test_switched_on_with_old_tickets` |
 | C10 | Customer | Out-of-office on the warning, also one that only says a program sent it | Closes all the same | unit `test_out_of_office_on_the_warning`, `test_answer_at_once_on_the_warning` |
 | C11 | Manager | No stage to close in | No mail, ticket stays | unit `test_no_stage_to_close_in` |
 | C12 | Job | Warned the day before the upgrade | No second warning | unit `test_warned_before_the_upgrade` |
 | C13 | Customer behind a forwarder | Answers the warning an hour later or more | Stays open | unit `test_forwarder_on_the_warning` |
 | C14 | Customer | Writes while a long run is going | Stays open | unit `test_customer_writes_while_the_job_runs` |
+
+## Private teams and followers
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| A01 | Agent, manager outside the team | Looks for tickets of a private team, in lists, reports and names on links | Nothing | unit `test_who_sees_it`, `test_everything_that_goes_with_it`, `test_name_on_a_link_to_it`, `test_private_team` |
+| A02 | Agent | Follows all tickets of a team | Hears of new and moved ones, until they stop following one | unit `test_new_and_moved_tickets`, `test_who_stopped_following_stays_away` |
+| A03 | Customer, agent without sales rights | Reads fields of other OCA apps over RPC | Refused; the ticket itself opens | unit `test_fields_of_other_oca_modules` |
+
+## Reports
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| R05 | Agent | Opens Tickets Analysis | Only tickets they may read, hours are working hours | unit `test_a_line_is_for_who_may_read_the_ticket`, `test_hours_of_a_ticket` |
+| R06 | Manager | Opens SLA Status Analysis | Failed, in progress and reached per SLA | unit `test_failed_in_progress_and_reached` |
+| R07 | Customer | Rates a team that shows ratings internally only | Not on the portal | unit `test_visible_internally_only` |
+| R08 | Agent | Looks at own numbers and sets a target | Own tickets, today in own time zone | unit `test_today_and_the_last_seven_days`, `test_targets_are_your_own` |
+| R09 | Manager | Upgrades 10,000 tickets | Hours are filled in, seconds | hand, 4.7 s |
+
+## Website, live chat, forum and courses
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| W1 | Visitor | Sends the form of a team | One ticket, channel Web, acknowledgement by mail | http `test_visitor_sends_a_ticket`, `test_visitor_gets_the_acknowledgement` |
+| W2 | Robot | Posts fields that are not on the form | Ignored | http `test_only_these_fields` |
+| W3 | Visitor | Page of a team that is unpublished, private or hidden | Not found | http `test_page_of_a_team_that_is_not_published`, `test_team_that_is_hidden_or_archived_leaves_the_website` |
+| W4 | Visitor | Types the address of a known customer | Ticket for that customer, the page gives nothing away | http `test_address_of_a_contact` |
+| W5 | Visitor | Sends twice | One ticket | http `test_sent_twice_is_one_ticket` |
+| W6 | Visitor | More than 10 files or 25 MB | Refused in words | http `test_too_many_or_too_large` |
+| W7 | Robot | Floods | Stops | http `test_flood_of_one_address_stops`, `test_robot` |
+| W8 | Manager | Adds a field in the website editor | On the ticket | http `test_field_the_user_added` |
+| L1 | Agent | `/ticket` in a live chat | Ticket with the conversation | unit `test_command_makes_a_ticket` |
+| L2 | Visitor | Chatbot asks and makes a ticket | Ticket, contact by address | unit `test_ticket_from_the_chatbot` |
+| L3 | Colleague without rights | `/ticket` | Refused | unit `test_command_of_who_may_not` |
+| F1 | Visitor | Searches on the team's page | Only what they may see | http `test_a_visitor_finds_what_the_forum_shows_them` |
+| F2 | Agent | Shares a ticket on the forum | A question, linked | unit `test_share_a_ticket` |
+| F3 | Agent | Makes a ticket from a question | Ticket, linked | unit `test_ticket_from_a_question` |
+
+## After sales, leads, tasks, visits, hours and texts
+
+| Id | Who | What | Expected | How |
+|---|---|---|---|---|
+| V01 | Agent | Refund, return, repair, coupon | Made from the ticket, on it, and the customer's only | unit `test_reverse`, `test_return`, `test_repair`, `test_coupon` |
+| V02 | Agent without rights in that app | Same | No button, no error | unit `test_agent_without_invoicing`, `test_agent_without_stock`, `test_rights_and_switch` |
+| V03 | Manager | Switches one off for a team | Gone there | unit `test_switch` |
+| V04 | Colleague in Invoicing | Opens a credit note of a private ticket | The number, not the subject | unit `test_private_team` |
+| V05 | Agent without sales rights | Converts a ticket; the customer answers by mail | The answer is on the lead | unit `test_agent_without_sales_rights_opens_the_form`, `test_answer_by_mail_goes_to_the_lead` |
+| V06 | Agent | Task from a ticket, ticket from a task | Linked both ways | unit `test_task_from_a_ticket`, `test_ticket_from_a_task` |
+| V07 | Agent, worker | Plans a visit; the worker completes it | Ticket stays open until then, the worker needs no helpdesk rights | unit `test_a_planned_visit_keeps_the_ticket_open`, `test_worker_completes_without_seeing_the_ticket` |
+| V08 | Agent | Logs 5 hours on 3 prepaid | -2:00 in red; on the portal only if the team allows it | unit `test_remaining_hours_while_typing`, `test_customer_reads_no_hours_or_orders` |
+| V09 | Agent | Moves a ticket twice to a stage with a text message | One text | unit `test_once_to_the_phone_on_the_ticket` |
+| V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |
 
 ## Set-up, install and removal
 
@@ -217,3 +270,4 @@ demo data and `admin`/`admin`:
 | I16 | Manager | Turns Dutch on after the install | SLAs and canned replies in Dutch once most colleagues use it | unit `test_dutch_that_comes_after_the_install` |
 | I17 | Manager | Uninstalls and installs again with 74 tickets | Tickets, SLAs and deadlines stay | hand |
 | I18 | Manager | Upgrades from 19.0.1.6.3 with tickets | Same tickets, stages and deadlines | hand |
+| I19 | Host | Installs the modules for other apps on a database in use | Tickets as they were | hand |

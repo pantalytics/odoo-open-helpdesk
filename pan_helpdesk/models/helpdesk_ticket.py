@@ -26,6 +26,23 @@ SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
 # Tags: by them a team can hand it out.
 SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id", "tag_ids"}
 
+# Fields of OCA modules that may stand beside this one, without a group of their
+# own: a customer read them over RPC, and without sales rights an agent could not
+# read the whole ticket. Here and not in a module per app, so that an update of
+# this module is enough.
+ORDER_FIELDS = {"sale_order_ids", "so_count"}
+COLLEAGUE_FIELDS = {
+    "assigned_user_id",
+    "can_create_activity",
+    "is_new_stage",
+    "next_stage_id",
+    "record_ref",
+    "related_ticket_ids",
+    "res_id",
+    "res_model",
+    "source_activity_type_id",
+}
+
 # The same form again within this time is a mistake, not a second question.
 SENT_AGAIN = timedelta(minutes=10)
 
@@ -122,6 +139,15 @@ class HelpdeskTicket(models.Model):
         new = self.filtered(lambda t: not t.id and not t._origin)
         new.display_name = self.env._("New")
         return super(HelpdeskTicket, self - new)._compute_display_name()
+
+    def _has_field_access(self, field, operation):
+        if not super()._has_field_access(field, operation):
+            return False
+        if self.env.su:
+            return True
+        if field.name in ORDER_FIELDS:
+            return self.env.user.has_group("sales_team.group_sale_salesman")
+        return field.name not in COLLEAGUE_FIELDS or self.env.user._is_internal()
 
     @api.model_create_multi
     def create(self, vals_list):

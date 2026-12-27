@@ -8,6 +8,7 @@ from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
+from ..models.helpdesk_ticket import COLLEAGUE_FIELDS, ORDER_FIELDS
 from .common import HelpdeskCase
 
 MONDAY_9 = datetime(2026, 12, 7, 9, 0)
@@ -151,6 +152,21 @@ class TestAccess(HelpdeskCase):
             self.assertNotEqual(status, "none")
             ticket = self.as_user("helpdesk.ticket", user).browse(self.of_kim.id)
             self.assertIn("Pays late", ticket.read(INTERNAL_FIELDS)[0]["notes"])
+
+    def test_fields_of_other_oca_modules(self):
+        """Checked where such a module is installed, as with the bridges in CI."""
+        Ticket = self.env["helpdesk.ticket"]
+        for name in COLLEAGUE_FIELDS | ORDER_FIELDS:
+            field = Ticket._fields.get(name)
+            if not field:
+                continue
+            with self.assertRaises(AccessError, msg=name):
+                self.of_kim.with_user(self.kim).read([name])
+            agent = self.of_kim.with_user(self.bo)
+            self.assertEqual(
+                agent._has_field_access(field, "read"), name not in ORDER_FIELDS, name
+            )
+        self.assertTrue(self.of_kim.with_user(self.bo).read())
 
     def test_colleague_who_follows_opens_the_ticket(self):
         """No helpdesk rights, a mail with a link: the form opens, without SLAs."""
