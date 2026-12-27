@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Odoo's views, without the project or team a ticket's rating does not have. -->
+    <record id="rating_list" model="ir.ui.view">
+        <field name="name">rating.rating.list.pan</field>
+        <field name="model">rating.rating</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="inherit_id" ref="rating.rating_rating_view_tree" />
+        <field name="arch" type="xml">
+            <field name="create_date" position="replace">
+                <field name="rated_on" />
+            </field>
+            <field name="rated_partner_id" position="attributes">
+                <attribute name="string">Assigned user</attribute>
+            </field>
+            <field name="parent_res_name" position="replace" />
+            <field name="res_name" position="attributes">
+                <attribute name="string">Ticket</attribute>
+            </field>
+            <field name="feedback" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="rating_text" position="before">
+                <field name="is_internal" optional="hide" />
+                <field name="rating" string="Rating (1-5)" avg="Average" optional="hide" />
+            </field>
+        </field>
+    </record>
+
+    <record id="rating_form" model="ir.ui.view">
+        <field name="name">rating.rating.form.pan</field>
+        <field name="model">rating.rating</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="inherit_id" ref="rating.rating_rating_view_form" />
+        <field name="arch" type="xml">
+            <field name="resource_ref" position="replace">
+                <label for="res_name" string="Ticket" />
+                <button
+                    name="action_open_rated_object"
+                    type="object"
+                    class="btn btn-link p-0 text-start"
+                >
+                    <field name="res_name" readonly="1" />
+                </button>
+            </field>
+            <xpath expr="//field[@name='res_name'][@invisible]" position="replace" />
+            <field name="parent_ref" position="replace" />
+            <field name="parent_res_name" position="replace" />
+            <field name="rated_partner_id" position="attributes">
+                <attribute name="string">Assigned user</attribute>
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="rated_on" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="feedback" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="rating_search" model="ir.ui.view">
+        <field name="name">rating.rating.search.pan</field>
+        <field name="model">rating.rating</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="inherit_id" ref="rating.rating_rating_view_search" />
+        <field name="arch" type="xml">
+            <field name="rated_partner_id" position="attributes">
+                <attribute name="string">Assigned user</attribute>
+            </field>
+            <field name="res_name" position="attributes">
+                <attribute name="string">Ticket</attribute>
+            </field>
+            <field name="res_id" position="replace" />
+            <field name="parent_res_name" position="replace" />
+            <filter name="responsible" position="attributes">
+                <attribute name="string">Assigned user</attribute>
+            </filter>
+            <filter name="resource" position="attributes">
+                <attribute name="string">Ticket</attribute>
+            </filter>
+            <filter name="month" position="attributes">
+                <attribute name="string">Rated on</attribute>
+            </filter>
+        </field>
+    </record>
+
+    <record id="action_ratings" model="ir.actions.act_window">
+        <field name="name">Customer Ratings</field>
+        <field name="res_model">rating.rating</field>
+        <field name="path">helpdesk-ratings</field>
+        <field name="view_mode">kanban,list,graph,pivot,form</field>
+        <field name="search_view_id" ref="rating_search" />
+        <field
+            name="view_ids"
+            eval="[
+                Command.clear(),
+                Command.create({'sequence': 1, 'view_mode': 'kanban', 'view_id': ref('rating.rating_rating_view_kanban')}),
+                Command.create({'sequence': 2, 'view_mode': 'list', 'view_id': ref('rating_list')}),
+                Command.create({'sequence': 3, 'view_mode': 'graph', 'view_id': ref('rating.rating_rating_view_graph')}),
+                Command.create({'sequence': 4, 'view_mode': 'pivot', 'view_id': ref('rating.rating_rating_view_pivot')}),
+                Command.create({'sequence': 5, 'view_mode': 'form', 'view_id': ref('rating_form')}),
+            ]"
+        />
+        <field
+            name="domain"
+        >[('res_model', '=', 'helpdesk.ticket'), ('consumed', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ratings yet</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_ratings"
+        name="Customer Ratings"
+        parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
+        action="action_ratings"
+        sequence="50"
+    />
+
+    <!-- The rating on the ticket -->
+    <record id="ticket_queue_list_rating" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.queue.list.rating</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="ticket_queue_list" />
+        <field name="arch" type="xml">
+            <field name="stage_id" position="before">
+                <field
+                    name="rating_avg_text"
+                    string="Rating"
+                    widget="badge"
+                    decoration-success="rating_avg_text == 'top'"
+                    decoration-warning="rating_avg_text == 'ok'"
+                    decoration-danger="rating_avg_text == 'ko'"
+                    invisible="rating_avg_text == 'none'"
+                    optional="hide"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="ticket_list_rating" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.rating.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_tree" />
+        <field name="arch" type="xml">
+            <field name="stage_id" position="before">
+                <field
+                    name="rating_avg_text"
+                    string="Rating"
+                    widget="badge"
+                    decoration-success="rating_avg_text == 'top'"
+                    decoration-warning="rating_avg_text == 'ok'"
+                    decoration-danger="rating_avg_text == 'ko'"
+                    invisible="rating_avg_text == 'none'"
+                    optional="show"
+                />
+            </field>
+        </field>
+    </record>
+
+    <!-- OCA shows the share of happy ratings: one neutral rating is 0% there. -->
+    <record id="ticket_kanban_rating" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.kanban.rating.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_rating.view_helpdesk_ticket_kanban_inherit" />
+        <field name="arch" type="xml">
+            <field name="positive_rate_percentage" position="after">
+                <field name="rating_avg_text" />
+            </field>
+            <xpath expr="//footer//a[@name='action_view_ticket_rating']/../.." position="replace">
+                <t t-set="rating" t-value="record.rating_avg_text.raw_value" />
+                <a
+                    t-if="rating and rating != 'none'"
+                    name="action_view_ticket_rating"
+                    type="object"
+                    t-att-title="record.rating_avg_text.value"
+                    t-att-aria-label="record.rating_avg_text.value"
+                >
+                    <i t-if="rating == 'top'" class="fa fa-lg fa-smile-o text-success" />
+                    <i t-elif="rating == 'ok'" class="fa fa-lg fa-meh-o text-warning" />
+                    <i t-else="" class="fa fa-lg fa-frown-o text-danger" />
+                </a>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ticket_form_rating" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.rating.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_rating.ticket_view_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_ticket_rating']" position="replace">
+                <button
+                    name="action_view_ticket_rating"
+                    type="object"
+                    class="oe_stat_button"
+                    invisible="rating_avg_text in (False, 'none')"
+                    groups="base.group_user"
+                >
+                    <i
+                        class="fa fa-fw o_button_icon fa-smile-o text-success"
+                        title="Happy"
+                        invisible="rating_avg_text != 'top'"
+                    />
+                    <i
+                        class="fa fa-fw o_button_icon fa-meh-o text-warning"
+                        title="Neutral"
+                        invisible="rating_avg_text != 'ok'"
+                    />
+                    <i
+                        class="fa fa-fw o_button_icon fa-frown-o text-danger"
+                        title="Unhappy"
+                        invisible="rating_avg_text != 'ko'"
+                    />
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="rating_avg_text" nolabel="1" />
+                        </span>
+                        <span class="o_stat_text">Rating</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="sla_report_pivot" model="ir.ui.view">
+        <field name="name">helpdesk.sla.report.pivot.pan</field>
+        <field name="model">helpdesk.sla.report</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sla.helpdesk_sla_report_pivot_view" />
+        <field name="arch" type="xml">
+            <pivot position="attributes">
+                <attribute name="string">SLA Status Analysis</attribute>
+                <attribute name="display_quantity">1</attribute>
+                <attribute name="sample">1</attribute>
+            </pivot>
+            <field name="date" position="replace">
+                <field name="team_id" type="row" />
+                <field name="sla_id" type="row" />
+                <field name="reached_hours" widget="float_time" />
+                <field name="first_response_hours" widget="float_time" />
+                <field name="respond_hours" widget="float_time" />
+                <field name="assign_hours" widget="float_time" />
+                <field name="close_hours" widget="float_time" />
+                <field name="open_hours" widget="float_time" />
+            </field>
+        </field>
+    </record>
+
+    <record id="sla_report_graph" model="ir.ui.view">
+        <field name="name">helpdesk.sla.report.graph.pan</field>
+        <field name="model">helpdesk.sla.report</field>
+        <field name="arch" type="xml">
+            <graph string="SLA Status Analysis" sample="1">
+                <field name="deadline" interval="month" />
+                <field name="state" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="sla_report_list" model="ir.ui.view">
+        <field name="name">helpdesk.sla.report.list.pan</field>
+        <field name="model">helpdesk.sla.report</field>
+        <field name="arch" type="xml">
+            <list string="SLA Status Analysis" action="action_open_ticket" type="object">
+                <field name="number" optional="show" />
+                <field name="name" />
+                <field name="partner_id" optional="hide" />
+                <field name="sla_id" />
+                <field name="team_id" optional="show" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="deadline" optional="show" />
+                <field name="reached_date" optional="show" />
+                <field name="reached_hours" widget="float_time" avg="Average" optional="show" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'accomplished'"
+                    decoration-danger="state == 'expired'"
+                    decoration-info="state == 'on_going'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="sla_report_search" model="ir.ui.view">
+        <field name="name">helpdesk.sla.report.search.pan</field>
+        <field name="model">helpdesk.sla.report</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sla.helpdesk_sla_report_search_view" />
+        <field name="arch" type="xml">
+            <field name="team_id" position="before">
+                <field
+                    name="name"
+                    string="Ticket"
+                    filter_domain="['|', ('number', 'ilike', self), ('name', 'ilike', self)]"
+                />
+                <field name="sla_id" />
+                <field name="user_id" />
+            </field>
+            <filter name="filter_date" position="before">
+                <filter string="Failed" name="failed" domain="[('state', '=', 'expired')]" />
+                <filter string="In progress" name="in_progress" domain="[('state', '=', 'on_going')]" />
+                <filter string="Reached" name="reached" domain="[('state', '=', 'accomplished')]" />
+                <separator />
+                <filter string="My Tickets" name="mine" domain="[('user_id', '=', uid)]" />
+                <separator />
+                <filter string="SLA deadline" name="filter_deadline" date="deadline" />
+            </filter>
+            <filter name="filter_date" position="attributes">
+                <attribute name="string">Created on</attribute>
+            </filter>
+            <filter name="filter_date" position="after">
+                <group>
+                    <filter string="SLA policy" name="by_sla" context="{'group_by': 'sla_id'}" />
+                    <filter string="Team" name="by_team" context="{'group_by': 'team_id'}" />
+                    <filter string="Status" name="by_state" context="{'group_by': 'state'}" />
+                    <filter string="Assigned user" name="by_user" context="{'group_by': 'user_id'}" />
+                    <filter string="Stage" name="by_stage" context="{'group_by': 'stage_id'}" />
+                    <filter string="Priority" name="by_priority" context="{'group_by': 'priority'}" />
+                    <filter string="Customer" name="by_customer" context="{'group_by': 'partner_id'}" />
+                    <filter string="SLA deadline" name="by_deadline" context="{'group_by': 'deadline:month'}" />
+                    <filter string="Created on" name="by_created" context="{'group_by': 'date:month'}" />
+                </group>
+            </filter>
+        </field>
+    </record>
+
+    <record id="action_sla_report" model="ir.actions.act_window">
+        <field name="name">SLA Status Analysis</field>
+        <field name="res_model">helpdesk.sla.report</field>
+        <field name="path">helpdesk-sla-analysis</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tickets with an SLA yet</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_sla_report"
+        name="SLA Status Analysis"
+        parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
+        action="action_sla_report"
+        groups="helpdesk_mgmt.group_helpdesk_manager"
+        sequence="20"
+    />
+</odoo>

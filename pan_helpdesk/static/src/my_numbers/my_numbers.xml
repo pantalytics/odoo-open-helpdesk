@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="pan_helpdesk.MyNumbers">
+        <div t-if="state.periods.length" class="o_pan_my_numbers border-bottom bg-view px-3 py-2">
+            <table class="table table-sm table-borderless align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-0 fw-bold">My results</th>
+                        <th
+                            t-foreach="measures"
+                            t-as="measure"
+                            t-key="measure.name"
+                            scope="col"
+                            class="text-center fw-normal text-muted"
+                            t-out="measure.label"
+                        />
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="state.periods" t-as="period" t-key="period.name">
+                        <th scope="row" class="ps-0 fw-normal" t-out="period.label" />
+                        <td
+                            t-foreach="measures"
+                            t-as="measure"
+                            t-key="measure.name"
+                            class="text-center text-nowrap"
+                            t-att-data-number="period.name + '-' + measure.name"
+                        >
+                            <t t-set="number" t-value="period[measure.name]" />
+                            <span t-if="number.value === null" class="text-muted">-</span>
+                            <button
+                                t-else=""
+                                type="button"
+                                class="btn btn-link p-0 fs-4 fw-bold"
+                                t-att-class="color(number)"
+                                t-on-click="() => this.openTickets(period, measure)"
+                                t-out="format(measure.name, number.value)"
+                            />
+                            <span
+                                t-if="number.target"
+                                class="text-muted ms-1"
+                                title="Target"
+                            >/ <t t-out="format(measure.name, number.target)" /></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="openTargets">Set targets</button>
+        </div>
+    </t>
+
+    <t t-inherit="helpdesk_mgmt.HelpdeskKanbanView" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_kanban_renderer')]" position="before">
+            <HelpdeskMyNumbers />
+        </xpath>
+    </t>
+</templates>

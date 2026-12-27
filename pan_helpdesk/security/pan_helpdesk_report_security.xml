@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Which lines somebody gets is in models/pan_helpdesk_ticket_report.py. -->
+    <record id="access_ticket_report_user" model="ir.model.access">
+        <field name="name">pan.helpdesk.ticket.report user</field>
+        <field name="model_id" ref="model_pan_helpdesk_ticket_report" />
+        <field name="group_id" ref="helpdesk_mgmt.group_helpdesk_user_own" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+</odoo>

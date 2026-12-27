@@ -27,7 +27,17 @@
         "views/portal_templates.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
+        "security/pan_helpdesk_report_security.xml",
+        "views/pan_helpdesk_ticket_report_views.xml",
+        "views/helpdesk_sla_report_views.xml",
+        "views/rating_rating_views.xml",
+        "views/res_users_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "pan_helpdesk/static/src/my_numbers/*",
+        ],
+    },
     "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",
