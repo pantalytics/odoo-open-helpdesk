@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="team_page" inherit_id="pan_helpdesk_website.team_page">
+        <div id="help_center_sections" position="inside">
+            <section t-if="forums and (forum_posts or not search)" class="col-12 col-lg-6">
+                <h2 class="h4">Forum</h2>
+                <ul class="list-group mb-3" t-if="forum_posts">
+                    <li t-foreach="forum_posts" t-as="post" class="list-group-item d-flex gap-2">
+                        <a class="flex-grow-1 text-break" t-att-href="post.website_url" t-out="post.name" />
+                        <i
+                            t-if="post.has_validated_answer"
+                            class="fa fa-check-circle text-success align-self-center"
+                            role="img"
+                            title="Solved"
+                            aria-label="Solved"
+                        />
+                    </li>
+                </ul>
+                <a
+                    t-foreach="forums"
+                    t-as="forum"
+                    t-attf-href="/forum/#{slug(forum)}"
+                    class="btn btn-secondary btn-sm me-2 mb-2"
+                    t-out="forum.name"
+                />
+            </section>
+        </div>
+    </template>
+
+    <!-- Not in the menu of the question: that is only there from some karma on, and
+         an agent has none. -->
+    <template id="post_display" inherit_id="website_forum.post_display">
+        <xpath expr="//t[@t-call='website_forum.post_dropdown']" position="before">
+            <t t-set="pan_ticket" t-value="post_id._pan_ticket_button()" />
+            <a
+                t-if="pan_ticket"
+                class="btn btn-sm btn-outline-primary align-self-center"
+                t-att-href="pan_ticket['url']"
+            >
+                <i class="fa fa-life-ring me-1" />
+                <t t-if="pan_ticket['ticket']">View Ticket</t>
+                <t t-else="">Create Ticket</t>
+            </a>
+        </xpath>
+    </template>
+</odoo>

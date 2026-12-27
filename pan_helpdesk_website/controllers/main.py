@@ -35,6 +35,7 @@ class HelpdeskWebsite(http.Controller):
             "main_object": team,
             "search": search,
             "help_center": False,
+            "found": False,
             "default_form": View._render("pan_helpdesk_website.default_form", {}),
             "several": len(self._pan_teams()) > 1,
         }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="team_page" inherit_id="pan_helpdesk_website.team_page">
+        <div id="help_center_sections" position="inside">
+            <section t-if="courses or course_slides" class="col-12 col-lg-6">
+                <h2 class="h4">Courses</h2>
+                <ul class="list-group">
+                    <li t-foreach="courses" t-as="course" class="list-group-item">
+                        <a class="text-break" t-att-href="course.website_url" t-out="course.name" />
+                    </li>
+                    <li t-foreach="course_slides" t-as="lesson" class="list-group-item">
+                        <a class="text-break" t-att-href="lesson.website_url" t-out="lesson.name" />
+                        <small class="text-muted d-block" t-out="lesson.channel_id.name" />
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </template>
+</odoo>

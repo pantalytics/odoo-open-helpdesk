@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_share_on_forum,pan.helpdesk.share.on.forum,model_pan_helpdesk_share_on_forum,helpdesk_mgmt.group_helpdesk_user_own,1,1,1,0

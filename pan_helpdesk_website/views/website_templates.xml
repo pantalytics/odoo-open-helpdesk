@@ -114,7 +114,8 @@
                                 <i class="oi oi-search" />
                             </button>
                         </form>
-                        <div class="row" id="help_center_sections" />
+                        <p t-if="search and not found">Nothing found.</p>
+                        <div class="row g-4" id="help_center_sections" />
                         <h2 class="mt-5" id="contact">Contact Us</h2>
                     </div>
                     <!-- Outside the form, which the user may edit: Odoo's form reads it. -->
