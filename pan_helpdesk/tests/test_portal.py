@@ -259,6 +259,40 @@ class TestPortal(HttpCase):
         page = self.url_open("/my/tickets/received")
         self.assertNotIn(ticket.number, page.text)
 
+    def test_sent_again_after_going_back(self):
+        """The same question is the ticket that is there, with a file that is new."""
+        first = self.submit()[1]
+        page, last = self.submit()
+        self.assertEqual(last, first)
+        self.assertTrue(page.url.endswith(f"/my/ticket/{first.id}"))
+        self.authenticate("pan-portal", "pan-portal-pw")
+        for _twice in range(2):
+            self.url_open(
+                "/submitted/ticket",
+                data={
+                    "subject": "Sent from the portal",
+                    "description": "Please help.",
+                    "csrf_token": http.Request.csrf_token(self),
+                },
+                files=[("attachment", ("photo.txt", b"smoke", "text/plain"))],
+            )
+        same = [("name", "=", "Sent from the portal")]
+        self.assertEqual(self.env["helpdesk.ticket"].search(same), first)
+        self.assertEqual(first.attachment_ids.mapped("name"), ["photo.txt"])
+        self.submit(description="Something else.")
+        self.assertEqual(self.env["helpdesk.ticket"].search_count(same), 2)
+
+    def test_list_with_nonsense_in_the_address(self):
+        self.authenticate("pan-portal", "pan-portal-pw")
+        for query in (
+            "sortby=x&filterby=y&groupby=z&search_in=q&search=a",
+            "date_begin=x&date_end=y",
+            "search=%00&sortby=name&groupby=stage",
+        ):
+            page = self.url_open(f"/my/tickets?{query}")
+            self.assertEqual(page.status_code, 200, query)
+        self.assertIn(self.mine.number, self.url_open("/my/tickets?sortby=x").text)
+
     def test_subject_of_spaces_gets_a_name(self):
         self.submit(subject="  \n ", description="Only spaces above")
         ticket = self.env["helpdesk.ticket"].search([], order="id desc", limit=1)

@@ -14,11 +14,36 @@ class HelpdeskTicketTeam(models.Model):
             ("manual", "Manually"),
             ("round_robin", "Each member in turn"),
             ("balanced", "Member with the fewest open tickets"),
+            ("tags", "By tag"),
         ],
         string="Assign new tickets",
         default="manual",
         required=True,
         help="Who gets a new ticket of this team that nobody is assigned to.",
+    )
+
+    pan_tag_line_ids = fields.One2many(
+        "pan.helpdesk.team.tag", "team_id", string="Members per tag", copy=True
+    )
+    pan_unassigned_user_ids = fields.Many2many(
+        "res.users",
+        "pan_helpdesk_team_unassigned_user_rel",
+        string="Notify if unassigned",
+        domain=[("share", "=", False)],
+        help="They hear of a new ticket of this team that nobody is assigned to, when "
+        "they may open it.",
+    )
+    pan_follower_ids = fields.Many2many(
+        "res.partner",
+        "pan_helpdesk_team_follower_rel",
+        string="Follow all tickets",
+        help="They follow every new ticket of this team and get its messages, also "
+        "contacts outside the company.",
+    )
+    pan_private = fields.Boolean(
+        string="Private",
+        help="Colleagues see a ticket of this team only when they are a member, the "
+        "team leader or a follower. Helpdesk managers see all.",
     )
 
     pan_portal_visible = fields.Boolean(
@@ -55,23 +80,50 @@ class HelpdeskTicketTeam(models.Model):
             for number in super()._retrieve_dashboard()
         ]
 
-    def _pan_next_assignee(self, company=None):
-        """The member a new ticket of this company goes to, or no user when it is
-        done by hand or nobody in the team works for that company."""
+    @api.model
+    def _pan_manager(self, company, users=None):
+        """A helpdesk manager who works for this company, only of these users if any."""
+        managers = self.env.ref("helpdesk_mgmt.group_helpdesk_manager").sudo()
+        managers = managers.all_user_ids.filtered(
+            lambda u: u.active and not u.share and company <= u.company_ids
+        )
+        return (users & managers if users else managers.sorted("id"))[:1]
+
+    def _pan_ticket_followers(self):
+        """Who follows every ticket of this team. Everybody may follow a team in its
+        chatter, and Odoo has them follow its tickets. Those of a private team open
+        for a follower, so there it holds for who sees them anyway."""
+        self.ensure_one()
+        partners = self.pan_follower_ids
+        if self.pan_private:
+            managers = self.env.ref("helpdesk_mgmt.group_helpdesk_manager").sudo()
+            insiders = self.user_ids | self.user_id | managers.all_user_ids
+            partners |= self.message_partner_ids & insiders.partner_id
+        return partners.filtered("active")
+
+    def _pan_next_assignee(self, company=None, tags=None):
+        """The member a new ticket of this company with these tags goes to, or no
+        user when it is done by hand or nobody in the team works for that company."""
         self.ensure_one()
         Users = self.env["res.users"]
         none = self.env["res.company"]
         members = self.user_ids.filtered(
             lambda u: u.active and not u.share and (company or none) <= u.company_ids
         )
-        if self.pan_assign_method not in ("round_robin", "balanced") or not members:
+        if self.pan_assign_method == "tags":
+            lines = self.pan_tag_line_ids.filtered(
+                lambda line: tags and line.tag_ids & tags
+            )
+            members &= lines.user_ids
+        automatic = self.pan_assign_method in ("round_robin", "balanced", "tags")
+        if not automatic or not members:
             return Users
         at = self._pan_next_work_time()
         here = members - self._pan_on_leave(members, at)
         members = (here - self._pan_not_working(here, at)) or here or members
         Ticket = self.env["helpdesk.ticket"].sudo().with_context(active_test=False)
         domain = [("user_id", "in", members.ids)]
-        if self.pan_assign_method == "balanced":
+        if self.pan_assign_method in ("balanced", "tags"):
             domain += [("closed", "=", False), ("active", "=", True)]
             load = dict(Ticket._read_group(domain, ["user_id"], ["__count"]))
             return min(members, key=lambda u: (load.get(u, 0), u.id))
