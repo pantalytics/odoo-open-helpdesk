@@ -28,7 +28,13 @@ class BridgeDutch(HelpdeskCase):
 
     def _missing(self, module, dutch):
         texts = {e.msgid for e in dutch if e.msgstr and not e.fuzzy}
-        rows = TranslationModuleReader(self.env.cr, modules=[module])
+        # The website form's label of a model belongs to who offers that form, and
+        # comes along with every module that extends the model.
+        rows = [
+            row
+            for row in TranslationModuleReader(self.env.cr, modules=[module])
+            if row[2] != "ir.model,website_form_label"
+        ]
         return {row[4] for row in rows if not row[1].startswith("code")} - texts, {
             row[4] for row in rows if row[1].startswith("code")
         } - texts
