@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:31+0000\n"
-"PO-Revision-Date: 2026-12-27 05:31+0000\n"
+"POT-Creation-Date: 2026-12-27 07:05+0000\n"
+"PO-Revision-Date: 2026-12-27 07:05+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -65,14 +65,41 @@ msgid ""
 msgstr ""
 
 #. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_form_rating
+msgid "<span class=\"o_stat_text\">Rating</span>"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.constraint,message:pan_helpdesk.constraint_res_users_pan_targets_range
+msgid ""
+"A target is not below zero, at most 100 for the SLA success rate and at most"
+" 5 for the rating."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__active
+msgid "Active"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,help:pan_helpdesk.field_mail_mail__pan_automatic
 #: model:ir.model.fields,help:pan_helpdesk.field_mail_message__pan_automatic
 msgid "An out-of-office answer or another mail nobody typed."
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_respond_count
+msgid "Answers to the customer"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__sla_ids
 msgid "Applicable SLAs"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Archived"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -87,7 +114,19 @@ msgid "Assign this ticket: %s left"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__user_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__user_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_form
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_list
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Assigned user"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__at_risk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__at_risk
 msgid "At risk"
 msgstr ""
 
@@ -97,13 +136,49 @@ msgid "Auto assign tickets"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_list
+msgid "Average"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__respond_hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__respond_hours
+msgid "Average Hours to Respond"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.js:0
+msgid "Average rating"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__pan_target_rating
+msgid "Average rating (1-5)"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__breached
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__breached
 msgid "Breached"
 msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket_team__pan_assign_method__tags
 msgid "By tag"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__category_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__category_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Category"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__channel_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Channel"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -118,9 +193,21 @@ msgid "Close as “"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__closed
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Closed"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_close_inactive.py:0
 msgid "Closed automatically: nobody wrote or changed anything."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__closed_date
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Closed on"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -133,6 +220,13 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model,name:pan_helpdesk.model_res_company
 msgid "Companies"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__company_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__company_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Company"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -160,16 +254,41 @@ msgid "Created by"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__date
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__create_date
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__create_date
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
 msgid "Created on"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__partner_id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__partner_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__partner_id
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_form
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_queue_list
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
 msgid "Customer"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.actions.act_window,name:pan_helpdesk.action_ratings
+#: model:ir.ui.menu,name:pan_helpdesk.menu_ratings
+msgid "Customer Ratings"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__commercial_partner_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__commercial_partner_id
+msgid "Customer company"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_waiting_since
+msgid "Customer waits since"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -184,6 +303,7 @@ msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_merge__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__display_name
@@ -195,6 +315,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_assistant__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_line__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_rating_rating__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_company__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_config_settings__display_name
@@ -229,13 +351,31 @@ msgid "Email Thread"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_sla_report__state__expired
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+msgid "Failed"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_first_assigned_date
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__first_assigned_date
+msgid "First assigned on"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_first_response_date
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__first_response_date
 msgid "First response"
 msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_follower_ids
 msgid "Follow all tickets"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_sla__pan_reached_hours
+msgid "From the ticket's start until it got to the stage this SLA asks for."
 msgstr ""
 
 #. module: pan_helpdesk
@@ -269,6 +409,11 @@ msgid "Helpdesk SLA"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_helpdesk_sla_report
+msgid "Helpdesk SLA Report"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model,name:pan_helpdesk.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
 msgstr ""
@@ -291,6 +436,12 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model,name:pan_helpdesk.model_pan_helpdesk_assistant
 msgid "Helpdesk assistant (seam for AI)"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.users_form
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.users_form_preferences
+msgid "Helpdesk targets"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -321,7 +472,32 @@ msgid "Hours"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__open_hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__open_hours
+msgid "Hours Open"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__open_hours
+msgid ""
+"Hours on the clock from the ticket's start until it was closed, or until "
+"now."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__first_response_hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__first_response_hours
+msgid "Hours to First Response"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_first_response_hours
+msgid "Hours to first response"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_merge__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__id
@@ -333,11 +509,19 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_thread__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_assistant__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_line__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_rating_rating__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_company__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_config_settings__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__id
 msgid "ID"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_sla_report__state__on_going
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+msgid "In progress"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -358,6 +542,12 @@ msgstr ""
 msgid ""
 "It did not reopen the ticket. Read it, and reopen the ticket when it is a "
 "question from the customer."
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/pan_helpdesk_numbers.py:0
+msgid "Last 7 days"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -450,6 +640,7 @@ msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__done
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__done
 msgid "Met"
 msgstr ""
 
@@ -459,8 +650,20 @@ msgid "Minutes"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "My Tickets"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.portal_helpdesk_ticket_page
 msgid "My question is solved"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.xml:0
+msgid "My results"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -494,6 +697,7 @@ msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__none
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__none
 msgid "No SLA"
 msgstr ""
 
@@ -509,6 +713,21 @@ msgid "No open tickets"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model_terms:ir.actions.act_window,help:pan_helpdesk.action_ratings
+msgid "No ratings yet"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.actions.act_window,help:pan_helpdesk.action_sla_report
+msgid "No tickets with an SLA yet"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.actions.act_window,help:pan_helpdesk.action_ticket_report
+msgid "No tickets yet"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
 msgid "Nobody is assigned to ticket %(number)s of %(team)s."
@@ -520,13 +739,25 @@ msgid "Notify if unassigned"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__failed
+msgid "Number of SLAs Failed"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__on_hold
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__on_hold
 msgid "On hold"
 msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__ok
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__pan_helpdesk_ticket_report__sla_status__ok
 msgid "On track"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Open"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -567,6 +798,14 @@ msgid "Phone"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__priority
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__priority
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Priority"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_private
 msgid "Private"
 msgstr ""
@@ -583,10 +822,25 @@ msgid "Queue"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_search
+msgid "Rated on"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_words.py:0
 #: model:ir.model,name:pan_helpdesk.model_rating_rating
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_form_rating
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_list_rating
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_queue_list_rating
 msgid "Rating"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__rating
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__rating
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_list
+msgid "Rating (1-5)"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -597,14 +851,35 @@ msgid "Reach stage"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_sla_report__state__accomplished
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+msgid "Reached"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__reached_date
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__pan_reached_date
 msgid "Reached on"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_pan_helpdesk_ticket_line
+msgid "Report line of a ticket"
 msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_sla_status
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_form
 msgid "SLA"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.actions.act_window,name:pan_helpdesk.action_sla_report
+#: model:ir.ui.menu,name:pan_helpdesk.menu_sla_report
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_graph
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_list
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_pivot
+msgid "SLA Status Analysis"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -620,6 +895,7 @@ msgstr ""
 
 #. module: pan_helpdesk
 #: model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
 msgid "SLA breached"
 msgstr ""
 
@@ -630,7 +906,10 @@ msgid "SLA breached: %s"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__deadline
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__sla_deadline
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__sla_deadline
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
 msgid "SLA deadline"
 msgstr ""
 
@@ -640,28 +919,87 @@ msgid "SLA expired"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__sla_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+msgid "SLA policy"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__sla_status
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "SLA status"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.js:0
+msgid "SLA success rate"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__pan_target_sla
+msgid "SLA success rate (%)"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_mail__pan_automatic
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_message__pan_automatic
 msgid "Sent by a program"
 msgstr ""
 
 #. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.xml:0
+msgid "Set targets"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__stage_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__stage_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__stage_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
 msgid "Stage"
 msgstr ""
 
 #. module: pan_helpdesk
-#: model:helpdesk.ticket.team,name:pan_helpdesk.team_support
-msgid "Support"
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__state
+msgid "State"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+msgid "Status"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket_links.py:0
+msgid "Switched off for the team %s."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Tag"
 msgstr ""
 
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__tag_ids
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__tag_ids
 msgid "Tags"
 msgstr ""
 
 #. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.xml:0
+msgid "Target"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__team_id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__team_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
 msgid "Team"
 msgstr ""
 
@@ -690,6 +1028,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_sla.py:0
 msgid "The filter of this SLA does not work"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket__pan_waiting_since
+msgid ""
+"The first message of the customer that nobody answered yet, or the ticket "
+"itself. Empty when it is answered or closed."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__sla_deadline
+msgid "The last deadline of the SLAs an open ticket still has to reach."
 msgstr ""
 
 #. module: pan_helpdesk
@@ -723,6 +1073,12 @@ msgstr ""
 msgid ""
 "They hear of a new ticket of this team that nobody is assigned to, when they"
 " may open it."
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/pan_helpdesk_ticket_line.py:0
+msgid "This line is of a ticket you cannot open."
 msgstr ""
 
 #. module: pan_helpdesk
@@ -772,15 +1128,70 @@ msgid "This ticket is past its SLA deadline."
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__ticket_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_form
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_list
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.rating_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.sla_report_search
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Ticket"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model,name:pan_helpdesk.model_helpdesk_ticket_sla
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__ticket_sla_ids
 msgid "Ticket Sla"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__number
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__number
+msgid "Ticket number"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.actions.act_window,name:pan_helpdesk.action_ticket_report
+#: model:ir.model,name:pan_helpdesk.model_pan_helpdesk_ticket_report
+#: model:ir.ui.menu,name:pan_helpdesk.menu_ticket_report
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_graph
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_list
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_pivot
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Tickets Analysis"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/my_numbers/my_numbers.js:0
+msgid "Tickets closed"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__pan_target_closed
+msgid "Tickets closed per day"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
 msgid "Tickets merged"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__name
+msgid "Title"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/pan_helpdesk_numbers.py:0
+msgid "Today"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.ticket_report_search
+msgid "Unassigned"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -871,6 +1282,85 @@ msgid "Working Hours"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__assign_hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__assign_hours
+msgid "Working Hours to Assign"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__close_hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__close_hours
+msgid "Working Hours to Close"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla_report__reached_hours
+msgid "Working Hours to Reach SLA"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_ticket_report__sla_hours_left
+msgid "Working Hours until SLA Deadline"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_respond_hours
+msgid "Working hours customers waited for answers"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__respond_hours
+msgid ""
+"Working hours from a customer's message to our answer, on average per "
+"ticket. The ticket itself is the first message. Messages on a closed ticket "
+"that stays closed do not count."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__sla_hours_left
+msgid ""
+"Working hours from now to the SLA deadline of an open ticket. Below zero "
+"when it is late."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__first_response_hours
+msgid "Working hours from the ticket's start to our first answer."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__close_hours
+msgid "Working hours from the ticket's start until it was closed."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_pan_helpdesk_ticket_report__assign_hours
+msgid "Working hours from the ticket's start until somebody was assigned."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_sla_report__reached_hours
+msgid ""
+"Working hours from the ticket's start until the SLA was reached, in time or "
+"late."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_assign_hours
+msgid "Working hours to assign"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_close_hours
+msgid "Working hours to close"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__pan_reached_hours
+msgid "Working hours to reach"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_sla__pan_minutes
 msgid "Working minutes on top of the days and hours of this SLA."
 msgstr ""
@@ -911,4 +1401,3 @@ msgstr ""
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
 msgid "no customer"
 msgstr ""
-
