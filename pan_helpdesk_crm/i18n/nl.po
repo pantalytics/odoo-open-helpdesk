@@ -70,12 +70,12 @@ msgstr "Bestaande klant"
 #. module: pan_helpdesk_crm
 #: model:ir.model,name:pan_helpdesk_crm.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: pan_helpdesk_crm
 #: model:ir.model,name:pan_helpdesk_crm.model_helpdesk_ticket_create_lead
 msgid "Helpdesk Ticket Create Lead"
-msgstr "Lead maken van een ticket"
+msgstr "Lead maken van een vraag"
 
 #. module: pan_helpdesk_crm
 #: model:ir.model.fields,field_description:pan_helpdesk_crm.field_crm_lead__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_mail_thread__id
@@ -96,7 +96,7 @@ msgstr "Koppelen aan een bestaande klant"
 #. odoo-python
 #: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
 msgid "Made from ticket %(ticket)s"
-msgstr "Gemaakt van ticket %(ticket)s"
+msgstr "Gemaakt van vraag %(ticket)s"
 
 #. module: pan_helpdesk_crm
 #. odoo-python
@@ -128,10 +128,10 @@ msgstr "Verkoper"
 #. odoo-python
 #: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
 msgid "The ticket has no name or email address to make a customer from."
-msgstr "Op het ticket staat geen naam of e-mailadres om een klant van te maken."
+msgstr "De vraag heeft geen naam of e-mailadres om een klant van te maken."
 
 #. module: pan_helpdesk_crm
 #. odoo-python
 #: code:addons/pan_helpdesk_crm/models/helpdesk_ticket.py:0
 msgid "This ticket is archived."
-msgstr "Dit ticket is gearchiveerd."
+msgstr "Deze vraag is gearchiveerd."

@@ -128,9 +128,16 @@ class HelpdeskTicketCreateLead(models.TransientModel):
         wizard.action_helpdesk_ticket_to_lead()
         lead = wizard.ticket_id.lead_ids - before
         self._pan_own_files(lead)
-        # OCA's line on the ticket has no Dutch and calls a lead an opportunity.
-        wizard.ticket_id.message_ids[:1].body = self.env._(
-            "Converted to %(lead)s", lead=lead._get_html_link(title=lead.name)
+        # OCA's line on the ticket has no Dutch, calls a lead an opportunity and
+        # does not say who did it.
+        wizard.ticket_id.message_ids[:1].write(
+            {
+                "body": self.env._(
+                    "Converted to %(lead)s", lead=lead._get_html_link(title=lead.name)
+                ),
+                "author_id": self.env.user.partner_id.id,
+                "email_from": self.env.user.email_formatted,
+            }
         )
         lead._message_log(
             body=self.env._(
@@ -141,15 +148,18 @@ class HelpdeskTicketCreateLead(models.TransientModel):
         lead = lead.with_env(self.env)
         if lead.has_access("read"):
             return lead.get_formview_action()
+        queue = self.env["ir.actions.actions"]._for_xml_id(
+            "pan_helpdesk.action_ticket_queue"
+        )
+        # The web client shows the HTML of an action it did not load itself as text.
+        queue.pop("help", None)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
                 "type": "success",
                 "message": self.env._("Converted to %(lead)s", lead=lead.sudo().name),
-                "next": self.env["ir.actions.actions"]._for_xml_id(
-                    "pan_helpdesk.action_ticket_queue"
-                ),
+                "next": queue,
             },
         }
 

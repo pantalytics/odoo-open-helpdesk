@@ -36,7 +36,8 @@
                     groups="base.group_user"
                     invisible="active or not pan_lead_id"
                 >
-                    Converted to <field name="pan_lead_id" class="d-inline" />
+                    Converted to
+                    <field name="pan_lead_id" class="d-inline-block w-auto ms-1" />
                 </div>
             </xpath>
         </field>

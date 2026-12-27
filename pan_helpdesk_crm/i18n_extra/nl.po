@@ -48,12 +48,12 @@ msgstr "Schermnaam"
 #. module: helpdesk_mgmt_crm
 #: model:ir.model,name:helpdesk_mgmt_crm.model_helpdesk_ticket model:ir.model.fields,field_description:helpdesk_mgmt_crm.field_crm_lead__ticket_id
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: helpdesk_mgmt_crm
 #: model:ir.model,name:helpdesk_mgmt_crm.model_helpdesk_ticket_create_lead
 msgid "Helpdesk Ticket Create Lead"
-msgstr "Lead maken van een ticket"
+msgstr "Lead maken van een vraag"
 
 #. module: helpdesk_mgmt_crm
 #: model:ir.model.fields,field_description:helpdesk_mgmt_crm.field_crm_lead__id model:ir.model.fields,field_description:helpdesk_mgmt_crm.field_helpdesk_ticket__id model:ir.model.fields,field_description:helpdesk_mgmt_crm.field_helpdesk_ticket_create_lead__id
@@ -98,4 +98,4 @@ msgstr "Verkoper"
 #. module: helpdesk_mgmt_crm
 #: model:ir.model.fields,field_description:helpdesk_mgmt_crm.field_helpdesk_ticket_create_lead__ticket_id
 msgid "Ticket"
-msgstr "Ticket"
+msgstr "Vraag"
