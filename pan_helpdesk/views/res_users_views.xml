@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Your own in My Preferences, a colleague's in Settings, Users. -->
+    <record id="users_form_preferences" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.pan.helpdesk</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="after">
+                <group string="Helpdesk targets" name="pan_helpdesk_targets"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own">
+                    <field name="pan_target_closed" />
+                    <field name="pan_target_sla" />
+                    <field name="pan_target_rating" />
+                </group>
+            </group>
+        </field>
+    </record>
+    <record id="users_form" model="ir.ui.view">
+        <field name="name">res.users.form.pan.helpdesk</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form" />
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="after">
+                <group string="Helpdesk targets" name="pan_helpdesk_targets" invisible="share">
+                    <field name="pan_target_closed" />
+                    <field name="pan_target_sla" />
+                    <field name="pan_target_rating" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

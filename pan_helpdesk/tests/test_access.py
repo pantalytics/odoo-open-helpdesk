@@ -213,6 +213,7 @@ class TestAccess(HelpdeskCase):
             "helpdesk.ticket.sla",
             "helpdesk.sla",
             "helpdesk.sla.report",
+            "pan.helpdesk.ticket.report",
         ]
         for model in models:
             record = self.env[model].search([], limit=1)

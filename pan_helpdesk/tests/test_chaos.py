@@ -506,6 +506,7 @@ class TestCloseInactive(ChaosCase):
             return close(team, ticket)
 
         self.patch(Team, "_pan_close_inactive", fails)
+        self.run_at(7)
         with mute_logger("odoo.addons.pan_helpdesk.models.helpdesk_close_inactive"):
             self.run_at(15)
         self.assertEqual(other.stage_id, self.stage_done)
@@ -577,6 +578,7 @@ class TestCloseInactive(ChaosCase):
             third.unlink()
             return close(team, ticket)
 
+        self.run_at(7)
         self.patch(Team, "_pan_close_inactive", closes)
         self.run_at(15)
         self.assertEqual(first.stage_id, self.stage_done)
@@ -597,6 +599,27 @@ class TestCloseInactive(ChaosCase):
         self.assertTrue(other.pan_inactive_warned_date, "its day came later")
         self.assertEqual(len(self.run_at(14)), 1)
 
+    def test_switched_on_with_old_tickets(self):
+        """They are warned first, and get as long after it as any other."""
+        old = self.open_ticket(MONDAY_9 - timedelta(days=700))
+        with self.at(MONDAY_9 - timedelta(days=700)):
+            old.stage_id = self.stage_awaiting
+        with self.at(MONDAY_9):
+            self.env["helpdesk.ticket.team"].close_team_inactive_tickets()
+        self.assertEqual(old.stage_id, self.stage_awaiting)
+        warning = self.mails(old).filtered(lambda m: "7 day" in (m.body_html or ""))
+        self.assertEqual(len(warning), 1)
+        self.run_at(6)
+        self.assertEqual(old.stage_id, self.stage_awaiting)
+        self.run_at(7)
+        self.assertEqual(old.stage_id, self.stage_done)
+
+    def test_without_a_warning_it_closes_on_the_day(self):
+        self.team.inactive_tickets_day_limit_warning = 0
+        self.assertFalse(self.run_at(13))
+        self.assertEqual(len(self.run_at(14)), 1)
+        self.assertEqual(self.ticket.stage_id, self.stage_done)
+
     def test_no_stage_to_close_in(self):
         self.team.closing_ticket_stage = False
         self.assertFalse(self.run_at(8))
@@ -611,6 +634,8 @@ class TestCloseInactive(ChaosCase):
         with self.at(MONDAY_9):
             others.stage_id = self.stage_awaiting
         tickets = self.ticket | others
+        self.run_at(7)
+        warnings = self.mails(tickets)
         left = []
 
         def commit(cron, processed=0, *, remaining=None, deactivate=False):
@@ -626,7 +651,9 @@ class TestCloseInactive(ChaosCase):
             done = tickets.filtered(lambda t: t.stage_id == self.stage_done)
             self.assertEqual(len(done), closed)
         self.assertEqual(left, [3, 1, 1, 0])
-        mails = self.mails(tickets).filtered(lambda m: "closed" in (m.subject or ""))
+        mails = (self.mails(tickets) - warnings).filtered(
+            lambda m: "closed" in (m.subject or "")
+        )
         self.assertEqual(len(mails), 3)
         self.assertEqual(set(mails.mapped("state")), {"outgoing"})
 

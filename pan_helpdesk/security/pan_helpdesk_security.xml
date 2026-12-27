@@ -21,6 +21,35 @@
         >[('pan_portal_visible', '=', True)] if user.share else [(1, '=', 1)]</field>
     </record>
 
+    <!--
+    A private team: for colleagues too, whatever their right is. Who writes a ticket
+    for it follows that ticket, so making one is not refused. The team by its fields
+    and not by a list of ids: a rule is cached, and members change.
+    -->
+    <record id="helpdesk_ticket_rule_private_team" model="ir.rule">
+        <field name="name">Private teams: members, team leader and followers</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket" />
+        <field name="perm_create" eval="False" />
+        <field
+            name="domain_force"
+        >[(1, '=', 1)] if user.share or user.has_group('helpdesk_mgmt.group_helpdesk_manager') else ['|', '|', '|', '|', '|', '|', '|',
+            ('team_id', '=', False),
+            ('team_id.pan_private', '=', False),
+            ('team_id.user_ids', 'in', user.ids),
+            ('team_id.user_id', '=', user.id),
+            ('team_id.pan_follower_ids', 'in', user.partner_id.ids),
+            ('user_id', '=', user.id),
+            ('partner_id', '=', user.partner_id.id),
+            ('message_partner_ids', 'in', user.partner_id.ids)]</field>
+    </record>
+    <record id="pan_helpdesk_team_tag_comp_rule" model="ir.rule">
+        <field name="name">Members per tag: teams of the own companies</field>
+        <field name="model_id" ref="model_pan_helpdesk_team_tag" />
+        <field
+            name="domain_force"
+        >[('team_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+
     <!-- Stages are set up by the helpdesk manager. -->
     <record id="helpdesk_ticket_stage_rule_write" model="ir.rule">
         <field name="name">Customers and visitors: stages are read only</field>

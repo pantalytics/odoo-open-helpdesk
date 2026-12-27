@@ -3,7 +3,7 @@
 """What the bridges to other apps share: documents made from a ticket, each with the
 ticket in its field pan_ticket_id."""
 
-from odoo import api, models
+from odoo import SUPERUSER_ID, api, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import SQL
@@ -11,6 +11,34 @@ from odoo.tools import SQL
 
 class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
+
+    @api.depends("team_id.pan_private")
+    @api.depends_context("uid", "pan_private_as_number")
+    def _compute_display_name(self):
+        """Odoo shows the name of a linked record to whoever reads the link. Of a
+        private ticket that is its number, for a colleague who may not open it."""
+        result = super()._compute_display_name()
+        user = self.env.user
+        private = self.filtered(lambda t: t._origin and t.sudo().team_id.pan_private)
+        if not self.env.context.get("pan_private_as_number"):
+            if user.share or user.id == SUPERUSER_ID:
+                return result
+            readable = private._origin.sudo(False)._filtered_access("read")
+            private = private.filtered(lambda t: t._origin.id not in readable._ids)
+        for ticket in private:
+            ticket.display_name = ticket.sudo().number
+        return result
+
+    def _pan_note_origin(self, document):
+        """On the document: made from this ticket. Its readers are others."""
+        document.message_post_with_source(
+            "mail.message_origin_link",
+            render_values={
+                "self": document,
+                "origin": self.with_context(pan_private_as_number=True),
+            },
+            subtype_xmlid="mail.mt_note",
+        )
 
     @api.model
     def _pan_link_models(self):

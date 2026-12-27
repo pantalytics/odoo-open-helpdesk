@@ -112,11 +112,7 @@ class PanHelpdeskCoupon(models.TransientModel):
         card = card.with_env(self.env)
         card.pan_ticket_id = ticket
         self.card_id = card
-        card.message_post_with_source(
-            "mail.message_origin_link",
-            render_values={"self": card, "origin": ticket},
-            subtype_xmlid="mail.mt_note",
-        )
+        ticket._pan_note_origin(card)
         ticket.message_post(
             body=self.env._("Coupon: %s", card._get_html_link()),
             subtype_xmlid="mail.mt_note",

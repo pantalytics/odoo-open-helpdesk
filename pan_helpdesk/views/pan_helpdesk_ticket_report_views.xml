@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Reporting is for every helpdesk user, on the tickets they may open. What is
+    for managers only has its own group below. -->
+    <record id="helpdesk_mgmt.helpdesk_ticket_reporting_menu" model="ir.ui.menu">
+        <field
+            name="group_ids"
+            eval="[Command.link(ref('helpdesk_mgmt.group_helpdesk_user_own'))]"
+        />
+    </record>
+
+    <record id="ticket_report_pivot" model="ir.ui.view">
+        <field name="name">pan.helpdesk.ticket.report.pivot</field>
+        <field name="model">pan.helpdesk.ticket.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Tickets Analysis" display_quantity="1" sample="1">
+                <field name="team_id" type="row" />
+                <field name="stage_id" type="col" />
+                <field name="first_response_hours" widget="float_time" />
+                <field name="respond_hours" widget="float_time" />
+                <field name="assign_hours" widget="float_time" />
+                <field name="close_hours" widget="float_time" />
+                <field name="open_hours" widget="float_time" />
+                <field name="sla_hours_left" widget="float_time" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ticket_report_graph" model="ir.ui.view">
+        <field name="name">pan.helpdesk.ticket.report.graph</field>
+        <field name="model">pan.helpdesk.ticket.report</field>
+        <field name="arch" type="xml">
+            <graph string="Tickets Analysis" sample="1">
+                <field name="team_id" />
+                <field name="stage_id" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="ticket_report_list" model="ir.ui.view">
+        <field name="name">pan.helpdesk.ticket.report.list</field>
+        <field name="model">pan.helpdesk.ticket.report</field>
+        <field name="arch" type="xml">
+            <list string="Tickets Analysis" action="action_open_ticket" type="object">
+                <field name="number" optional="show" />
+                <field name="name" />
+                <field name="partner_id" optional="hide" />
+                <field name="team_id" optional="show" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="priority" widget="priority" optional="hide" />
+                <field name="category_id" optional="hide" />
+                <field name="channel_id" optional="hide" />
+                <field name="tag_ids" widget="many2many_tags" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="create_date" optional="show" />
+                <field name="first_assigned_date" column_invisible="1" />
+                <field name="first_response_date" column_invisible="1" />
+                <field name="sla_deadline" optional="hide" />
+                <field name="closed_date" optional="hide" />
+                <field
+                    name="first_response_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_response_date"
+                    optional="show"
+                />
+                <field
+                    name="respond_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_response_date"
+                    optional="hide"
+                />
+                <field
+                    name="assign_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_assigned_date"
+                    optional="hide"
+                />
+                <field
+                    name="close_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not closed_date"
+                    optional="show"
+                />
+                <field
+                    name="open_hours"
+                    widget="float_time"
+                    width="180px"
+                    optional="hide"
+                />
+                <field
+                    name="sla_hours_left"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not sla_deadline"
+                    optional="hide"
+                />
+                <field name="rating" invisible="not rating" optional="hide" />
+                <field name="sla_status" widget="badge" decoration-success="sla_status in ('ok', 'done')" decoration-warning="sla_status == 'at_risk'" decoration-danger="sla_status == 'breached'" invisible="sla_status == 'none'" optional="show" />
+                <field name="stage_id" widget="badge" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ticket_report_search" model="ir.ui.view">
+        <field name="name">pan.helpdesk.ticket.report.search</field>
+        <field name="model">pan.helpdesk.ticket.report</field>
+        <field name="arch" type="xml">
+            <search string="Tickets Analysis">
+                <field
+                    name="name"
+                    string="Ticket"
+                    filter_domain="['|', ('number', 'ilike', self), ('name', 'ilike', self)]"
+                />
+                <field name="team_id" />
+                <field name="user_id" />
+                <field name="partner_id" operator="child_of" />
+                <field name="category_id" />
+                <field name="tag_ids" />
+                <field name="stage_id" />
+                <filter string="My Tickets" name="mine" domain="[('user_id', '=', uid)]" />
+                <filter string="Unassigned" name="unassigned" domain="[('user_id', '=', False)]" />
+                <separator />
+                <filter string="Open" name="open" domain="[('closed', '=', False)]" />
+                <filter string="Closed" name="closed" domain="[('closed', '=', True)]" />
+                <separator />
+                <filter string="SLA breached" name="sla_breached" domain="[('sla_status', '=', 'breached')]" />
+                <separator />
+                <filter string="Created on" name="created" date="create_date" />
+                <filter string="Closed on" name="closed_on" date="closed_date" />
+                <separator />
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]" />
+                <group>
+                    <filter string="Team" name="by_team" context="{'group_by': 'team_id'}" />
+                    <filter string="Assigned user" name="by_user" context="{'group_by': 'user_id'}" />
+                    <filter string="Stage" name="by_stage" context="{'group_by': 'stage_id'}" />
+                    <filter string="Priority" name="by_priority" context="{'group_by': 'priority'}" />
+                    <filter string="Customer" name="by_customer" context="{'group_by': 'partner_id'}" />
+                    <filter string="Category" name="by_category" context="{'group_by': 'category_id'}" />
+                    <filter string="Tag" name="by_tag" context="{'group_by': 'tag_ids'}" />
+                    <filter string="Channel" name="by_channel" context="{'group_by': 'channel_id'}" />
+                    <filter string="SLA status" name="by_sla" context="{'group_by': 'sla_status'}" />
+                    <filter
+                        string="Company"
+                        name="by_company"
+                        context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"
+                    />
+                    <filter string="Created on" name="by_created" context="{'group_by': 'create_date:month'}" />
+                    <filter string="Closed on" name="by_closed" context="{'group_by': 'closed_date:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ticket_report" model="ir.actions.act_window">
+        <field name="name">Tickets Analysis</field>
+        <field name="res_model">pan.helpdesk.ticket.report</field>
+        <field name="path">helpdesk-ticket-analysis</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tickets yet</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_ticket_report"
+        name="Tickets Analysis"
+        parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
+        action="action_ticket_report"
+        sequence="5"
+    />
+</odoo>

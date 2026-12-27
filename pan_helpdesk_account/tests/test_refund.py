@@ -103,6 +103,26 @@ class TestRefund(AccountTestInvoicingCommon):
         self.assertEqual(opened.pan_credit_note_count, 1)
         self.assertEqual(opened.action_pan_credit_notes()["res_id"], credit_note.id)
 
+    def test_private_team(self):
+        """Who reads the credit note is not always who may read the ticket."""
+        self.team.pan_private = True
+        self.team.user_ids = self.biller
+        action = self._wizard().refund_moves()
+        colleague = new_test_user(
+            self.env,
+            "colleague",
+            "account.group_account_invoice",
+            company_id=self.ticket.company_id.id,
+            company_ids=[Command.set(self.ticket.company_id.ids)],
+        )
+        credit_note = self.env["account.move"].browse(action["res_id"])
+        [row] = credit_note.with_user(colleague).web_read(
+            {"pan_ticket_id": {"fields": {"display_name": {}}}}
+        )
+        self.assertEqual(row["pan_ticket_id"]["display_name"], self.ticket.number)
+        for body in credit_note.message_ids.mapped("body"):
+            self.assertNotIn(self.ticket.name, body)
+
     def test_reverse_and_create_invoice(self):
         action = self._window().save().modify_moves()
         invoice = self.env["account.move"].browse(action["res_id"])

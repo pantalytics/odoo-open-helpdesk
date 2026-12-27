@@ -91,11 +91,7 @@ class StockReturnPicking(models.TransientModel):
                 )
         picking = super()._create_return()
         picking.pan_ticket_id = ticket
-        picking.message_post_with_source(
-            "mail.message_origin_link",
-            render_values={"self": picking, "origin": ticket},
-            subtype_xmlid="mail.mt_note",
-        )
+        ticket._pan_note_origin(picking)
         ticket.message_post(
             body=self.env._(
                 "Return of %(delivery)s: %(picking)s",

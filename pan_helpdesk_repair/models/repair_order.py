@@ -45,11 +45,7 @@ class RepairOrder(models.Model):
             ticket._pan_check_service("pan_use_repairs")
             if ticket.company_id != repair.company_id:
                 raise UserError(self.env._("The ticket is of another company."))
-            repair.message_post_with_source(
-                "mail.message_origin_link",
-                render_values={"self": repair, "origin": ticket},
-                subtype_xmlid="mail.mt_note",
-            )
+            ticket._pan_note_origin(repair)
             ticket.message_post(
                 body=self.env._("Repair: %s", repair._get_html_link()),
                 subtype_xmlid="mail.mt_note",

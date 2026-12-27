@@ -95,11 +95,7 @@ class AccountMoveReversal(models.TransientModel):
             )
         action = super().reverse_moves(is_modify=is_modify)
         for credit_note in CreditNote.search(made_here) - before:
-            credit_note.message_post_with_source(
-                "mail.message_origin_link",
-                render_values={"self": credit_note, "origin": ticket},
-                subtype_xmlid="mail.mt_note",
-            )
+            ticket._pan_note_origin(credit_note)
             number = credit_note.name if credit_note.state == "posted" else False
             title = number or self.env._("Draft credit note")
             ticket.message_post(

@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:02+0000\n"
-"PO-Revision-Date: 2026-12-24 01:02+0000\n"
+"POT-Creation-Date: 2026-12-27 05:31+0000\n"
+"PO-Revision-Date: 2026-12-27 05:31+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -81,6 +81,12 @@ msgid "Assign new tickets"
 msgstr ""
 
 #. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "Assign this ticket: %s left"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__at_risk
 msgid "At risk"
 msgstr ""
@@ -93,6 +99,11 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__breached
 msgid "Breached"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket_team__pan_assign_method__tags
+msgid "By tag"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -110,6 +121,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_helpdesk/models/helpdesk_close_inactive.py:0
 msgid "Closed automatically: nobody wrote or changed anything."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_private
+msgid ""
+"Colleagues see a ticket of this team only when they are a member, the team "
+"leader or a follower. Helpdesk managers see all."
 msgstr ""
 
 #. module: pan_helpdesk
@@ -134,6 +152,16 @@ msgstr ""
 msgid ""
 "Could you send us a bit more detail? A screenshot, the steps you took and "
 "what you expected to happen help us most."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__create_date
+msgid "Created on"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -162,12 +190,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_stage__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_message__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_assistant__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_rating_rating__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_company__display_name
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -200,6 +231,11 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_first_response_date
 msgid "First response"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_follower_ids
+msgid "Follow all tickets"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -263,6 +299,11 @@ msgid "Helpdesk: SLA warnings and breaches"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_pan_helpdesk_team_tag
+msgid "Helpdesk: members per tag"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:mail.template,name:pan_helpdesk.mail_template_ticket_received
 msgid "Helpdesk: ticket received"
 msgstr ""
@@ -287,12 +328,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_stage__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_ir_http__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_message__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_mail_thread__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_assistant__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_rating_rating__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_company__id
 #: model:ir.model.fields,field_description:pan_helpdesk.field_res_config_settings__id
+#: model:ir.model.fields,field_description:pan_helpdesk.field_res_users__id
 msgid "ID"
 msgstr ""
 
@@ -317,6 +361,16 @@ msgid ""
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/hooks.py:0
 msgid "Low"
@@ -327,6 +381,11 @@ msgstr ""
 msgid ""
 "Mail to your team's address becomes a ticket here, and so does a\n"
 "            request from the customer portal."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__pan_filter_told
+msgid "Manager told about the filter"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -349,6 +408,17 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket_team__pan_assign_method__balanced
 msgid "Member with the fewest open tickets"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__user_ids
+msgid "Members"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_tag_line_ids
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_team_form
+msgid "Members per tag"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -411,6 +481,18 @@ msgid "New message on a ticket that is not open"
 msgstr ""
 
 #. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "New ticket: %s"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_sla.py:0
+msgid "New tickets do not get this SLA."
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket__pan_sla_status__none
 msgid "No SLA"
 msgstr ""
@@ -424,6 +506,17 @@ msgstr ""
 #. module: pan_helpdesk
 #: model_terms:ir.actions.act_window,help:pan_helpdesk.action_ticket_queue
 msgid "No open tickets"
+msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "Nobody is assigned to ticket %(number)s of %(team)s."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_unassigned_user_ids
+msgid "Notify if unassigned"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -471,6 +564,11 @@ msgstr ""
 #. module: pan_helpdesk
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__pan_partner_phone
 msgid "Phone"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_private
+msgid "Private"
 msgstr ""
 
 #. module: pan_helpdesk
@@ -558,6 +656,16 @@ msgid "Support"
 msgstr ""
 
 #. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__tag_ids
+msgid "Tags"
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__team_id
+msgid "Team"
+msgstr ""
+
+#. module: pan_helpdesk
 #. odoo-python
 #: code:addons/pan_helpdesk/hooks.py:0
 msgid ""
@@ -579,6 +687,12 @@ msgid ""
 msgstr ""
 
 #. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_sla.py:0
+msgid "The filter of this SLA does not work"
+msgstr ""
+
+#. module: pan_helpdesk
 #: model:ir.model.constraint,message:pan_helpdesk.constraint_helpdesk_sla_pan_minutes_range
 msgid "The minutes of an SLA must be between 0 and 59."
 msgstr ""
@@ -595,6 +709,20 @@ msgid ""
 "These tickets are not from one customer: %(tickets)s. Merged, each would see the other's messages.\n"
 "\n"
 "Are they from one customer after all? Open the second ticket, choose that Customer on it, and merge again."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_follower_ids
+msgid ""
+"They follow every new ticket of this team and get its messages, also "
+"contacts outside the company."
+msgstr ""
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_unassigned_user_ids
+msgid ""
+"They hear of a new ticket of this team that nobody is assigned to, when they"
+" may open it."
 msgstr ""
 
 #. module: pan_helpdesk
@@ -783,3 +911,4 @@ msgstr ""
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
 msgid "no customer"
 msgstr ""
+
