@@ -25,6 +25,18 @@
         </field>
     </record>
 
+    <!-- OCA links other orders by hand. Without any its button only stands in the way. -->
+    <record id="helpdesk_ticket_form_orders" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.orders.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sale.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='so_count']/ancestor::button" position="attributes">
+                <attribute name="invisible">not so_count</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <record id="helpdesk_ticket_form_hours" model="ir.ui.view">
         <field name="name">helpdesk.ticket.form.hours.pan</field>
         <field name="model">helpdesk.ticket</field>

@@ -54,6 +54,11 @@ msgid "ID"
 msgstr ""
 
 #. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Indicate which time control button to show, if any."
+msgstr ""
+
+#. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__last_timesheet_activity
 msgid "Last Timesheet Activity"
 msgstr ""
@@ -89,6 +94,11 @@ msgid "Remaining Hours on SO"
 msgstr ""
 
 #. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__so_count
+msgid "Sale Order Count"
+msgstr ""
+
+#. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id model_terms:ir.ui.view,arch_db:pan_helpdesk_timesheet.helpdesk_ticket_form_order
 msgid "Sales Order"
 msgstr ""
@@ -109,6 +119,16 @@ msgstr ""
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id
 msgid "Sales order to which the task is linked."
+msgstr ""
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_ids
+msgid "Sales orders"
+msgstr ""
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Show Time Control"
 msgstr ""
 
 #. module: pan_helpdesk_timesheet

@@ -17,11 +17,15 @@ class HelpdeskTicket(models.Model):
     remaining_hours = fields.Float(groups="base.group_user")
     total_hours = fields.Float(groups="base.group_user")
     last_timesheet_activity = fields.Date(groups="base.group_user")
-    timesheet_ids = fields.One2many(groups="base.group_user")
+    timesheet_ids = fields.One2many(groups="hr_timesheet.group_hr_timesheet_user")
+    show_time_control = fields.Selection(groups="hr_timesheet.group_hr_timesheet_user")
     allow_billable = fields.Boolean(groups="base.group_user")
     sale_order_id = fields.Many2one(groups="base.group_user")
     sale_line_id = fields.Many2one(groups="base.group_user")
 
+    # Of helpdesk_mgmt_sale: without sales rights the whole ticket did not open.
+    sale_order_ids = fields.Many2many(groups="sales_team.group_sale_salesman")
+    so_count = fields.Integer(groups="sales_team.group_sale_salesman")
     pan_remaining_hours_available = fields.Boolean(
         string="Prepaid hours",
         compute="_compute_pan_remaining_hours_so",

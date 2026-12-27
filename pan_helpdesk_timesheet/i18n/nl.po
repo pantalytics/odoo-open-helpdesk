@@ -23,7 +23,7 @@ msgstr "Analytische regel"
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket_team__pan_billable
 msgid "Bill the hours on tickets to the customer, from their sales order."
-msgstr "Factureer de uren op tickets aan de klant, vanuit de verkooporder."
+msgstr "Factureer de uren op vragen aan de klant, vanuit de verkooporder."
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__allow_billable
@@ -38,12 +38,12 @@ msgstr "Schermnaam"
 #. module: pan_helpdesk_timesheet
 #: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket_merge
 msgid "Helpdesk Ticket Merge"
-msgstr "Tickets samenvoegen"
+msgstr "Helpdeskvragen samenvoegen"
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket_team
@@ -54,6 +54,11 @@ msgstr "Helpdeskteam"
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_account_analytic_line__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_merge__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__id
 msgid "ID"
 msgstr "ID"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Indicate which time control button to show, if any."
+msgstr "Welke timerknop te zien is."
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__last_timesheet_activity
@@ -91,6 +96,11 @@ msgid "Remaining Hours on SO"
 msgstr "Resterende uren op VO"
 
 #. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__so_count
+msgid "Sale Order Count"
+msgstr "Aantal verkooporders"
+
+#. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id model_terms:ir.ui.view,arch_db:pan_helpdesk_timesheet.helpdesk_ticket_form_order
 msgid "Sales Order"
 msgstr "Verkooporder"
@@ -114,17 +124,27 @@ msgstr ""
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id
 msgid "Sales order to which the task is linked."
-msgstr "De verkooporder waar dit ticket bij hoort."
+msgstr "De verkooporder waar deze vraag bij hoort."
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_ids
+msgid "Sales orders"
+msgstr "Verkooporders"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Show Time Control"
+msgstr "Timerknop"
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
 msgid "Show hours in the portal"
-msgstr "Uren tonen in de portal"
+msgstr "Uren tonen in het portaal"
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
 msgid "Show spent time of tickets in the portal"
-msgstr "Toon de bestede tijd van tickets in de portal"
+msgstr "Toon de bestede tijd van vragen in het portaal"
 
 #. module: pan_helpdesk_timesheet
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__pan_billable

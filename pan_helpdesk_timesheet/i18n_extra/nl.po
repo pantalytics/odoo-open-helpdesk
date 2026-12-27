@@ -96,7 +96,7 @@ msgstr "Helpdesk"
 #. module: helpdesk_mgmt_timesheet_sale
 #: model:ir.model,name:helpdesk_mgmt_sale.model_helpdesk_ticket model:ir.model,name:helpdesk_mgmt_timesheet.model_helpdesk_ticket model:ir.model,name:helpdesk_mgmt_timesheet_sale.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model,name:helpdesk_mgmt_timesheet.model_helpdesk_ticket_team
@@ -185,7 +185,7 @@ msgstr ""
 #. module: helpdesk_mgmt_timesheet_sale
 #: model:ir.model.fields,help:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__sale_order_id
 msgid "Sales order to which the task is linked."
-msgstr "De verkooporder waar dit ticket bij hoort."
+msgstr "De verkooporder waar deze vraag bij hoort."
 
 #. module: helpdesk_mgmt_sale
 #: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_helpdesk_ticket__sale_order_ids
@@ -200,12 +200,12 @@ msgstr "Timerknop"
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
 msgid "Show hours in the portal"
-msgstr "Uren tonen in de portal"
+msgstr "Uren tonen in het portaal"
 
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model.fields,help:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
 msgid "Show spent time of tickets in the portal"
-msgstr "Toon de bestede tijd van tickets in de portal"
+msgstr "Toon de bestede tijd van vragen in het portaal"
 
 #. module: helpdesk_mgmt_timesheet
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_ticket_list
@@ -226,27 +226,27 @@ msgstr "Werk stoppen"
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__ticket_ids model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__ticket_id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__ticket_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_table
 msgid "Ticket"
-msgstr "Ticket"
+msgstr "Vraag"
 
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__ticket_partner_id
 msgid "Ticket Partner"
-msgstr "Klant van het ticket"
+msgstr "Klant van de vraag"
 
 #. module: helpdesk_mgmt_timesheet
 #: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__ticket_partner_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search
 msgid "Ticket partner"
-msgstr "Klant van het ticket"
+msgstr "Klant van de vraag"
 
 #. module: helpdesk_mgmt_sale
 #: model:ir.actions.act_window,name:helpdesk_mgmt_sale.action_helpdesk_ticket model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sale.view_order_form
 msgid "Tickets"
-msgstr "Tickets"
+msgstr "Vragen"
 
 #. module: helpdesk_mgmt_sale
 #: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__ticket_count
 msgid "Tickets Count"
-msgstr "Aantal tickets"
+msgstr "Aantal vragen"
 
 #. module: helpdesk_mgmt_timesheet
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page
@@ -286,4 +286,4 @@ msgstr "Vandaag aan gewerkt"
 #. module: helpdesk_mgmt_timesheet
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search
 msgid "With ticket"
-msgstr "Met ticket"
+msgstr "Met vraag"

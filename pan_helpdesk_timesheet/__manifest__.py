@@ -13,6 +13,7 @@
         "pan_helpdesk_project",
         "helpdesk_mgmt_timesheet",
         "helpdesk_mgmt_timesheet_sale",
+        "helpdesk_mgmt_sale",
     ],
     "data": [
         "views/helpdesk_ticket_team_views.xml",
