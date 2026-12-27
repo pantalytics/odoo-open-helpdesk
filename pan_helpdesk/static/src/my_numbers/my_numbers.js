@@ -1,6 +1,7 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { HelpdeskKanbanViewRenderer } from "@helpdesk_mgmt/views/helpdesk_dashboard/helpdesk_team_kanban_view.esm";
 import { formatFloat, formatInteger } from "@web/views/fields/formatters";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
@@ -59,6 +60,7 @@ export class HelpdeskMyNumbers extends Component {
 
     async openTargets() {
         const action = await this.orm.call("res.users", "action_get");
+        action.res_id = user.userId;
         await this.action.doAction(action, { onClose: () => this.load() });
     }
 }

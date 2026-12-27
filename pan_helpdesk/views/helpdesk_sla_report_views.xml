@@ -38,7 +38,14 @@
         <field name="name">helpdesk.sla.report.list.pan</field>
         <field name="model">helpdesk.sla.report</field>
         <field name="arch" type="xml">
-            <list string="SLA Status Analysis" action="action_open_ticket" type="object">
+            <list
+                string="SLA Status Analysis"
+                action="action_open_ticket"
+                type="object"
+                create="0"
+                edit="0"
+                delete="0"
+            >
                 <field name="number" optional="show" />
                 <field name="name" />
                 <field name="partner_id" optional="hide" />
@@ -47,7 +54,13 @@
                 <field name="user_id" widget="many2one_avatar_user" optional="show" />
                 <field name="deadline" optional="show" />
                 <field name="reached_date" optional="show" />
-                <field name="reached_hours" widget="float_time" avg="Average" optional="show" />
+                <field
+                    name="reached_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not reached_date"
+                    optional="show"
+                />
                 <field
                     name="state"
                     widget="badge"

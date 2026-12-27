@@ -53,14 +53,52 @@
                 <field name="tag_ids" widget="many2many_tags" optional="hide" />
                 <field name="company_id" groups="base.group_multi_company" optional="hide" />
                 <field name="create_date" optional="show" />
+                <field name="first_assigned_date" column_invisible="1" />
+                <field name="first_response_date" column_invisible="1" />
+                <field name="sla_deadline" optional="hide" />
                 <field name="closed_date" optional="hide" />
-                <field name="first_response_hours" widget="float_time" avg="Average" optional="show" />
-                <field name="respond_hours" widget="float_time" avg="Average" optional="show" />
-                <field name="assign_hours" widget="float_time" avg="Average" optional="hide" />
-                <field name="close_hours" widget="float_time" avg="Average" optional="show" />
-                <field name="open_hours" widget="float_time" avg="Average" optional="hide" />
-                <field name="sla_hours_left" widget="float_time" avg="Average" optional="hide" />
-                <field name="rating" avg="Average" optional="hide" />
+                <field
+                    name="first_response_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_response_date"
+                    optional="show"
+                />
+                <field
+                    name="respond_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_response_date"
+                    optional="hide"
+                />
+                <field
+                    name="assign_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not first_assigned_date"
+                    optional="hide"
+                />
+                <field
+                    name="close_hours"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not closed_date"
+                    optional="show"
+                />
+                <field
+                    name="open_hours"
+                    widget="float_time"
+                    width="180px"
+                    optional="hide"
+                />
+                <field
+                    name="sla_hours_left"
+                    widget="float_time"
+                    width="180px"
+                    invisible="not sla_deadline"
+                    optional="hide"
+                />
+                <field name="rating" invisible="not rating" optional="hide" />
                 <field name="sla_status" widget="badge" decoration-success="sla_status in ('ok', 'done')" decoration-warning="sla_status == 'at_risk'" decoration-danger="sla_status == 'breached'" invisible="sla_status == 'none'" optional="show" />
                 <field name="stage_id" widget="badge" />
             </list>
