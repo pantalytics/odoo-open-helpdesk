@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import datetime
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
@@ -154,8 +156,10 @@ class TestAccess(HelpdeskCase):
         """No helpdesk rights, a mail with a link: the form opens, without SLAs."""
         self.of_kim.message_subscribe(self.emma.partner_id.ids)
         Ticket = self.as_user("helpdesk.ticket", self.emma)
-        names = Ticket.get_views([(False, "form")])["models"]["helpdesk.ticket"]
-        spec = {name: {} for name in names["fields"]}
+        # As the browser does: ["models"] also names what the form hides from Emma.
+        form = etree.fromstring(Ticket.get_view(view_type="form")["arch"])
+        shown = form.xpath("//field[not(ancestor::field)]/@name")
+        spec = {name: {} for name in {*shown, "ticket_sla_ids"}}
         row = Ticket.browse(self.of_kim.id).web_read(spec)[0]
         self.assertEqual(row["name"], "Oven")
         self.assertFalse(row["ticket_sla_ids"])

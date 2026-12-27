@@ -47,13 +47,17 @@ tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge,/help
 modules="pan_helpdesk"
 # The bridges to other apps. One per line, so that two branches merge.
 for bridge in \
+  pan_helpdesk_account \
   pan_helpdesk_crm \
   pan_helpdesk_fieldservice \
   pan_helpdesk_forum \
   pan_helpdesk_livechat \
+  pan_helpdesk_loyalty \
   pan_helpdesk_project \
+  pan_helpdesk_repair \
   pan_helpdesk_slides \
   pan_helpdesk_sms \
+  pan_helpdesk_stock \
   pan_helpdesk_timesheet \
   pan_helpdesk_website \
 ; do
@@ -94,5 +98,5 @@ echo "summary: ${summary:-none}"
 [[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
 [[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
 for module in ${modules//,/ }; do
-  grep -q "$module.tests" "$log" || { echo "$module's own tests did not run."; exit 1; }
+  grep -q "addons.$module.tests" "$log" || { echo "$module's own tests did not run."; exit 1; }
 done

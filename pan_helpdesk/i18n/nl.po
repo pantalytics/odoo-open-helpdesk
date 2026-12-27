@@ -1311,3 +1311,9 @@ msgstr "Werkuren tot sluiten"
 msgid "Working hours to reach"
 msgstr "Werkuren tot gehaald"
 
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket_links.py:0
+msgid "Switched off for the team %s."
+msgstr "Uitgezet voor het team %s."

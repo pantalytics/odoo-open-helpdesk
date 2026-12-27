@@ -204,6 +204,22 @@ class TestPrivateTeam(TeamCase):
             total = self.env["helpdesk.ticket"].search_count([("closed", "=", False)])
             self.assertEqual(opened["Open tickets"], total - (not sees))
 
+    def test_name_on_a_link_to_it(self):
+        """Odoo shows the name of what a record links to without asking for rights."""
+        full = f"{self.ticket.number} - Salary"
+        for user, name in (
+            (self.bo, full),
+            (self.mona, full),
+            (self.sam, self.ticket.number),
+            (self.emma, self.ticket.number),
+        ):
+            self.assertEqual(self.ticket.with_user(user).sudo().display_name, name)
+        self.ticket.message_subscribe(self.emma.partner_id.ids)
+        self.env.invalidate_all()
+        self.assertEqual(self.ticket.with_user(self.emma).sudo().display_name, full)
+        self.team.pan_private = False
+        self.assertEqual(self.ticket.with_user(self.sam).sudo().display_name, full)
+
     def test_merge_and_write_are_refused(self):
         other = self.new(team_id=self.elsewhere(pan_private=False).id)
         Wizard = self.env["helpdesk.ticket.merge"].with_user(self.sam)

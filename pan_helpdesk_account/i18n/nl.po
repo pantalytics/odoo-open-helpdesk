@@ -1,0 +1,138 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_account
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid ""
+"%(invoice)s already has a draft credit note from this ticket. Change that "
+"one, or delete it first."
+msgstr "%(invoice)s heeft vanuit dit ticket al een concept-creditnota. Pas die aan of verwijder die eerst."
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,help:pan_helpdesk_account.field_helpdesk_ticket_team__pan_use_refunds
+msgid ""
+"A button on the ticket to refund an invoice, for who may make invoices."
+msgstr "Een knop op het ticket om een factuur te crediteren, voor wie facturen mag maken."
+
+#. module: pan_helpdesk_account
+#: model:ir.model,name:pan_helpdesk_account.model_account_move_reversal
+msgid "Account Move Reversal"
+msgstr "Tegenboeking"
+
+#. module: pan_helpdesk_account
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_account.helpdesk_ticket_team_form
+msgid "After-Sales"
+msgstr "Aftersales"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid "Choose posted invoices of the customer of this ticket."
+msgstr "Kies geboekte facturen van de klant van dit ticket."
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/models/helpdesk_ticket.py:0
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket__pan_credit_note_count
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_account.helpdesk_ticket_form
+msgid "Credit Notes"
+msgstr "Creditnota's"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move_reversal__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket_team__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid "Draft credit note"
+msgstr "Concept-creditnota"
+
+#. module: pan_helpdesk_account
+#: model:ir.model,name:pan_helpdesk_account.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskticket"
+
+#. module: pan_helpdesk_account
+#: model:ir.model,name:pan_helpdesk_account.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move__id
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move_reversal__id
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket__id
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket_team__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_account
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_account.view_account_move_reversal
+msgid "Invoices to Refund"
+msgstr "Te crediteren facturen"
+
+#. module: pan_helpdesk_account
+#: model:ir.model,name:pan_helpdesk_account.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket__pan_can_refund
+msgid "Pan Can Refund"
+msgstr "Kan crediteren"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move_reversal__pan_invoice_domain
+msgid "Pan Invoice Domain"
+msgstr "Domein facturen"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move_reversal__pan_product_id
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/models/helpdesk_ticket.py:0
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_account.helpdesk_ticket_form
+msgid "Refund"
+msgstr "Crediteren"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid "Refund of %(invoice)s: %(credit_note)s"
+msgstr "Creditering van %(invoice)s: %(credit_note)s"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_helpdesk_ticket_team__pan_use_refunds
+msgid "Refunds"
+msgstr "Crediteringen"
+
+#. module: pan_helpdesk_account
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_bank_statement_line__pan_ticket_id
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move__pan_ticket_id
+#: model:ir.model.fields,field_description:pan_helpdesk_account.field_account_move_reversal__pan_for_ticket_id
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid "Ticket %s"
+msgstr "Ticket %s"
