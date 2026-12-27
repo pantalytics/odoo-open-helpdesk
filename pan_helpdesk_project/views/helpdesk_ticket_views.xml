@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.project.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_project.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    type="action"
+                    name="%(pan_helpdesk_project.action_create_task)d"
+                    string="Create Task"
+                    invisible="not id or not active or closed or task_id"
+                    groups="project.group_project_user"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
