@@ -36,6 +36,7 @@
     "assets": {
         "web.assets_backend": [
             "pan_helpdesk/static/src/my_numbers/*",
+            "pan_helpdesk/static/src/ticket_form/*",
         ],
     },
     "pre_init_hook": "pre_init_hook",

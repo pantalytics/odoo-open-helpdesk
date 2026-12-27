@@ -105,7 +105,7 @@ async function open(login, {password = login, phone = false} = {}) {
         await page.goto(`${BASE}/${path}`);
         await settle();
     };
-    const dialog = () => page.locator(".modal-dialog").last();
+    const dialog = () => page.locator(".modal-dialog:visible").last();
     return {context, page, errors, settle, go, dialog, close: () => context.close()};
 }
 const quit = async () => browser && browser.close();

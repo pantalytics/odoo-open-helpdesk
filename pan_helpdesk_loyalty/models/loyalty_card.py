@@ -15,3 +15,10 @@ class LoyaltyCard(models.Model):
         index="btree_not_null",
         groups="base.group_user",
     )
+    pan_to_send = fields.Boolean(
+        string="Not sent yet",
+        copy=False,
+        readonly=True,
+        prefetch=False,
+        groups="base.group_user",
+    )

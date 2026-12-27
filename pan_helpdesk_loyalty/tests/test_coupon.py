@@ -132,6 +132,27 @@ class TestCoupon(HelpdeskCase):
         self.assertIn(wizard.code, composer.body)
         self.assertEqual(composer.partner_ids, self.customer)
 
+    def test_mail_thrown_away(self):
+        """The next window gives the same coupon, until somebody has it."""
+        action = self._window().save().action_send()
+        card = self.env["loyalty.card"].browse(action["context"]["default_res_ids"])
+        action = self._window().save().action_send()
+        self.assertEqual(action["context"]["default_res_ids"], card.ids)
+        wizard = self._window().save()
+        wizard.action_create()
+        self.assertEqual(wizard.card_id, card)
+        wizard = self._window().save()
+        wizard.action_create()
+        self.assertNotEqual(wizard.card_id, card, "the customer has that code")
+
+    def test_mail_that_went_out(self):
+        action = self._window().save().action_send()
+        card = self.env["loyalty.card"].browse(action["context"]["default_res_ids"])
+        card.message_post(body="Here you are", message_type="comment")
+        wizard = self._window().save()
+        wizard.action_create()
+        self.assertNotEqual(wizard.card_id, card)
+
     def test_share(self):
         wizard = self._window().save()
         if wizard.can_share:

@@ -210,3 +210,8 @@ msgstr "Geldig tot"
 #: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
 msgid "Valid Until is in the past."
 msgstr "Geldig tot ligt in het verleden."
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_loyalty_card__pan_to_send
+msgid "Not sent yet"
+msgstr "Nog niet verzonden"

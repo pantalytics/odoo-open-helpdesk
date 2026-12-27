@@ -3,10 +3,20 @@ import { registerThreadAction } from "@mail/core/common/thread_actions";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 
+// Odoo runs the command on every click, and a double click made two tickets.
+class CreateTicketDialog extends LivechatCommandDialog {
+    executeCommand() {
+        if (!this.done) {
+            this.done = true;
+            super.executeCommand();
+        }
+    }
+}
+
 const ID = "pan-create-ticket";
 
 registerThreadAction(ID, {
-    actionPanelComponent: LivechatCommandDialog,
+    actionPanelComponent: CreateTicketDialog,
     actionPanelComponentProps: ({ action }) => ({
         close: () => action.close(),
         commandName: "ticket",
@@ -33,7 +43,7 @@ registerThreadAction(ID, {
     sequenceGroup: 25,
     setup({ owner }) {
         if (!owner.env.inChatWindow) {
-            this.popover = usePopover(LivechatCommandDialog, {
+            this.popover = usePopover(CreateTicketDialog, {
                 onClose: () => this.close(),
                 popoverClass: this.panelOuterClass,
             });

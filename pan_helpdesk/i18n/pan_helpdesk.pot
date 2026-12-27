@@ -1411,3 +1411,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket__last_stage_update
 msgid "Last Stage Update"
 msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-javascript
+#: code:addons/pan_helpdesk/static/src/ticket_form/ticket_form.xml:0
+msgid "More"
+msgstr ""

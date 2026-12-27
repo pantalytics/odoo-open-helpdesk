@@ -50,6 +50,13 @@ class TestDutchComplete(HelpdeskCase):
                 missing.add(source)
         self.assertFalse(missing)
 
+    def test_every_dutch_string_is_in_the_template(self):
+        """Odoo leaves out what the .pot does not have, without a word."""
+        template = polib.pofile(file_path("pan_helpdesk/i18n/pan_helpdesk.pot"))
+        known = {entry.msgid for entry in template}
+        dutch = polib.pofile(file_path("pan_helpdesk/i18n/nl.po"))
+        self.assertFalse({e.msgid for e in dutch if not e.obsolete} - known)
+
     def test_dutch_keeps_the_placeholders(self):
         for folder in ("i18n", "i18n_extra"):
             for entry in polib.pofile(file_path(f"pan_helpdesk/{folder}/nl.po")):

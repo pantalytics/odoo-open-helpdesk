@@ -92,6 +92,9 @@ class PanHelpdeskCoupon(models.TransientModel):
         if self.valid_until and self.valid_until < fields.Date.context_today(self):
             raise UserError(self.env._("Valid Until is in the past."))
         last = self._get_last_card()
+        if self._pan_never_sent(last):
+            self.sudo().card_id = last
+            return last
         if last.id > self.last_card_id:
             raise UserError(
                 self.env._(
@@ -125,8 +128,22 @@ class PanHelpdeskCoupon(models.TransientModel):
         )
         return card
 
+    def _pan_never_sent(self, card):
+        """Made to mail it, and then the mail was thrown away: nobody has it yet."""
+        return (
+            card.pan_to_send
+            and card.create_uid == self.env.user
+            and card.program_id == self.program_id
+            and card.expiration_date == self.valid_until
+            and card.partner_id == self.ticket_id.partner_id
+            and not card.sudo().use_count
+            and not card.message_ids.filtered(
+                lambda m: m.message_type != "notification"
+            )
+        )
+
     def action_create(self):
-        self._make_card()
+        self._make_card().sudo().pan_to_send = False
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Coupon"),
@@ -137,10 +154,22 @@ class PanHelpdeskCoupon(models.TransientModel):
         }
 
     def action_send(self):
-        return self._make_card().action_coupon_send()
+        new = not self.card_id
+        card = self._make_card()
+        if new:
+            card.sudo().pan_to_send = True
+        action = card.action_coupon_send()
+        if not action["context"].get("default_template_id"):
+            # Without Sales, Odoo opens an empty mail: no code in it.
+            template = self.env.ref(
+                "loyalty.mail_template_loyalty_card", raise_if_not_found=False
+            )
+            action["context"]["default_template_id"] = template and template.id
+        return action
 
     def action_share(self):
         card = self._make_card()
+        card.sudo().pan_to_send = False
         if not self.can_share:
             raise UserError(self.env._("The link needs the web shop."))
         return card.action_coupon_share()

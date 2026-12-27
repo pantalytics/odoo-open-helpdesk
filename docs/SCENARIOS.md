@@ -86,6 +86,7 @@ demo data and `admin`/`admin`:
 | T27 | Agent without the right to make contacts | Answers somebody who is no contact yet | The mail goes out, a contact is made; an address typed by hand makes none | unit `test_answer_to_somebody_who_is_no_contact_yet`, hand in the browser |
 | T28 | Two agents | Press Assign to me on the same ticket | The second one hears who has it | unit `test_two_agents_take_the_same_ticket`, hand in the browser |
 | T29 | Agent | Picks another team on a phone, taps its name | The team is filled in, the ticket stays open | unit `test_picking_a_team_on_a_phone`, hand in the browser |
+| T30 | Administrator | Opens a ticket with every app next to Helpdesk installed | Two buttons and the rest under ⋮, the stages stay in sight | hand in the browser |
 
 ## Merging
 
@@ -254,6 +255,8 @@ demo data and `admin`/`admin`:
 | V15 | Manager | Deletes a ticket with hours | Refused, archive instead | unit `test_ticket_with_hours_is_not_deleted` |
 | V16 | Agent | Refunds a paid invoice twice, also from another ticket | Refused | unit `test_credited_in_full` |
 | V17 | Agent | Merges tickets with a sales order, product or task | On the ticket that stays | unit `test_merge_takes_the_task_along`, `test_order_goes_along_in_a_merge` |
+| V18 | Agent | Throws the mail with a coupon away and starts again | The same coupon | unit `test_mail_thrown_away` |
+| V19 | Agent | Double click on Create Ticket in a live chat | One ticket | hand in the browser |
 | V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |
 
 ## Set-up, install and removal

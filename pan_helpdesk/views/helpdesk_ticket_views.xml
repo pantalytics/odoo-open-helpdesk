@@ -103,6 +103,9 @@
         <field name="model">helpdesk.ticket</field>
         <field name="inherit_id" ref="helpdesk_mgmt_sla.inherit_helpdesk_ticket_view_form" />
         <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="js_class">pan_helpdesk_ticket_form</attribute>
+            </xpath>
             <xpath expr="//button[@name='refresh_sla']" position="attributes">
                 <attribute name="invisible">sla_fits or not id</attribute>
             </xpath>

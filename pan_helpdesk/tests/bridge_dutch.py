@@ -43,6 +43,13 @@ class BridgeDutch(HelpdeskCase):
         records, code = self._missing(self.module, self._dutch("i18n"))
         self.assertFalse(records | code)
 
+    def test_every_dutch_string_is_in_the_template(self):
+        """Odoo leaves out what the .pot does not have, without a word."""
+        template = polib.pofile(file_path(f"{self.module}/i18n/{self.module}.pot"))
+        known = {entry.msgid for entry in template}
+        dutch = polib.pofile(file_path(f"{self.module}/i18n/nl.po"))
+        self.assertFalse({e.msgid for e in dutch if not e.obsolete} - known)
+
     def test_every_screen_of_oca_has_dutch(self):
         for module in self.oca:
             records, _code = self._missing(module, self._dutch("i18n_extra"))
