@@ -52,7 +52,12 @@ class HelpdeskTicketSla(models.Model):
             record.hours += record.sla_id.pan_minutes / 60
         return result
 
-    @api.depends("sla_id", "ticket_id.team_id.resource_calendar_id")
+    @api.depends(
+        "sla_id.days",
+        "sla_id.hours",
+        "sla_id.pan_minutes",
+        "ticket_id.team_id.resource_calendar_id",
+    )
     def _compute_pan_hours(self):
         for record in self:
             if record.state in ("accomplished", "expired") and record.hours:
@@ -208,6 +213,60 @@ class HelpdeskTicketSla(models.Model):
                 ),
             )
             record.pan_warned = True
+
+    def _pan_used_hours(self, now):
+        """The working hours on the clock of this line."""
+        self.ensure_one()
+        used = self.consumed_time
+        calendar = self.ticket_id.team_id.resource_calendar_id
+        if self.state == "in_progress" and self.last_state_date and calendar:
+            used += calendar.get_work_hours_count(
+                self.last_state_date, now, compute_leaves=True
+            )
+        return used
+
+    def _pan_take_over(self, others):
+        """The clock of the tickets merged into this one: late stays late, and who
+        waited longest does not start again."""
+        now = fields.Datetime.now()
+        for line in self:
+            same = others.filtered(
+                lambda o, line=line: o.expected_stage_id == line.expected_stage_id
+            )
+            late = same.filtered(lambda o: o._pan_status(now) == "breached")
+            if late:
+                if line.state != "expired":
+                    deadlines = [d for d in late.mapped("deadline") if d]
+                    line.write(
+                        {
+                            "state": "expired",
+                            "deadline": min(deadlines, default=line.deadline),
+                            "pan_reached_date": line.pan_reached_date
+                            or max(
+                                filter(None, late.mapped("pan_reached_date")),
+                                default=False,
+                            ),
+                            "pan_warned": True,
+                            "pan_breach_notified": any(
+                                late.mapped("pan_breach_notified")
+                            ),
+                        }
+                    )
+                continue
+            running = same.filtered(
+                lambda o: o.state in ("in_progress", "on_hold")
+            ).sorted(lambda o: o._pan_used_hours(now), reverse=True)[:1]
+            if (
+                line.state == "in_progress"
+                and running
+                and running._pan_used_hours(now) > line._pan_used_hours(now)
+            ):
+                values = {"consumed_time": running.consumed_time}
+                if running.state == "in_progress":
+                    values["last_state_date"] = running.last_state_date
+                else:
+                    values["last_state_date"] = now
+                line.write({**values, "pan_warned": running.pan_warned})
 
     def _pan_deadline_text(self):
         """The deadline as the people on the ticket read it, not in UTC."""

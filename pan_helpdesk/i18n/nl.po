@@ -256,8 +256,7 @@ msgid "High"
 msgstr "Hoog"
 
 #. module: pan_helpdesk
-#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__hours
-#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__hours
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__hours model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_sla__hours
 msgid "Hours"
 msgstr "Uren"
 
@@ -731,3 +730,118 @@ msgstr "minuten"
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
 msgid "no customer"
 msgstr "geen klant"
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "Assign this ticket: %s left"
+msgstr "Wijs deze vraag toe: %s is vertrokken"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields.selection,name:pan_helpdesk.selection__helpdesk_ticket_team__pan_assign_method__tags
+msgid "By tag"
+msgstr "Op trefwoord"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_private
+msgid "Colleagues see a ticket of this team only when they are a member, the team leader or a follower. Helpdesk managers see all."
+msgstr "Collega's zien een vraag van dit team alleen als ze teamlid, teamleider of volger zijn. Beheerders van de helpdesk zien alles."
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_follower_ids
+msgid "Follow all tickets"
+msgstr "Volgt alle vragen"
+
+#. module: pan_helpdesk
+#: model:ir.model,name:pan_helpdesk.model_pan_helpdesk_team_tag
+msgid "Helpdesk: members per tag"
+msgstr "Helpdesk: teamleden per trefwoord"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_sla__pan_filter_told
+msgid "Manager told about the filter"
+msgstr "Beheerder weet van het filter"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__user_ids
+msgid "Members"
+msgstr "Teamleden"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_tag_line_ids model_terms:ir.ui.view,arch_db:pan_helpdesk.helpdesk_ticket_team_form
+msgid "Members per tag"
+msgstr "Teamleden per trefwoord"
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "New ticket: %s"
+msgstr "Nieuwe vraag: %s"
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_sla.py:0
+msgid "New tickets do not get this SLA."
+msgstr "Nieuwe vragen krijgen deze SLA niet."
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket.py:0
+msgid "Nobody is assigned to ticket %(number)s of %(team)s."
+msgstr "Vraag %(number)s van %(team)s is aan niemand toegewezen."
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_unassigned_user_ids
+msgid "Notify if unassigned"
+msgstr "Bericht als niemand is toegewezen"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_helpdesk_ticket_team__pan_private
+msgid "Private"
+msgstr "Privé"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__tag_ids
+msgid "Tags"
+msgstr "Trefwoorden"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,field_description:pan_helpdesk.field_pan_helpdesk_team_tag__team_id
+msgid "Team"
+msgstr "Team"
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_sla.py:0
+msgid "The filter of this SLA does not work"
+msgstr "Het filter van deze SLA werkt niet"
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_follower_ids
+msgid "They follow every new ticket of this team and get its messages, also contacts outside the company."
+msgstr "Zij volgen elke nieuwe vraag van dit team en krijgen de berichten, ook contacten van buiten het bedrijf."
+
+#. module: pan_helpdesk
+#: model:ir.model.fields,help:pan_helpdesk.field_helpdesk_ticket_team__pan_unassigned_user_ids
+msgid "They hear of a new ticket of this team that nobody is assigned to, when they may open it."
+msgstr "Zij krijgen bericht van een nieuwe vraag van dit team die aan niemand is toegewezen, als ze die mogen openen."
