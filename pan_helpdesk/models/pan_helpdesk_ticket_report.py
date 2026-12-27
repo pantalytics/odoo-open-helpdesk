@@ -187,11 +187,11 @@ class PanHelpdeskTicketReport(models.Model):
                     THEN ticket.pan_assign_hours
                END AS assign_hours,
                CASE WHEN stage.closed THEN ticket.pan_close_hours END AS close_hours,
-               extract(epoch FROM
+               greatest(0, extract(epoch FROM
                     CASE WHEN stage.closed
                          THEN coalesce(ticket.closed_date, ticket.last_stage_update)
                          ELSE %(now)s::timestamp
-                    END - ticket.create_date)::float8 / 3600 AS open_hours,
+                    END - ticket.create_date))::float8 / 3600 AS open_hours,
                rated.rating""",
             now=now,
         )
