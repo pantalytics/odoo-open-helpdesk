@@ -3,8 +3,6 @@
 import json
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
-from odoo.fields import Domain
 from odoo.tools import SQL
 
 from ..work_clock import WorkClock
@@ -20,6 +18,7 @@ class PanHelpdeskTicketReport(models.Model):
     """
 
     _name = "pan.helpdesk.ticket.report"
+    _inherit = ["pan.helpdesk.ticket.line"]
     _description = "Tickets Analysis"
     _auto = False
     _order = "create_date desc, id desc"
@@ -267,41 +266,3 @@ class PanHelpdeskTicketReport(models.Model):
                 hours = clock.hours(now, deadline) - clock.hours(deadline, now)
                 left[ticket_id] = round(hours, 4)
         return left
-
-    # A line is for who may read its ticket
-
-    def _readable_tickets(self, domain=Domain.TRUE):
-        if not self.env.user.has_group("helpdesk_mgmt.group_helpdesk_user_own"):
-            domain = Domain.FALSE
-        return self.env[TICKET].with_context(active_test=False)._search(domain)
-
-    @api.model
-    def _search(self, domain, *args, bypass_access=False, **kwargs):
-        if not (self.env.su or bypass_access):
-            domain = Domain(domain) & Domain(
-                "ticket_id", "in", self._readable_tickets()
-            )
-        return super()._search(domain, *args, bypass_access=bypass_access, **kwargs)
-
-    def _check_access(self, operation):
-        result = super()._check_access(operation)
-        if self.env.su or not self.ids:
-            return result
-        denied = result[0] if result else self.browse()
-        rest = self - denied
-        readable = self._readable_tickets([("id", "in", rest.ids)]).get_result_ids()
-        unseen = rest.filtered(lambda line: line.id not in readable)
-        if not unseen:
-            return result
-        return denied | unseen, lambda: AccessError(
-            self.env._("This line is of a ticket you cannot open.")
-        )
-
-    def action_open_ticket(self):
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": TICKET,
-            "res_id": self.ticket_id.id,
-            "views": [(False, "form")],
-        }

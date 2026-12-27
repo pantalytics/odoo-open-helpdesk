@@ -8,7 +8,8 @@ class HelpdeskSlaReport(models.Model):
     """OCA's report has a line per SLA of a ticket: here with the SLA itself, its
     deadline, how long it took, and the numbers of the ticket."""
 
-    _inherit = "helpdesk.sla.report"
+    _name = "helpdesk.sla.report"
+    _inherit = ["helpdesk.sla.report", "pan.helpdesk.ticket.line"]
     _order = "deadline desc, id desc"
     _depends = {
         "helpdesk.ticket.sla": [
@@ -108,12 +109,3 @@ class HelpdeskSlaReport(models.Model):
             SQL(super()._table_query),
             self.env["pan.helpdesk.ticket.report"]._table_query,
         )
-
-    def action_open_ticket(self):
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": "helpdesk.ticket",
-            "res_id": self.ticket_id.id,
-            "views": [(False, "form")],
-        }

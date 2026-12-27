@@ -1,6 +1,7 @@
 from . import mail_message
 from . import mail_thread
 from . import pan_helpdesk_assistant
+from . import pan_helpdesk_team_tag
 from . import helpdesk_close_inactive
 from . import helpdesk_sla
 from . import helpdesk_ticket_sla
@@ -16,6 +17,7 @@ from . import res_config_settings
 from . import ir_ui_menu
 from . import res_users
 from . import helpdesk_ticket_times
+from . import pan_helpdesk_ticket_line
 from . import pan_helpdesk_ticket_report
 from . import helpdesk_sla_report
 from . import pan_helpdesk_numbers

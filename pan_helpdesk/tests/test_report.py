@@ -353,6 +353,38 @@ class TestTicketReport(ReportCase):
         with self.assertRaises(AccessError):
             self.env[REPORT].with_user(kim).search([])
 
+    def test_private_team(self):
+        """Nothing of it in a report for who is not in it: no line, no count."""
+        sam = new_test_user(self.env, "sam-elsewhere", groups=HELPDESK + "user")
+        mona = new_test_user(self.env, "mona-manager", groups=HELPDESK + "manager")
+        self.team.pan_private = True
+        ticket = self.open_ticket(MONDAY_9)
+        ticket.message_unsubscribe(ticket.message_partner_ids.ids)
+        self.env["ir.model.access"].create(
+            {
+                "name": "SLA report for every helpdesk user",
+                "model_id": self.env["ir.model"]._get_id("helpdesk.sla.report"),
+                "group_id": self.env.ref(HELPDESK + "user").id,
+                "perm_read": True,
+            }
+        )
+        self.env.flush_all()
+        for user, sees in ((sam, False), (self.bo, True), (mona, True)):
+            self.env.invalidate_all()
+            for model, count in ((REPORT, 1), ("helpdesk.sla.report", 2)):
+                Report = self.env[model].with_user(user)
+                mine = [("ticket_id", "=", ticket.id)]
+                lines = self.env[model].search(mine)
+                self.assertEqual(len(lines), count)
+                self.assertEqual(Report.search_count(mine), count * sees, user.login)
+                groups = Report.formatted_read_group(mine, ["team_id"], ["__count"])
+                self.assertEqual(sum(g["__count"] for g in groups), count * sees)
+                for line in lines.with_user(user):
+                    self.assertEqual(line.has_access("read"), sees)
+                    if not sees:
+                        with self.assertRaises(AccessError):
+                            line.read(["name"])
+
     def test_reporting_menu(self):
         """Theirs give way to ours; the SLA report is for the manager."""
         mona = new_test_user(self.env, "mona-manager", groups=HELPDESK + "manager")

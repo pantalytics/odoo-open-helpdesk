@@ -201,22 +201,20 @@
                     name="action_view_ticket_rating"
                     type="object"
                     class="oe_stat_button"
+                    title="Rating"
                     invisible="rating_avg_text in (False, 'none')"
                     groups="base.group_user"
                 >
                     <i
                         class="fa fa-fw o_button_icon fa-smile-o text-success"
-                        title="Happy"
                         invisible="rating_avg_text != 'top'"
                     />
                     <i
                         class="fa fa-fw o_button_icon fa-meh-o text-warning"
-                        title="Neutral"
                         invisible="rating_avg_text != 'ok'"
                     />
                     <i
                         class="fa fa-fw o_button_icon fa-frown-o text-danger"
-                        title="Unhappy"
                         invisible="rating_avg_text != 'ko'"
                     />
                     <div class="o_field_widget o_stat_info">
