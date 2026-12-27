@@ -47,12 +47,12 @@ class HelpdeskTicketTeam(models.Model):
         for team in self.filtered("id"):
             team.website_url = f"/helpdesk/{self.env['ir.http']._slug(team)}"
 
-    @api.onchange("pan_portal_visible")
-    def _onchange_pan_portal_visible_website(self):
-        if not self.pan_portal_visible:
+    @api.onchange("pan_portal_visible", "pan_private")
+    def _onchange_pan_hidden_website(self):
+        if not self._pan_can_be_published():
             self.is_published = False
 
-    @api.constrains("is_published", "pan_portal_visible")
+    @api.constrains("is_published", "pan_portal_visible", "pan_private")
     def _check_pan_published(self):
         for team in self:
             if team.is_published and not team._pan_can_be_published():
@@ -67,7 +67,7 @@ class HelpdeskTicketTeam(models.Model):
     def _pan_can_be_published(self):
         """Whether customers may know of this team."""
         self.ensure_one()
-        return self.pan_portal_visible
+        return self.pan_portal_visible and not self.pan_private
 
     @api.model
     def _pan_website_domain(self):
@@ -78,6 +78,7 @@ class HelpdeskTicketTeam(models.Model):
                 ("active", "=", True),
                 ("is_published", "=", True),
                 ("pan_portal_visible", "=", True),
+                ("pan_private", "=", False),
             ]
         ) & Domain(website.website_domain())
 
@@ -96,7 +97,7 @@ class HelpdeskTicketTeam(models.Model):
         return teams
 
     def write(self, vals):
-        hidden = "pan_portal_visible" in vals and not vals["pan_portal_visible"]
+        hidden = vals.get("pan_private") or not vals.get("pan_portal_visible", True)
         archived = "active" in vals and not vals["active"]
         if (hidden or archived) and any(self.mapped("is_published")):
             vals = {**vals, "is_published": False}

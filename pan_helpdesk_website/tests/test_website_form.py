@@ -131,13 +131,16 @@ class TestWebsiteForm(WebsiteCase):
     def test_team_that_was_taken_off_the_website(self):
         self.team.is_published = False
         self.assertTrue(self.send().get("error"))
-        self.team.is_published = True
-        self.env.cr.execute(
-            "UPDATE helpdesk_ticket_team SET pan_portal_visible = false WHERE id = %s",
-            [self.team.id],
-        )
-        self.env.invalidate_all()
-        self.assertTrue(self.send().get("error"))
+        for hide in ("pan_portal_visible = false", "pan_private = true"):
+            self.team.write(
+                {"pan_portal_visible": True, "pan_private": False, "is_published": True}
+            )
+            self.env.flush_all()
+            self.env.cr.execute(
+                f"UPDATE helpdesk_ticket_team SET {hide} WHERE id = %s", [self.team.id]
+            )
+            self.env.invalidate_all()
+            self.assertTrue(self.send().get("error"), hide)
         self.assertFalse(self.tickets())
 
     def test_address_that_is_no_address(self):

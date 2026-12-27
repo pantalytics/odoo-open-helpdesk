@@ -55,15 +55,18 @@ class TestTeamOnWebsite(WebsiteCase):
         self.assertNotIn("Repairs", page.text)
 
     def test_hidden_team_cannot_be_published(self):
-        self.hidden_team.pan_portal_visible = False
-        with self.assertRaises(ValidationError):
-            self.hidden_team.is_published = True
+        for hide in ({"pan_portal_visible": False}, {"pan_private": True}):
+            team = self.hidden_team.copy({"alias_name": False, **hide})
+            with self.assertRaises(ValidationError):
+                team.is_published = True
 
     def test_team_that_is_hidden_or_archived_leaves_the_website(self):
         self.team.pan_portal_visible = False
         self.assertFalse(self.team.is_published)
-        self.team.pan_portal_visible = True
-        self.team.is_published = True
+        self.team.write({"pan_portal_visible": True, "is_published": True})
+        self.team.pan_private = True
+        self.assertFalse(self.team.is_published)
+        self.team.write({"pan_private": False, "is_published": True})
         self.team.active = False
         self.assertFalse(self.team.is_published)
 
