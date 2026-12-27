@@ -23,9 +23,8 @@ class AccountAnalyticLine(models.Model):
                 order_line.order_partner_id.commercial_partner_id
                 == line.ticket_id.partner_id.commercial_partner_id
             )
-            # The ticket moves first, its hours a moment later.
-            bills = line.project_id.allow_billable and line.ticket_id.allow_billable
-            if same and not line.so_line and not bills:
+            # An hour that goes to such a project by itself is not billed.
+            if same and not line.so_line and not line.ticket_id.allow_billable:
                 line.so_line = order_line
         # The line they were on does not hear of it: its lines leave out timesheets.
         for name in ("qty_delivered", "remaining_hours"):

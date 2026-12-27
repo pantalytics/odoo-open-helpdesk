@@ -260,6 +260,7 @@ demo data and `admin`/`admin`:
 | V18 | Agent | Throws the mail with a coupon away and starts again | The same coupon | unit `test_mail_thrown_away` |
 | V19 | Agent | Double click on Create Ticket in a live chat | One ticket | hand in the browser |
 | V20 | Agent | Makes a task of a ticket with hours on an order | Only in a project that takes those hours; they stay on their order | unit `test_task_leaves_the_hours_on_their_order` |
+| V23 | Agent | Puts one hour line, or the whole ticket, in a project that is not billed | The one line comes off the order; hours of a whole ticket stay on it, with a note | unit `test_hours_made_internal_are_not_billed` |
 | V21 | Agent without sales rights | Duplicates a ticket with a sales order | A copy, without the order | unit `test_agent_without_sales_rights_copies_a_ticket` |
 | V22 | Agent | Names the coupon of another customer over RPC | No code | unit `test_code_of_another_coupon` |
 | V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |

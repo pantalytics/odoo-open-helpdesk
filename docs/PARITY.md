@@ -100,4 +100,26 @@ Response and resolution SLAs out of the box, first response as a measure and a
 stage change, warnings before a breach, mail on a closed ticket that is never lost,
 loops and floods of mail stopped, Dutch for all of it.
 
+## Data that comes from an Enterprise database
+
+Our fields that hold what Enterprise's app holds, for who fills them in:
+
+- **Team** (`helpdesk.ticket.team`): `pan_assign_method` (also `tags`, with
+  `pan_tag_line_ids`), `pan_private`, `pan_follower_ids`, `is_published`,
+  `pan_website_form`, `pan_website_description`, `pan_forum_ids`, `pan_course_ids`,
+  `pan_use_refunds`, `pan_use_returns`, `pan_use_repairs`, `pan_use_coupons` and
+  `pan_fieldservice` (on unless set off), `allow_timesheet`, `pan_billable`.
+- **Ticket** (`helpdesk.ticket`): `pan_first_assigned_date`, `pan_waiting_since`,
+  `pan_assign_hours`, `pan_first_response_hours`, `pan_close_hours`,
+  `pan_respond_hours`, `pan_respond_count` (empty means not measured), `sale_line_id`,
+  `project_id`, `task_id`.
+- **SLA status** (`helpdesk.ticket.sla`): `pan_reached_hours`. **Stage**:
+  `pan_sms_template_id`. **User**: `pan_target_closed`, `pan_target_sla`,
+  `pan_target_rating`.
+- `pan_ticket_id` on `account.move`, `stock.picking`, `repair.order` and
+  `loyalty.card`; `ticket_id` on hours and on field service orders.
+
+A new module here is not installed by an update of `pan_helpdesk`: install the ones
+wanted with `-i`. `pan_merged_into_id` and `pan_lead_id` are written as superuser only.
+
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

@@ -72,11 +72,21 @@ class HelpdeskTicket(models.Model):
         """The hours follow the ticket, also when who changes it may not touch them.
         What was invoiced stays, and without a project they would not be hours."""
         for ticket in self.sudo().filtered("project_id"):
-            ticket.timesheet_ids.filtered(
+            moved = ticket.timesheet_ids.filtered(
                 lambda line, project=ticket.project_id: (
                     line.project_id != project and line._is_not_billed()
                 )
-            ).project_id = ticket.project_id
+            )
+            moved.project_id = ticket.project_id
+            orders = moved.so_line.order_id
+            if orders and not ticket.allow_billable:
+                # The ticket shows no order in such a project.
+                ticket._message_log(
+                    body=self.env._(
+                        "The hours so far stay on %(orders)s.",
+                        orders=", ".join(orders.mapped("name")),
+                    )
+                )
 
     @api.depends("partner_id", "team_id.pan_billable")
     def _compute_sale_line(self):

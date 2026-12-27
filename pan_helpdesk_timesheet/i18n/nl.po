@@ -171,3 +171,9 @@ msgstr "Totaal uren"
 #: code:addons/pan_helpdesk_timesheet/models/helpdesk_ticket.py:0
 msgid "There are hours on %(tickets)s. Archive instead of deleting."
 msgstr "Er staan uren op %(tickets)s. Archiveer in plaats van te verwijderen."
+
+#. module: pan_helpdesk_timesheet
+#. odoo-python
+#: code:addons/pan_helpdesk_timesheet/models/helpdesk_ticket.py:0
+msgid "The hours so far stay on %(orders)s."
+msgstr "De uren tot nu toe blijven op %(orders)s."

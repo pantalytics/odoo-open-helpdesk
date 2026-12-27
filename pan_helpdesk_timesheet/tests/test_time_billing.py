@@ -246,6 +246,23 @@ class TestTimeBilling(TimeCase):
         self.assertEqual(ticket.timesheet_ids.so_line, order_line)
         self.assertEqual(order_line.remaining_hours, 7)
 
+    def test_hours_made_internal_are_not_billed(self):
+        order_line = self.order()
+        ticket = self.new_ticket()
+        line, other = self.log(ticket, 3), self.log(ticket, 1)
+        plain = self.env["project.project"].create({"name": "Internal"})
+        plain.allow_billable = False
+        line.project_id = plain
+        self.env.flush_all()
+        self.assertFalse(line.so_line)
+        self.assertEqual(other.so_line, order_line)
+        self.assertEqual(order_line.remaining_hours, 9)
+        # The form empties the order item together with the project.
+        ticket.write({"project_id": plain.id, "sale_line_id": False})
+        self.env.flush_all()
+        self.assertEqual(other.so_line, order_line)
+        self.assertIn(order_line.order_id.name, ticket.message_ids[0].body)
+
     def test_merge_with_a_task_where_no_hours_can_go(self):
         self.team.allow_timesheet = False
         kept = self.new_ticket()
