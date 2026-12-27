@@ -17,9 +17,13 @@
                 </button>
             </div>
             <notebook position="before">
-                <group name="pan_website" string="Website">
+                <group
+                    name="pan_website"
+                    string="Website"
+                    invisible="not pan_portal_visible or pan_private"
+                >
                     <group name="pan_website_form">
-                        <field name="is_published" invisible="not pan_portal_visible or pan_private" />
+                        <field name="is_published" />
                         <field
                             name="website_id"
                             options="{'no_create': True}"
