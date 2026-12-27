@@ -39,12 +39,12 @@ msgstr "Serviceorder"
 #. module: pan_helpdesk_fieldservice
 #: model:ir.model,name:pan_helpdesk_fieldservice.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: pan_helpdesk_fieldservice
 #: model:ir.model,name:pan_helpdesk_fieldservice.model_helpdesk_ticket_merge
 msgid "Helpdesk Ticket Merge"
-msgstr "Tickets samenvoegen"
+msgstr "Helpdeskvragen samenvoegen"
 
 #. module: pan_helpdesk_fieldservice
 #: model:ir.model,name:pan_helpdesk_fieldservice.model_helpdesk_ticket_team
@@ -70,7 +70,7 @@ msgstr "Bezoek plannen"
 #. module: pan_helpdesk_fieldservice
 #: model:ir.model.fields,help:pan_helpdesk_fieldservice.field_helpdesk_ticket__pan_fieldservice model:ir.model.fields,help:pan_helpdesk_fieldservice.field_helpdesk_ticket_team__pan_fieldservice
 msgid "Plan visits to the customer from the tickets of this team."
-msgstr "Plan bezoeken aan de klant vanuit de tickets van dit team."
+msgstr "Plan bezoeken aan de klant vanuit de vragen van dit team."
 
 #. module: pan_helpdesk_fieldservice
 #: model:ir.model.fields,field_description:pan_helpdesk_fieldservice.field_helpdesk_ticket__resolution

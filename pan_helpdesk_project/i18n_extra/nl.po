@@ -18,17 +18,17 @@ msgstr "Schermnaam"
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,help:helpdesk_mgmt_project.field_project_project__label_tickets model:ir.model.fields,help:helpdesk_mgmt_project.field_project_task__label_tickets
 msgid "Gives label to tickets on project's kanban view."
-msgstr "De naam van tickets op het kanbanbord van het project."
+msgstr "De naam van vragen op het kanbanbord van het project."
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model,name:helpdesk_mgmt_project.model_helpdesk_ticket model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__helpdesk_ticket_ids
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__helpdesk_ticket_count
 msgid "Helpdesk Ticket Count"
-msgstr "Aantal tickets"
+msgstr "Aantal vragen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model,name:helpdesk_mgmt_project.model_helpdesk_ticket_team
@@ -38,7 +38,7 @@ msgstr "Helpdeskteam"
 #. module: helpdesk_mgmt_project
 #: model:ir.actions.act_window,name:helpdesk_mgmt_project.action_view_helpdesk_ticket_for_milestone
 msgid "Helpdesk Tickets"
-msgstr "Tickets"
+msgstr "Vragen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket_team__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__id
@@ -53,17 +53,17 @@ msgstr "Mijlpaal"
 #. module: helpdesk_mgmt_project
 #: model_terms:ir.actions.act_window,help:helpdesk_mgmt_project.action_view_helpdesk_ticket_for_milestone
 msgid "No tickets found. Let's create one!"
-msgstr "Geen tickets gevonden. Maak er een aan!"
+msgstr "Geen vragen gevonden. Maak er een aan!"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__todo_ticket_count model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__todo_ticket_count
 msgid "Number of tickets"
-msgstr "Aantal tickets"
+msgstr "Aantal vragen"
 
 #. module: helpdesk_mgmt_project
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.view_project_search model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.view_task_search
 msgid "Open Tickets"
-msgstr "Open tickets"
+msgstr "Open vragen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model,name:helpdesk_mgmt_project.model_project_project model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__project_id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket_team__default_project_id
@@ -83,17 +83,17 @@ msgstr "Taak"
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__ticket_count model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__ticket_count
 msgid "Ticket Count"
-msgstr "Aantal tickets"
+msgstr "Aantal vragen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.actions.act_window,name:helpdesk_mgmt_project.ticket_action_from_project model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__ticket_ids model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__ticket_ids model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_form_view
 msgid "Tickets"
-msgstr "Tickets"
+msgstr "Vragen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__label_tickets model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__label_tickets
 msgid "Use Tickets as"
-msgstr "Tickets noemen"
+msgstr "Vragen noemen"
 
 #. module: helpdesk_mgmt_project
 #: model:ir.model.fields,help:helpdesk_mgmt_project.field_project_task__display_name
@@ -123,9 +123,9 @@ msgstr ""
 #. module: helpdesk_mgmt_project
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_tree_view
 msgid "View Helpdesk Tickets"
-msgstr "Tickets bekijken"
+msgstr "Vragen bekijken"
 
 #. module: helpdesk_mgmt_project
 #: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_form_view
 msgid "View Tickets"
-msgstr "Tickets bekijken"
+msgstr "Vragen bekijken"

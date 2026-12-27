@@ -28,7 +28,7 @@ msgstr "Taak maken"
 #. module: pan_helpdesk_project
 #: model:ir.model,name:pan_helpdesk_project.model_pan_helpdesk_create_task
 msgid "Create a Task from a Ticket"
-msgstr "Een taak maken van een ticket"
+msgstr "Een taak maken van een vraag"
 
 #. module: pan_helpdesk_project
 #: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__create_uid
@@ -53,7 +53,7 @@ msgstr "Schermnaam"
 #. module: pan_helpdesk_project
 #: model:ir.model,name:pan_helpdesk_project.model_helpdesk_ticket
 msgid "Helpdesk Ticket"
-msgstr "Ticket"
+msgstr "Helpdeskvraag"
 
 #. module: pan_helpdesk_project
 #: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__id
@@ -95,18 +95,18 @@ msgstr "Taak: %(task)s"
 #. odoo-python
 #: code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
 msgid "This ticket already has a task."
-msgstr "Dit ticket heeft al een taak."
+msgstr "Deze vraag heeft al een taak."
 
 #. module: pan_helpdesk_project
 #: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__ticket_id
 msgid "Ticket"
-msgstr "Ticket"
+msgstr "Vraag"
 
 #. module: pan_helpdesk_project
 #. odoo-python
 #: code:addons/pan_helpdesk_project/models/helpdesk_ticket.py:0 code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
 msgid "Ticket: %(ticket)s"
-msgstr "Ticket: %(ticket)s"
+msgstr "Vraag: %(ticket)s"
 
 #. module: pan_helpdesk_project
 #: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__name
