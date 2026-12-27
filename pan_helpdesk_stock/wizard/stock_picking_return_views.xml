@@ -13,9 +13,11 @@
                         name="pan_product_id"
                         options="{'no_create': True, 'no_open': True}"
                     />
-                    <field name="picking_id" position="move" />
                 </group>
             </field>
+            <group name="pan_ticket" position="inside">
+                <field name="picking_id" position="move" />
+            </group>
             <field name="picking_id" position="attributes">
                 <attribute name="invisible">not pan_for_ticket_id</attribute>
                 <attribute name="required">pan_for_ticket_id</attribute>

@@ -23,7 +23,8 @@ class AccountMove(models.Model):
         super()._compute_display_name()
         if self.env.context.get("pan_show_origin"):
             for move in self.filtered("invoice_origin"):
-                move.display_name = f"{move.display_name} ({move.invoice_origin})"
+                if move.invoice_origin not in move.display_name:
+                    move.display_name = f"{move.display_name} ({move.invoice_origin})"
 
     @api.model
     def _search_display_name(self, operator, value):
