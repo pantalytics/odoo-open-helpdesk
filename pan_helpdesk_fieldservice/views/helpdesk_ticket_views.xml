@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.fieldservice.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field
+            name="inherit_id"
+            ref="helpdesk_mgmt_fieldservice.helpdesk_ticket_view_service_request_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="pan_fieldservice" invisible="1" />
+                <button
+                    type="object"
+                    name="pan_action_plan_intervention"
+                    string="Plan Intervention"
+                    invisible="not id or not active or closed or not pan_fieldservice"
+                    groups="fieldservice.group_fsm_dispatcher"
+                />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    class="oe_stat_button"
+                    icon="fa-truck"
+                    type="object"
+                    name="pan_action_open_orders"
+                    invisible="not pan_fsm_order_count"
+                    groups="fieldservice.group_fsm_user_own"
+                >
+                    <field name="pan_fsm_order_count" widget="statinfo" string="Service Orders" />
+                </button>
+            </xpath>
+            <xpath expr="//button[@name='action_create_order']" position="replace" />
+            <xpath expr="//field[@name='fsm_order_ids']/.." position="attributes">
+                <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
+                <attribute name="invisible">not fsm_order_ids</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fsm_location_id']" position="attributes">
+                <attribute name="string">Service Location</attribute>
+                <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- OCA hides who asks when there is no contact yet. That is what the agent needs. -->
+    <record id="helpdesk_ticket_form_logic" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.fieldservice.logic.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field
+            name="inherit_id"
+            ref="helpdesk_mgmt_fieldservice.helpdesk_ticket_view_form_logic"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_name']" position="attributes">
+                <attribute name="invisible" />
+            </xpath>
+            <xpath expr="//field[@name='partner_email']" position="attributes">
+                <attribute name="invisible" />
+            </xpath>
+            <xpath expr="//group[@name='description_grp']" position="attributes">
+                <attribute name="string" />
+            </xpath>
+            <xpath expr="//group[@name='description_grp']/field" position="attributes">
+                <attribute name="nolabel">1</attribute>
+                <attribute name="colspan">2</attribute>
+            </xpath>
+            <xpath expr="//group[@name='resolution_grp']" position="attributes">
+                <attribute name="groups">base.group_user</attribute>
+                <attribute name="invisible">not resolution</attribute>
+            </xpath>
+            <xpath expr="//group[@name='resolution_grp']/field" position="attributes">
+                <attribute name="nolabel">1</attribute>
+                <attribute name="colspan">2</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

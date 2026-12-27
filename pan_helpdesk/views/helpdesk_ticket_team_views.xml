@@ -6,6 +6,7 @@
         <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_team_form" />
         <field name="arch" type="xml">
             <field name="show_in_portal" position="before">
+                <field name="pan_private" />
                 <field name="pan_portal_visible" />
             </field>
             <field name="show_in_portal" position="attributes">
@@ -13,7 +14,36 @@
             </field>
             <xpath expr="//group[@name='right']" position="inside">
                 <field name="pan_assign_method" />
+                <field name="pan_unassigned_user_ids" widget="many2many_tags_avatar" />
+                <field name="pan_follower_ids" widget="many2many_tags_avatar" />
             </xpath>
+            <!-- Each bridge to another app shows it, with its title and a switch. -->
+            <xpath expr="//group[@name='right']" position="after">
+                <group name="pan_after_sales" invisible="1" />
+            </xpath>
+            <page name="members" position="after">
+                <page
+                    name="pan_tags"
+                    string="Members per tag"
+                    invisible="pan_assign_method != 'tags'"
+                >
+                    <field name="pan_tag_line_ids">
+                        <list editable="bottom">
+                            <field
+                                name="tag_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color'}"
+                            />
+                            <field
+                                name="user_ids"
+                                widget="many2many_tags_avatar"
+                                domain="[('id', 'in', parent.user_ids)]"
+                                options="{'no_create': True}"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </page>
         </field>
     </record>
 

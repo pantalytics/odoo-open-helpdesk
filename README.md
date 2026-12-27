@@ -26,8 +26,10 @@ From OCA:
 
 Added here:
 
-- **Assignment.** Per team: by hand, each member in turn, or the member
-  with the fewest open tickets. Who has time off when the team works next is
+- **Assignment.** Per team: by hand, each member in turn, the member
+  with the fewest open tickets, or by the ticket's tags. A team can name who
+  hears of a ticket nobody has, and what a colleague who leaves had open is
+  handed out again. Who has time off when the team works next is
   skipped, and so is a part-timer with no working hours left that day, unless
   that is everybody. Only members who work for the ticket's company get it. A
   ticket that moves to such a team without an assignee gets one there.
@@ -40,6 +42,11 @@ Added here:
   the customer's colleagues or through a link in a mail. They still get the
   mails. A request from the portal that goes to such a team arrives as any
   other: its maker gets a page with the ticket number, and an answer by mail.
+- **Private teams.** Only members see the tickets, in every list and report.
+  And a colleague can follow all tickets of a team.
+- **Reporting.** Tickets Analysis (hours to assign, respond and close), Customer
+  Ratings, and SLA Status Analysis. Your own numbers and targets are above the
+  queue.
 - **SLA times in hours and minutes**, and a tab SLA on the ticket: each
   SLA with its deadline and when it was reached. On an open ticket another
   priority, team, category, tag or customer brings the SLAs that go with it.
@@ -113,6 +120,7 @@ The same on the screen and over the API. `tests/test_access.py` holds it.
 | Tickets | no | own company's, of teams customers see | those they follow | own and unassigned, of their teams, or all: by their right | all |
 | Internal notes, SLAs and first response on a ticket | no | no | notes, due date and first response, on a ticket they follow | as the ticket | as the ticket |
 | SLA policies | no | no | no | read | change |
+| Tickets Analysis | no | no | no | as the ticket | as the ticket |
 | SLA report | no | no | no | no | own companies |
 | Ratings of tickets | no | no | no | as the ticket | as the ticket |
 | Teams | no | teams customers see | read | read | change |
@@ -167,24 +175,39 @@ the Support team it made. With the module go:
   team in the portal;**
 - the limits under "Who sees what".
 
-## Not there yet
+## With your other apps
 
-What Odoo Enterprise's Helpdesk has and this does not:
+Each is a module of its own in this repository. Most install themselves when both
+apps are there.
 
-- Assignment by tag.
-- Returns, credit notes, coupons and repairs started from a ticket.
-- A ticket form on the website for visitors without a login, tickets from
-  live chat, and help articles beside the form.
-- Text messages when a ticket reaches a stage.
-- Targets per user, and the dashboard with your own results.
-- A description per team for its page on the website.
+| Module | With | What it does |
+|---|---|---|
+| `pan_helpdesk_website` | Website | A page per team with a ticket form for visitors without a login |
+| `pan_helpdesk_forum` | Forum | Forums on that page, a ticket shared on the forum, a ticket from a question |
+| `pan_helpdesk_slides` | eLearning | Courses on that page |
+| `pan_helpdesk_livechat` | Live Chat | `/ticket` in a chat, and a chatbot step that makes a ticket |
+| `pan_helpdesk_crm` | CRM | Convert a ticket to a lead or opportunity |
+| `pan_helpdesk_project` | Project | A task from a ticket, a ticket from a task |
+| `pan_helpdesk_account` | Invoicing | A credit note from a ticket |
+| `pan_helpdesk_stock` | Inventory | A return or an exchange from a ticket |
+| `pan_helpdesk_repair` | Repairs | A repair order from a ticket |
+| `pan_helpdesk_loyalty` | Discount & Loyalty | A coupon for the customer |
+| `pan_helpdesk_sms` | SMS | A text message when a ticket reaches a stage |
+| `pan_helpdesk_fieldservice` | OCA Field Service | A visit planned from a ticket. Needs [OCA/field-service](https://github.com/OCA/field-service) on the addons path |
+| `pan_helpdesk_timesheet` | Timesheets and Sales | Hours on tickets, prepaid hours, billing. Needs [OCA/timesheet](https://github.com/OCA/timesheet) and never installs itself |
 
-With these OCA modules installed as well, tickets also have:
+**A database that is in use** does not get them by an update: Odoo looks at
+modules that install themselves only when an app is installed. Install them there
+by hand, or with `-i`.
 
-- timesheets: `helpdesk_mgmt_timesheet` (needs `hr_timesheet_time_control`
-  from [OCA/timesheet](https://github.com/OCA/timesheet))
-- sales orders: `helpdesk_mgmt_sale` (installs itself with Sales)
-- projects and tasks: `helpdesk_mgmt_project` (installs itself with Project)
+A lead made from a ticket of a private team carries its conversation, and Sales can
+read that: the agent who converts it decides.
+
+## Against Odoo Enterprise
+
+[`docs/PARITY.md`](docs/PARITY.md) has every feature of the Enterprise app next to
+ours. Not there: Knowledge articles and WhatsApp, whose apps are Enterprise only,
+and the cohort view.
 
 ## Seams for Mail Pro and AI
 
@@ -208,10 +231,12 @@ Neither is a dependency; both plug in by inheriting.
 | Path | What it is |
 |---|---|
 | `pan_helpdesk/` | The Odoo module (technical name `pan_helpdesk`) |
+| `pan_helpdesk_*/` | What it does with other apps, one module each |
+| `docs/PARITY.md` | Every feature of the Enterprise app next to ours |
 | `tools/ci_test.sh` | Installs the module with OCA/helpdesk in a fresh database and runs its tests and OCA's. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/e2e/run.cjs` | Uses the helpdesk in a browser as an agent, a manager and a customer, on a database you can throw away |
 | `docs/SCENARIOS.md` | What people do with it and what goes wrong, and how each was run |
-| `tools/ci_version_bump.sh` | Fails when the module changed and its version did not go up |
+| `tools/ci_version_bump.sh` | Fails when a module changed and its version did not go up |
 | `docs/screenshots/` | The queue and a breached ticket, from a seeded database |
 
 ## Dependencies
@@ -219,7 +244,7 @@ Neither is a dependency; both plug in by inheriting.
 From [OCA/helpdesk](https://github.com/OCA/helpdesk), branch 19.0:
 `helpdesk_mgmt`, `helpdesk_mgmt_sla`, `helpdesk_mgmt_merge`,
 `helpdesk_mgmt_rating`, `helpdesk_ticket_close_inactive`,
-`helpdesk_ticket_partner_response` (tested against `89f79b5a`). They must be on the addons path. Odoo modules `mail`,
+`helpdesk_ticket_partner_response` (tested against `8f86e2e`). They must be on the addons path. Odoo modules `mail`,
 `portal` and `resource` come with Community.
 
 ## Branches

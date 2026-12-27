@@ -1,0 +1,217 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_loyalty
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "%(user)s just made the coupon %(code)s for this ticket."
+msgstr "%(user)s heeft net de coupon %(code)s voor dit ticket gemaakt."
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,help:pan_helpdesk_loyalty.field_helpdesk_ticket_team__pan_use_coupons
+msgid ""
+"A button on the ticket to give the customer a coupon, for who may make "
+"coupons."
+msgstr "Een knop op het ticket om de klant een coupon te geven, voor wie coupons mag maken."
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.helpdesk_ticket_team_form
+msgid "After-Sales"
+msgstr "Aftersales"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__can_share
+msgid "Can Share"
+msgstr "Kan delen"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__card_id
+msgid "Card"
+msgstr "Kaart"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "Choose a coupon program that still runs."
+msgstr "Kies een couponprogramma dat nog loopt."
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "Choose the customer on the ticket first."
+msgstr "Kies eerst de klant op het ticket."
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Close"
+msgstr "Sluiten"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.helpdesk_ticket_form
+msgid "Coupon"
+msgstr "Coupon"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__code
+msgid "Coupon Code"
+msgstr "Couponcode"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__program_id
+msgid "Coupon Program"
+msgstr "Couponprogramma"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "Coupon: %s"
+msgstr "Coupon: %s"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/models/helpdesk_ticket.py:0
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket__pan_coupon_count
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket_team__pan_use_coupons
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.helpdesk_ticket_form
+msgid "Coupons"
+msgstr "Coupons"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket_team__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_loyalty_card__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/models/helpdesk_ticket.py:0
+#: model:ir.model,name:pan_helpdesk_loyalty.model_pan_helpdesk_coupon
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Generate a Coupon"
+msgstr "Coupon maken"
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Get Share Link"
+msgstr "Deellink ophalen"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model,name:pan_helpdesk_loyalty.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskticket"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model,name:pan_helpdesk_loyalty.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket__id
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket_team__id
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_loyalty_card__id
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__last_card_id
+msgid "Last Card"
+msgstr "Laatste kaart"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model,name:pan_helpdesk_loyalty.model_loyalty_card
+msgid "Loyalty Coupon"
+msgstr "Loyaliteitscoupon"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_helpdesk_ticket__pan_can_coupon
+msgid "Pan Can Coupon"
+msgstr "Kan coupon geven"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__program_domain
+msgid "Program Domain"
+msgstr "Domein programma's"
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Send by Email"
+msgstr "Versturen per e-mail"
+
+#. module: pan_helpdesk_loyalty
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_loyalty.pan_helpdesk_coupon_form
+msgid "Show Code"
+msgstr "Code tonen"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "The link needs the web shop."
+msgstr "Voor de link is de webshop nodig."
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_loyalty_card__pan_ticket_id
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__ticket_id
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "Ticket %s"
+msgstr "Ticket %s"
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_pan_helpdesk_coupon__valid_until
+msgid "Valid Until"
+msgstr "Geldig tot"
+
+#. module: pan_helpdesk_loyalty
+#. odoo-python
+#: code:addons/pan_helpdesk_loyalty/wizard/pan_helpdesk_coupon.py:0
+msgid "Valid Until is in the past."
+msgstr "Geldig tot ligt in het verleden."
+
+#. module: pan_helpdesk_loyalty
+#: model:ir.model.fields,field_description:pan_helpdesk_loyalty.field_loyalty_card__pan_to_send
+msgid "Not sent yet"
+msgstr "Nog niet verzonden"

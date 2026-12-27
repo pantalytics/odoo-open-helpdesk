@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The list reads the tickets as the customer, who may not read our hours. -->
+    <template
+        id="portal_ticket_list"
+        inherit_id="helpdesk_mgmt_timesheet.portal_ticket_list"
+        name="Ticket List: hours"
+    >
+        <xpath expr="//span[@t-field='ticket.total_hours']" position="attributes">
+            <attribute name="t-field">ticket.sudo().total_hours</attribute>
+        </xpath>
+    </template>
+</odoo>

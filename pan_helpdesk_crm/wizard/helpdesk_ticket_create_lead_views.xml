@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_create_lead_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.create.lead.form.pan</field>
+        <field name="model">helpdesk.ticket.create.lead</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_crm.helpdesk_ticket_create_lead_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ticket_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ticket_id']" position="after">
+                <field name="pan_customer" widget="radio" />
+                <field
+                    name="pan_partner_id"
+                    invisible="pan_customer != 'exist'"
+                    required="pan_customer == 'exist'"
+                    options="{'no_create': True}"
+                />
+                <field name="team_id" options="{'no_create': True, 'no_open': True}" />
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="domain">[('share', '=', False)]</attribute>
+                <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
+                <attribute name="widget">many2one_avatar_user</attribute>
+            </xpath>
+            <xpath expr="(//field[@name='team_id'])[last()]" position="replace" />
+            <xpath expr="//button[@name='action_helpdesk_ticket_to_lead']" position="attributes">
+                <attribute name="name">pan_action_convert</attribute>
+                <attribute name="string">Convert to Opportunity</attribute>
+                <attribute name="groups">!crm.group_use_lead</attribute>
+            </xpath>
+            <xpath expr="//button[@name='pan_action_convert']" position="after">
+                <button
+                    type="object"
+                    name="pan_action_convert"
+                    string="Convert to Lead"
+                    class="btn-primary"
+                    groups="crm.group_use_lead"
+                />
+            </xpath>
+        </field>
+    </record>
+    <record id="action_convert_to_opportunity" model="ir.actions.act_window">
+        <field name="name">Convert to Opportunity</field>
+        <field name="res_model">helpdesk.ticket.create.lead</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_convert_to_lead" model="ir.actions.act_window">
+        <field name="name">Convert to Lead</field>
+        <field name="res_model">helpdesk.ticket.create.lead</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

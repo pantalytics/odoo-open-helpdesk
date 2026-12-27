@@ -23,6 +23,18 @@ class HelpdeskTicketMerge(models.TransientModel):
             raise UserError(self.env._("Choose at least two tickets to merge."))
         tickets.check_access("write")
         self.dst_helpdesk_team_id.check_access("read")
+        tickets.sudo().lock_for_update()
+        if gone := tickets.sudo().filtered(
+            lambda t: t.pan_merged_into_id and not t.active
+        ):
+            raise UserError(
+                self.env._(
+                    "Already merged: %(tickets)s.",
+                    tickets=", ".join(
+                        f"{t.number} ({t.pan_merged_into_id.number})" for t in gone
+                    ),
+                )
+            )
         if self._pan_customers(tickets) > 1:
             raise UserError(
                 self.env._(
@@ -36,7 +48,10 @@ class HelpdeskTicketMerge(models.TransientModel):
                 )
             )
         merge = self.sudo().with_context(pan_merging=True)
-        return super(HelpdeskTicketMerge, merge).merge_tickets()
+        action = super(HelpdeskTicketMerge, merge).merge_tickets()
+        merged = (tickets.sudo() - merge.dst_ticket_id).filtered(lambda t: not t.closed)
+        merge.dst_ticket_id.ticket_sla_ids._pan_take_over(merged.ticket_sla_ids)
+        return action
 
     def _pan_who(self, ticket):
         return (
@@ -78,8 +93,33 @@ class HelpdeskTicketMerge(models.TransientModel):
         """The new ticket is there and nobody heard of it yet: give it its customer."""
         if self.create_new_ticket:
             self._pan_set_customer(merged_tickets)
-        merged_tickets.pan_merged_into_id = self.dst_ticket_id
+            if not self.dst_ticket_id.priority:
+                # OCA leaves it out when they differ, and then no SLA fits.
+                self.dst_ticket_id.priority = max(
+                    filter(None, merged_tickets.mapped("priority")), default=False
+                )
+        merged_tickets.sudo().pan_merged_into_id = self.dst_ticket_id
+        merged_tickets._pan_move_links(self.dst_ticket_id)
+        self._pan_take_over_links(merged_tickets)
         return super()._merge_followers(merged_tickets)
+
+    def _pan_take_over_links(self, merged_tickets):
+        """What a ticket is about, of modules that may not be there: every order, and
+        the product and the task when the ticket that stays has none."""
+        kept, merged = self.dst_ticket_id.sudo(), merged_tickets.sudo().sorted("id")
+        if "sale_order_ids" in kept._fields:
+            kept.sale_order_ids |= merged.sale_order_ids
+        if "product_id" in kept._fields and not kept.product_id:
+            kept.product_id = merged.product_id[:1]
+        if "task_id" in kept._fields and not kept.task_id:
+            fits = merged.task_id.project_id.filtered_domain(
+                (kept | merged)._pan_project_domain()
+            )
+            tasks = merged.task_id.filtered(
+                lambda t: t.project_id in (kept.project_id or fits)
+            )
+            if task := tasks[:1]:
+                kept.write({"project_id": task.project_id.id, "task_id": task.id})
 
     def _pan_set_customer(self, merged_tickets):
         """That of the first ticket, which is the oldest one with a contact, or else

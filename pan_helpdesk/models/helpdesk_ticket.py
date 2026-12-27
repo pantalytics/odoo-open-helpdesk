@@ -4,7 +4,12 @@ from datetime import timedelta
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.fields import Domain
-from odoo.tools import email_normalize, email_split, parse_contact_from_email
+from odoo.tools import (
+    email_normalize,
+    email_split,
+    html2plaintext,
+    parse_contact_from_email,
+)
 
 SLA_STATUS = [
     ("none", "No SLA"),
@@ -18,7 +23,32 @@ SLA_STATUS = [
 SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
 
 # What the record rules look at: a change here can take a ticket out of sight.
-SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id"}
+# Tags: by them a team can hand it out.
+SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id", "tag_ids"}
+
+# Fields of OCA, also of modules that may stand beside this one, without a group of
+# their own: a customer read them over RPC, and without sales rights an agent could
+# not read the whole ticket. Here and not in a module per app, so that an update of
+# this module is enough.
+ORDER_FIELDS = {"sale_order_ids", "so_count"}
+COLLEAGUE_FIELDS = {
+    "assigned_user_id",
+    "can_create_activity",
+    "duplicate_count",
+    "duplicate_id",
+    "duplicate_ids",
+    "duplicate_tracking_enabled",
+    "is_new_stage",
+    "next_stage_id",
+    "record_ref",
+    "related_ticket_ids",
+    "res_id",
+    "res_model",
+    "source_activity_type_id",
+}
+
+# The same form again within this time is a mistake, not a second question.
+SENT_AGAIN = timedelta(minutes=10)
 
 
 class HelpdeskTicket(models.Model):
@@ -51,6 +81,8 @@ class HelpdeskTicket(models.Model):
         readonly=False,
     )
 
+    # A copy is new: nobody left it lying since the original last moved.
+    last_stage_update = fields.Datetime(copy=False)
     pan_merged_into_id = fields.Many2one(
         "helpdesk.ticket",
         string="Merged into",
@@ -114,6 +146,41 @@ class HelpdeskTicket(models.Model):
         new.display_name = self.env._("New")
         return super(HelpdeskTicket, self - new)._compute_display_name()
 
+    @api.model
+    def _pan_server_fields(self):
+        """Fields that lead to another record, with more rights than the user has: a
+        merged ticket opens the one it became. Readonly holds on the screen only."""
+        return {"pan_merged_into_id"}
+
+    def _has_field_access(self, field, operation):
+        if not super()._has_field_access(field, operation):
+            return False
+        if self.env.su:
+            return True
+        if operation == "write" and field.name in self._pan_server_fields():
+            return False
+        if field.name in ORDER_FIELDS:
+            return self.env.user.has_group("sales_team.group_sale_salesman")
+        return field.name not in COLLEAGUE_FIELDS or self.env.user._is_internal()
+
+    def _pan_project_domain(self):
+        """The projects a task of these tickets can be in."""
+        return Domain("is_template", "=", False)
+
+    def copy_data(self, default=None):
+        """Without what this user may not read, or an agent without sales rights
+        could not duplicate a ticket."""
+        closed = [
+            name
+            for name, field in self._fields.items()
+            if field.copy and not self._has_field_access(field, "read")
+        ]
+        default = {**dict.fromkeys(closed, False), **(default or {})}
+        return [
+            {name: value for name, value in vals.items() if name not in closed}
+            for vals in super().copy_data(default)
+        ]
+
     @api.model_create_multi
     def create(self, vals_list):
         if self.env.user.share:
@@ -131,16 +198,104 @@ class HelpdeskTicket(models.Model):
                 if not vals.get("stage_id"):
                     vals.pop("stage_id", None)
         tickets = super().create(vals_list)
+        for team, of_team in tickets.sudo().grouped("team_id").items():
+            if team:  # also when Odoo filled in the team, see _message_auto_subscribe
+                of_team._message_subscribe(team._pan_ticket_followers().ids)
         tickets._pan_assign()
+        tickets._pan_tell_unassigned()
         return tickets
 
     def _pan_assign(self):
         """Hand out what nobody is assigned to, the way its team does that."""
         for ticket in self.sudo():
             if ticket.team_id and not ticket.user_id and not ticket.closed:
-                user = ticket.team_id._pan_next_assignee(ticket.company_id)
+                user = ticket.team_id._pan_next_assignee(
+                    ticket.company_id, ticket.tag_ids
+                )
                 if user:
                     ticket.user_id = user
+
+    def _pan_tell_unassigned(self):
+        """Tell who the team names for it that nobody is assigned to these tickets."""
+        context = self.env.context
+        if context.get("pan_merging") or context.get("tracking_disable"):
+            return  # the agent who merges is at it, and so is who imports
+        actor = self.env.user
+        for ticket in self.sudo():
+            users = ticket.team_id.pan_unassigned_user_ids - actor
+            if ticket.user_id or ticket.closed or not users:
+                continue
+            ticket.flush_recordset()
+            for user in users.filtered("active"):
+                theirs = ticket.with_user(user).with_context(
+                    allowed_company_ids=user.company_ids.ids
+                )
+                if not theirs.has_access("read"):
+                    continue
+                # From Odoo: the one who made the ticket can be the customer.
+                message = ticket.with_user(SUPERUSER_ID).with_context(lang=user.lang)
+                message.message_notify(
+                    partner_ids=user.partner_id.ids,
+                    subject=message.env._("New ticket: %s", ticket.name),
+                    body=message.env._(
+                        "Nobody is assigned to ticket %(number)s of %(team)s.",
+                        number=ticket.number,
+                        team=message.team_id.name,
+                    ),
+                )
+
+    @api.model
+    def _pan_hand_over_tickets_of(self, users):
+        """These users left. Their open tickets go the way of a new one, or somebody
+        is asked to look at them."""
+        tickets = self.sudo().search(
+            [("user_id", "in", users.ids), ("closed", "=", False)]
+        )
+        for ticket in tickets:
+            name = ticket.user_id.name
+            ticket.user_id = False
+            ticket._pan_assign()
+            user = not ticket.user_id and (
+                ticket._pan_who_acts() or ticket.team_id._pan_manager(ticket.company_id)
+            )
+            if user:
+                # No mail for each: it can be a hundred at once.
+                ticket = ticket.with_context(
+                    lang=user.lang, mail_activity_quick_update=True
+                )
+                ticket.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=ticket.env._("Assign this ticket: %s left", name),
+                    user_id=user.id,
+                )
+
+    def _message_auto_subscribe(self, updated_values, followers_existing_policy="skip"):
+        """The followers of all tickets of a team, before the message that a ticket was
+        made: that one is for them too."""
+        team_id = updated_values.get("team_id")
+        team = self.env["helpdesk.ticket.team"].sudo().browse(team_id or [])
+        followers = team and team._pan_ticket_followers()
+        if followers:
+            subtypes = self.env["mail.message.subtype"]
+            inside, _internal, outside = subtypes.default_subtypes(self._name)
+            made = self._creation_subtype()
+            self.env["mail.followers"]._insert_followers(
+                self._name,
+                self.ids,
+                followers.ids,
+                subtypes={
+                    partner.id: (
+                        (outside if partner.partner_share else inside) | made
+                    ).ids
+                    for partner in followers
+                },
+                existing_policy="skip",
+            )
+        if team.pan_private:
+            updated_values = {**updated_values, "team_id": False}
+        return super()._message_auto_subscribe(
+            updated_values, followers_existing_policy=followers_existing_policy
+        )
 
     def write(self, vals):
         if "stage_id" in vals:
@@ -154,8 +309,18 @@ class HelpdeskTicket(models.Model):
         if vals.get("team_id") and not vals.get("user_id"):
             # The form empties the assignee itself when the team changes.
             moved = self.sudo().filtered(lambda t: t.team_id.id != vals["team_id"])
+        tagged = self.browse()
+        if "tag_ids" in vals and "user_id" not in vals:
+            tagged = self.filtered(
+                lambda t: t.sudo().team_id.pan_assign_method == "tags"
+            )
+            tags = {ticket: ticket.sudo().tag_ids for ticket in tagged}
         result = super().write(vals)
+        if tagged:
+            moved |= tagged.sudo().filtered(lambda t: t.active and t.tag_ids - tags[t])
         moved._pan_assign()
+        if "team_id" in vals:
+            moved._pan_tell_unassigned()
         if SLA_FIELDS & vals.keys():
             for ticket in self.sudo().filtered(lambda t: not t.closed):
                 ticket.refresh_sla()
@@ -220,6 +385,7 @@ class HelpdeskTicket(models.Model):
             line.expected_stage_id: {f: line[f] for f in outcome}
             for line in reached.sorted(lambda s: s.state == "expired")
         }
+        ticket._pan_broken_slas()._pan_tell_broken_filter()
         result = super(HelpdeskTicket, ticket).refresh_sla()
         for line in ticket.ticket_sla_ids - before:
             line.write(
@@ -230,7 +396,20 @@ class HelpdeskTicket(models.Model):
     def _get_sla_ticket_domain(self):
         """Mail comes in as the superuser, whom no company rule holds back."""
         company = Domain("company_id", "in", [False, self.company_id.id])
-        return Domain(super()._get_sla_ticket_domain()) & company
+        domain = Domain(super()._get_sla_ticket_domain()) & company
+        broken = self._pan_broken_slas()
+        return domain & Domain("id", "not in", broken.ids) if broken else domain
+
+    def set_sla(self):
+        for ticket in self.sudo().filtered("team_id.use_sla"):
+            ticket._pan_broken_slas()._pan_tell_broken_filter()
+        return super().set_sla()
+
+    def _pan_broken_slas(self):
+        """The policies with a filter that no longer works, on a field that is gone
+        for example. They must not keep the ticket out."""
+        slas = self.env["helpdesk.sla"].search([("domain", "not in", [False, "[]"])])
+        return slas.filtered(lambda sla: not sla._pan_filter_works(self.sudo()))
 
     @api.depends(
         "ticket_sla_ids.deadline",
@@ -637,6 +816,27 @@ class HelpdeskTicket(models.Model):
             and team.autoupdate_ticket_stage
             and ticket.stage_id in team.autopupdate_src_stage_ids
         )
+
+    @api.model
+    def _pan_sent_before(self, vals):
+        """The open ticket this user made a moment ago with the same subject and text:
+        somebody went back in the browser and sent the form again."""
+
+        def text(description):
+            return " ".join(html2plaintext(description or "").split())
+
+        recent = self.sudo().search(
+            [
+                ("create_uid", "=", self.env.uid),
+                ("partner_id", "=", vals.get("partner_id")),
+                ("name", "=", vals.get("name")),
+                ("create_date", ">=", fields.Datetime.now() - SENT_AGAIN),
+                ("closed", "=", False),
+            ],
+            order="id desc",
+        )
+        same = text(vals.get("description"))
+        return recent.filtered(lambda t: text(t.description) == same)[:1]
 
     def _pan_portal_attachments(self):
         """The files a customer may see: not those of an internal note."""

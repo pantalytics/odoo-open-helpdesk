@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="chatbot_script_step_form" model="ir.ui.view">
+        <field name="name">chatbot.script.step.form.pan.helpdesk</field>
+        <field name="model">chatbot.script.step</field>
+        <field name="inherit_id" ref="im_livechat.chatbot_script_step_view_form" />
+        <field name="arch" type="xml">
+            <field name="step_type" position="after">
+                <field
+                    name="pan_helpdesk_team_id"
+                    invisible="step_type != 'create_ticket'"
+                    options="{'no_open': True, 'no_create': True}"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>

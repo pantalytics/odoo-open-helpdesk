@@ -1,0 +1,126 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_stock
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_stock
+#. odoo-python
+#: code:addons/pan_helpdesk_stock/wizard/stock_picking_return.py:0
+msgid "%(product)s: %(quantity)s can still be returned."
+msgstr "%(product)s: er kunnen er nog %(quantity)s worden geretourneerd."
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,help:pan_helpdesk_stock.field_helpdesk_ticket_team__pan_use_returns
+msgid ""
+"A button on the ticket to return a delivery, for who works in the warehouse."
+msgstr "Een knop op het ticket om een levering te retourneren, voor wie in het magazijn werkt."
+
+#. module: pan_helpdesk_stock
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_stock.helpdesk_ticket_team_form
+msgid "After-Sales"
+msgstr "Aftersales"
+
+#. module: pan_helpdesk_stock
+#. odoo-python
+#: code:addons/pan_helpdesk_stock/wizard/stock_picking_return.py:0
+msgid "Choose a delivery to the customer of this ticket."
+msgstr "Kies een levering aan de klant van dit ticket."
+
+#. module: pan_helpdesk_stock
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_stock.view_stock_return_picking_form
+msgid "Delivery to Return"
+msgstr "Te retourneren levering"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket_team__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_move__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_return_picking__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model,name:pan_helpdesk_stock.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskticket"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model,name:pan_helpdesk_stock.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket__id
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket_team__id
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_move__id
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_picking__id
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_return_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket__pan_can_return
+msgid "Pan Can Return"
+msgstr "Kan retourneren"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_return_picking__pan_delivery_domain
+msgid "Pan Delivery Domain"
+msgstr "Domein leveringen"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_return_picking__pan_product_id
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_helpdesk_stock
+#. odoo-python
+#: code:addons/pan_helpdesk_stock/models/helpdesk_ticket.py:0
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_stock.helpdesk_ticket_form
+msgid "Return"
+msgstr "Retourneren"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model,name:pan_helpdesk_stock.model_stock_return_picking
+msgid "Return Picking"
+msgstr "Retourlevering"
+
+#. module: pan_helpdesk_stock
+#. odoo-python
+#: code:addons/pan_helpdesk_stock/wizard/stock_picking_return.py:0
+msgid "Return of %(delivery)s: %(picking)s"
+msgstr "Retour van %(delivery)s: %(picking)s"
+
+#. module: pan_helpdesk_stock
+#. odoo-python
+#: code:addons/pan_helpdesk_stock/models/helpdesk_ticket.py:0
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket__pan_return_count
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_helpdesk_ticket_team__pan_use_returns
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_stock.helpdesk_ticket_form
+msgid "Returns"
+msgstr "Retouren"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model,name:pan_helpdesk_stock.model_stock_move
+msgid "Stock Move"
+msgstr "Voorraadverplaatsing"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_picking__pan_ticket_id
+#: model:ir.model.fields,field_description:pan_helpdesk_stock.field_stock_return_picking__pan_for_ticket_id
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: pan_helpdesk_stock
+#: model:ir.model,name:pan_helpdesk_stock.model_stock_picking
+msgid "Transfer"
+msgstr "Verplaatsing"

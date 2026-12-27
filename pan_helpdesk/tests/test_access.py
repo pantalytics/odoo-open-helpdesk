@@ -2,10 +2,13 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import datetime
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
+from ..models.helpdesk_ticket import COLLEAGUE_FIELDS, ORDER_FIELDS
 from .common import HelpdeskCase
 
 MONDAY_9 = datetime(2026, 12, 7, 9, 0)
@@ -150,12 +153,44 @@ class TestAccess(HelpdeskCase):
             ticket = self.as_user("helpdesk.ticket", user).browse(self.of_kim.id)
             self.assertIn("Pays late", ticket.read(INTERNAL_FIELDS)[0]["notes"])
 
+    def test_merged_into_is_written_by_a_merge_only(self):
+        """The portal opens the other ticket for whoever may open this one."""
+        mine = self.of_kim.copy({"user_id": self.olly.id})
+        with self.assertRaises(AccessError):
+            mine.with_user(self.olly).pan_merged_into_id = self.of_nobody
+        for context, values in (
+            ({}, {"pan_merged_into_id": self.of_nobody.id}),
+            ({"default_pan_merged_into_id": self.of_nobody.id}, {}),
+        ):
+            with self.assertRaises(AccessError):
+                self.env["helpdesk.ticket"].with_user(self.bo).with_context(
+                    **context
+                ).create({"name": "x", "team_id": self.team.id, **values})
+        self.assertFalse(mine.pan_merged_into_id)
+
+    def test_fields_of_other_oca_modules(self):
+        """Checked where such a module is installed, as with the bridges in CI."""
+        Ticket = self.env["helpdesk.ticket"]
+        for name in COLLEAGUE_FIELDS | ORDER_FIELDS:
+            field = Ticket._fields.get(name)
+            if not field:
+                continue
+            with self.assertRaises(AccessError, msg=name):
+                self.of_kim.with_user(self.kim).read([name])
+            agent = self.of_kim.with_user(self.bo)
+            self.assertEqual(
+                agent._has_field_access(field, "read"), name not in ORDER_FIELDS, name
+            )
+        self.assertTrue(self.of_kim.with_user(self.bo).read())
+
     def test_colleague_who_follows_opens_the_ticket(self):
         """No helpdesk rights, a mail with a link: the form opens, without SLAs."""
         self.of_kim.message_subscribe(self.emma.partner_id.ids)
         Ticket = self.as_user("helpdesk.ticket", self.emma)
-        names = Ticket.get_views([(False, "form")])["models"]["helpdesk.ticket"]
-        spec = {name: {} for name in names["fields"]}
+        # As the browser does: ["models"] also names what the form hides from Emma.
+        form = etree.fromstring(Ticket.get_view(view_type="form")["arch"])
+        shown = form.xpath("//field[not(ancestor::field)]/@name")
+        spec = {name: {} for name in {*shown, "ticket_sla_ids"}}
         row = Ticket.browse(self.of_kim.id).web_read(spec)[0]
         self.assertEqual(row["name"], "Oven")
         self.assertFalse(row["ticket_sla_ids"])
@@ -209,6 +244,7 @@ class TestAccess(HelpdeskCase):
             "helpdesk.ticket.sla",
             "helpdesk.sla",
             "helpdesk.sla.report",
+            "pan.helpdesk.ticket.report",
         ]
         for model in models:
             record = self.env[model].search([], limit=1)

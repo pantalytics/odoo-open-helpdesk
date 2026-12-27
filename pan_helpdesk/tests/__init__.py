@@ -8,3 +8,6 @@ from . import test_sla
 from . import test_portal
 from . import test_chaos
 from . import test_menu_icon
+from . import test_report
+from . import test_team
+from . import test_what_goes_on

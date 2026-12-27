@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_team_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.form.pan.forum</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="pan_helpdesk_website.helpdesk_ticket_team_form" />
+        <field name="arch" type="xml">
+            <group name="pan_help_center" position="inside">
+                <field
+                    name="pan_forum_ids"
+                    widget="many2many_tags"
+                    options="{'no_quick_create': True}"
+                    invisible="not is_published"
+                />
+            </group>
+        </field>
+    </record>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.pan.forum</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="pan_has_forum" invisible="1" />
+                <button
+                    name="%(pan_helpdesk_forum.share_on_forum_action)d"
+                    type="action"
+                    string="Share on Forum"
+                    invisible="not id or not pan_has_forum or pan_forum_post_id"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                />
+            </xpath>
+            <div name="button_box" position="inside">
+                <field name="pan_forum_post_id" invisible="1" groups="base.group_user" />
+                <button
+                    name="pan_action_forum_post"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-commenting-o"
+                    invisible="not id or not pan_forum_post_id"
+                    groups="base.group_user"
+                >
+                    <div class="o_stat_info"><span class="o_stat_text">Forum Post</span></div>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="ticket_from_post_action" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('pan_forum_post_id', '=', active_id)]</field>
+        <field name="context">{'default_pan_forum_post_id': active_id}</field>
+    </record>
+</odoo>
