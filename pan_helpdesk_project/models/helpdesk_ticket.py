@@ -42,7 +42,7 @@ class HelpdeskTicket(models.Model):
             for task in self._pan_task_from(ticket.task_id.id).sudo():
                 task._message_log(
                     body=self.env._(
-                        "Ticket: %(ticket)s", ticket=ticket._get_html_link()
+                        "Ticket: %(ticket)s", ticket=ticket._pan_number_link()
                     )
                 )
         return tickets

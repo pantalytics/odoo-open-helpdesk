@@ -86,7 +86,7 @@ class HelpdeskTicketMerge(models.TransientModel):
                 self.dst_ticket_id.priority = max(
                     filter(None, merged_tickets.mapped("priority")), default=False
                 )
-        merged_tickets.pan_merged_into_id = self.dst_ticket_id
+        merged_tickets.sudo().pan_merged_into_id = self.dst_ticket_id
         merged_tickets._pan_move_links(self.dst_ticket_id)
         return super()._merge_followers(merged_tickets)
 

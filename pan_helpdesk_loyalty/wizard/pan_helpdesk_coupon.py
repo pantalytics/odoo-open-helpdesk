@@ -29,6 +29,12 @@ class PanHelpdeskCoupon(models.TransientModel):
     code = fields.Char(related="card_id.code", string="Coupon Code")
     can_share = fields.Boolean(compute="_compute_can_share")
 
+    def _has_field_access(self, field, operation):
+        """The code of a coupon is money: nobody names the coupon to read it from."""
+        if operation == "write" and field.name == "card_id" and not self.env.su:
+            return False
+        return super()._has_field_access(field, operation)
+
     @api.depends("ticket_id")
     def _compute_program_domain(self):
         for wizard in self:
@@ -111,7 +117,7 @@ class PanHelpdeskCoupon(models.TransientModel):
         ).generate_coupons()
         card = card.with_env(self.env)
         card.pan_ticket_id = ticket
-        self.card_id = card
+        self.sudo().card_id = card
         ticket._pan_note_origin(card)
         ticket.message_post(
             body=self.env._("Coupon: %s", card._get_html_link()),

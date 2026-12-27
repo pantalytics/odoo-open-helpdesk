@@ -26,6 +26,7 @@ class PanHelpdeskCreateTask(models.TransientModel):
             self.env.context.get("active_id") or []
         )
         if self.env.context.get("active_model") == ticket._name and ticket.exists():
+            ticket.check_access("read")
             team = ticket.sudo().team_id.with_company(
                 ticket.company_id or self.env.company
             )
@@ -59,7 +60,7 @@ class PanHelpdeskCreateTask(models.TransientModel):
         )
         ticket.write({"project_id": self.project_id.id, "task_id": task.id})
         task._message_log(
-            body=self.env._("Ticket: %(ticket)s", ticket=ticket._get_html_link())
+            body=self.env._("Ticket: %(ticket)s", ticket=ticket._pan_number_link())
         )
         ticket._message_log(
             body=self.env._("Task: %(task)s", task=task._get_html_link())

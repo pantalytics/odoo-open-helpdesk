@@ -202,6 +202,7 @@ demo data and `admin`/`admin`:
 |---|---|---|---|---|
 | A01 | Agent, manager outside the team | Looks for tickets of a private team, in lists, reports and names on links | Nothing | unit `test_who_sees_it`, `test_everything_that_goes_with_it`, `test_name_on_a_link_to_it`, `test_private_team` |
 | A02 | Agent | Follows all tickets of a team | Hears of new and moved ones, until they stop following one | unit `test_new_and_moved_tickets`, `test_who_stopped_following_stays_away` |
+| A04 | Agent | Writes the merged-into, lead or coupon of a record over RPC to open somebody else's | Refused | unit `test_merged_into_is_written_by_a_merge_only`, `test_lead_is_written_by_the_conversion_only`, `test_code_of_another_coupon` |
 | A03 | Customer, agent without sales rights | Reads fields of other OCA apps over RPC | Refused; the ticket itself opens | unit `test_fields_of_other_oca_modules` |
 
 ## Reports
@@ -224,7 +225,7 @@ demo data and `admin`/`admin`:
 | W4 | Visitor | Types the address of a known customer | Ticket for that customer, the page gives nothing away | http `test_address_of_a_contact` |
 | W5 | Visitor | Sends twice | One ticket | http `test_sent_twice_is_one_ticket` |
 | W6 | Visitor | More than 10 files or 25 MB | Refused in words | http `test_too_many_or_too_large` |
-| W7 | Robot | Floods | Stops | http `test_flood_of_one_address_stops`, `test_robot` |
+| W7 | Robot | Floods, also with the address of a customer | Stops; that customer can still send, signed in and by mail | http `test_flood_of_one_address_stops`, `test_flood_with_the_address_of_a_customer`, `test_flood_of_one_visitor_with_many_addresses` |
 | W8 | Manager | Adds a field in the website editor | On the ticket | http `test_field_the_user_added` |
 | L1 | Agent | `/ticket` in a live chat | Ticket with the conversation | unit `test_command_makes_a_ticket` |
 | L2 | Visitor | Chatbot asks and makes a ticket | Ticket, contact by address | unit `test_ticket_from_the_chatbot` |
@@ -246,6 +247,7 @@ demo data and `admin`/`admin`:
 | V07 | Agent, worker | Plans a visit; the worker completes it | Ticket stays open until then, the worker needs no helpdesk rights | unit `test_a_planned_visit_keeps_the_ticket_open`, `test_worker_completes_without_seeing_the_ticket` |
 | V08 | Agent | Logs 5 hours on 3 prepaid | -2:00 in red; on the portal only if the team allows it | unit `test_remaining_hours_while_typing`, `test_customer_reads_no_hours_or_orders` |
 | V09 | Agent | Moves a ticket twice to a stage with a text message | One text | unit `test_once_to_the_phone_on_the_ticket` |
+| V11 | Visitor | Types a phone number in the website form or the chatbot | No text message to it; the mail goes out | unit `test_stranger_makes_us_text_nobody` |
 | V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |
 
 ## Set-up, install and removal

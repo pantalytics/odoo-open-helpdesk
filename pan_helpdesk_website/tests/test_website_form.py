@@ -240,6 +240,34 @@ class TestWebsiteForm(WebsiteCase):
         self.assertTrue(self.send(name="Question 4").get("error"))
         self.assertTrue(self.send(partner_email="x@visitor.example.com").get("id"))
 
+    def test_flood_with_the_address_of_a_customer(self):
+        """The customer can still send, signed in and by mail."""
+        self.env["ir.config_parameter"].set_param("mail.gateway.loop.threshold", 2)
+        kim = new_test_user(
+            self.env,
+            login="web_kim",
+            password="web_kim_pw",
+            groups="base.group_portal",
+            email="kim@visitor.example.com",
+        )
+        for number in range(2):
+            self.send(name=f"Fake {number}", partner_email=kim.email)
+        self.assertTrue(self.send(name="Fake 3", partner_email=kim.email).get("error"))
+        domain = self.env["helpdesk.ticket"]._detect_loop_sender_domain(kim.email)
+        self.assertFalse(self.env["helpdesk.ticket"].search(domain) & self.tickets())
+        self.authenticate("web_kim", "web_kim_pw")
+        mine = {"csrf_token": http.Request.csrf_token(self), "partner_email": kim.email}
+        self.assertTrue(self.send(name="Real", **mine).get("id"))
+        self.assertTrue(self.send(name="Real 2", **mine).get("id"))
+        self.assertTrue(self.send(name="Real 3", **mine).get("error"))
+
+    def test_flood_of_one_visitor_with_many_addresses(self):
+        self.env["ir.config_parameter"].set_param("mail.gateway.loop.threshold", 2)
+        with patch.object(form.HelpdeskForm, "_pan_sender", lambda _self: "one"):
+            for name in ("a", "b"):
+                self.assertTrue(self.send(partner_email=f"{name}@v.example.com")["id"])
+            self.assertIn("error", self.send(partner_email="c@v.example.com"))
+
     def test_odd_texts(self):
         self.send(name="  ", partner_name="\0", description=None)
         ticket = self.tickets()

@@ -18,7 +18,12 @@ class HelpdeskTicket(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         tickets = super().create(vals_list)
-        tickets._pan_text_customer()
+        # A stranger types any number, at our cost. They have the mail and the page.
+        by_stranger = self.env.context.get("pan_by_visitor") or (
+            self.env.user._is_public()
+        )
+        if not by_stranger:
+            tickets._pan_text_customer()
         return tickets
 
     def write(self, vals):

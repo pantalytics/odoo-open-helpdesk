@@ -79,6 +79,21 @@ class TestStageSms(HelpdeskCase, MockSMS):
             )
             self.assertFalse(self._new_sms)
 
+    def test_stranger_makes_us_text_nobody(self):
+        received = self.env.ref("pan_helpdesk_sms.sms_template_received")
+        self.stage_new.pan_sms_template_id = received
+        Ticket = self.env["helpdesk.ticket"]
+        values = {
+            "name": "Fake",
+            "team_id": self.team.id,
+            "pan_partner_phone": "+882123456789",
+        }
+        public = self.env.ref("base.public_user")
+        with self.mockSMSGateway():
+            Ticket.with_user(public).sudo().create(values)
+            Ticket.with_context(pan_by_visitor=True).create(values)
+            self.assertFalse(self._new_sms)
+
     def test_not_for_a_merge(self):
         self.stage_new.pan_sms_template_id = self.solved
         self.stage_done.pan_sms_template_id = self.solved

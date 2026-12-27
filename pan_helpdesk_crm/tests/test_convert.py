@@ -244,3 +244,8 @@ class TestConvert(HelpdeskCase):
         self.assertNotIn("lead_ids", arch)
         names = [n for n in Ticket.fields_get() if n in arch]
         self.assertTrue(Ticket.read(names))
+
+    def test_lead_is_written_by_the_conversion_only(self):
+        lead = self.env["crm.lead"].create({"name": "Somebody else's"})
+        with self.assertRaises(AccessError):
+            self.ticket.with_user(self.olly).pan_lead_id = lead

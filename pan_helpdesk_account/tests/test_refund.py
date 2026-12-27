@@ -123,6 +123,14 @@ class TestRefund(AccountTestInvoicingCommon):
         for body in credit_note.message_ids.mapped("body"):
             self.assertNotIn(self.ticket.name, body)
 
+    def test_window_of_a_ticket_out_of_sight(self):
+        """The invoices to choose from say whose ticket it is."""
+        clerk = new_test_user(self.env, "clerk", "account.group_account_invoice")
+        Wizard = self.env["account.move.reversal"].with_user(clerk)
+        self.assertFalse(Wizard.new({}).pan_invoice_domain)
+        with self.assertRaises(AccessError):
+            Wizard.new({"pan_for_ticket_id": self.ticket.id}).pan_invoice_domain  # noqa: B018
+
     def test_reverse_and_create_invoice(self):
         action = self._window().save().modify_moves()
         invoice = self.env["account.move"].browse(action["res_id"])

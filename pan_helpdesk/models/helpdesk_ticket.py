@@ -26,14 +26,18 @@ SLA_FIELDS = {"team_id", "priority", "category_id", "tag_ids", "partner_id"}
 # Tags: by them a team can hand it out.
 SIGHT_FIELDS = {"team_id", "user_id", "partner_id", "company_id", "tag_ids"}
 
-# Fields of OCA modules that may stand beside this one, without a group of their
-# own: a customer read them over RPC, and without sales rights an agent could not
-# read the whole ticket. Here and not in a module per app, so that an update of
+# Fields of OCA, also of modules that may stand beside this one, without a group of
+# their own: a customer read them over RPC, and without sales rights an agent could
+# not read the whole ticket. Here and not in a module per app, so that an update of
 # this module is enough.
 ORDER_FIELDS = {"sale_order_ids", "so_count"}
 COLLEAGUE_FIELDS = {
     "assigned_user_id",
     "can_create_activity",
+    "duplicate_count",
+    "duplicate_id",
+    "duplicate_ids",
+    "duplicate_tracking_enabled",
     "is_new_stage",
     "next_stage_id",
     "record_ref",
@@ -140,11 +144,19 @@ class HelpdeskTicket(models.Model):
         new.display_name = self.env._("New")
         return super(HelpdeskTicket, self - new)._compute_display_name()
 
+    @api.model
+    def _pan_server_fields(self):
+        """Fields that lead to another record, with more rights than the user has: a
+        merged ticket opens the one it became. Readonly holds on the screen only."""
+        return {"pan_merged_into_id"}
+
     def _has_field_access(self, field, operation):
         if not super()._has_field_access(field, operation):
             return False
         if self.env.su:
             return True
+        if operation == "write" and field.name in self._pan_server_fields():
+            return False
         if field.name in ORDER_FIELDS:
             return self.env.user.has_group("sales_team.group_sale_salesman")
         return field.name not in COLLEAGUE_FIELDS or self.env.user._is_internal()

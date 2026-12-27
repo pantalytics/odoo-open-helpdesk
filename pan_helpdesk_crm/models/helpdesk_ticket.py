@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import SUPERUSER_ID, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -19,6 +19,11 @@ class HelpdeskTicket(models.Model):
     # Without the right to read leads the whole ticket would not open.
     lead_ids = fields.One2many(groups="sales_team.group_sale_salesman")
     lead_count = fields.Integer(groups="sales_team.group_sale_salesman")
+
+    @api.model
+    def _pan_server_fields(self):
+        """The customer's later answers go to this lead, whoever may read it."""
+        return super()._pan_server_fields() | {"pan_lead_id"}
 
     def _pan_goes_on_as_lead(self):
         """The lead this ticket was converted to, as long as somebody works on it. A

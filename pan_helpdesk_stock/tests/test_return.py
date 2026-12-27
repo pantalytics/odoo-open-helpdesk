@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from .common import ReturnCase
 
@@ -38,6 +38,14 @@ class TestReturn(ReturnCase):
         wizard.product_return_moves.quantity = 3
         with self.assertRaisesRegex(UserError, "2 can still be returned"):
             wizard.action_create_returns()
+
+    def test_window_of_a_ticket_out_of_sight(self):
+        """The deliveries to choose from say whose ticket it is."""
+        clerk = new_test_user(self.env, "stock-clerk", "stock.group_stock_user")
+        Wizard = self.env["stock.return.picking"].with_user(clerk)
+        self.assertFalse(Wizard.new({}).pan_delivery_domain)
+        with self.assertRaises(AccessError):
+            Wizard.new({"pan_for_ticket_id": self.ticket.id}).pan_delivery_domain  # noqa: B018
 
     def test_cancelled_return(self):
         delivery = self._deliver({self.lamp: 3})

@@ -153,6 +153,21 @@ class TestAccess(HelpdeskCase):
             ticket = self.as_user("helpdesk.ticket", user).browse(self.of_kim.id)
             self.assertIn("Pays late", ticket.read(INTERNAL_FIELDS)[0]["notes"])
 
+    def test_merged_into_is_written_by_a_merge_only(self):
+        """The portal opens the other ticket for whoever may open this one."""
+        mine = self.of_kim.copy({"user_id": self.olly.id})
+        with self.assertRaises(AccessError):
+            mine.with_user(self.olly).pan_merged_into_id = self.of_nobody
+        for context, values in (
+            ({}, {"pan_merged_into_id": self.of_nobody.id}),
+            ({"default_pan_merged_into_id": self.of_nobody.id}, {}),
+        ):
+            with self.assertRaises(AccessError):
+                self.env["helpdesk.ticket"].with_user(self.bo).with_context(
+                    **context
+                ).create({"name": "x", "team_id": self.team.id, **values})
+        self.assertFalse(mine.pan_merged_into_id)
+
     def test_fields_of_other_oca_modules(self):
         """Checked where such a module is installed, as with the bridges in CI."""
         Ticket = self.env["helpdesk.ticket"]

@@ -137,6 +137,14 @@ class TestLivechat(HelpdeskCase, ChatbotCase):
         last = chat.message_ids.sorted("id")[-1]
         self.assertNotIn("Ticket number", last.body)
 
+    def test_chatbot_flood_does_not_stop_the_mail(self):
+        self.talk_to_the_bot()
+        domain = self.env["helpdesk.ticket"]._detect_loop_sender_domain(
+            "vera@visitor.example.com"
+        )
+        self.assertTrue(self.tickets())
+        self.assertFalse(self.env["helpdesk.ticket"].search(domain) & self.tickets())
+
     # The agent
 
     def test_command_makes_a_ticket(self):

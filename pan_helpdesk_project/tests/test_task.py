@@ -60,6 +60,27 @@ class TestTask(HelpdeskCase):
         with self.assertRaises(AccessError):
             self.wizard(project_id=self.hidden.id).action_create_task()
 
+    def test_window_does_not_give_the_title_away(self):
+        emma = new_test_user(self.env, "pan-emma", groups="base.group_user")
+        self.env.invalidate_all()
+        with self.assertRaises(AccessError):
+            self.env["pan.helpdesk.create.task"].with_user(emma).with_context(
+                active_id=self.ticket.id, active_model="helpdesk.ticket"
+            ).default_get(["name"])
+
+    def test_private_ticket_is_a_number_on_the_task(self):
+        self.team.pan_private = True
+        self.wizard(project_id=self.project.id).action_create_task()
+        task = self.ticket.task_id
+        made = self.env["helpdesk.ticket"].create(
+            {"name": "Dismissal", "team_id": self.team.id, "task_id": task.id}
+        )
+        bodies = " ".join(task.message_ids.mapped("body"))
+        self.assertIn(self.ticket.number, bodies)
+        self.assertIn(made.number, bodies)
+        self.assertNotIn("Printer on fire", bodies)
+        self.assertNotIn("Dismissal", bodies)
+
     def test_not_without_the_rights(self):
         with self.assertRaises(AccessError):
             self.wizard(self.olly, project_id=self.project.id)

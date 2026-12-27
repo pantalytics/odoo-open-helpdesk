@@ -141,7 +141,8 @@ class HelpdeskTicketCreateLead(models.TransientModel):
         )
         lead._message_log(
             body=self.env._(
-                "Made from ticket %(ticket)s", ticket=ticket._get_html_link()
+                "Made from ticket %(ticket)s",
+                ticket=ticket._pan_number_link(),
             )
         )
         wizard.ticket_id.write({"pan_lead_id": lead.id, "active": False})

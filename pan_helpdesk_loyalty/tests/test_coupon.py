@@ -68,6 +68,15 @@ class TestCoupon(HelpdeskCase):
             .with_context(**action["context"])
         )
 
+    def test_code_of_another_coupon(self):
+        card = self.env["loyalty.card"].create({"program_id": self.program.id})
+        Wizard = self.env["pan.helpdesk.coupon"].with_user(self.clerk)
+        values = {"ticket_id": self.ticket.id, "program_id": self.program.id}
+        with self.assertRaises(AccessError):
+            Wizard.create({**values, "card_id": card.id})
+        with self.assertRaises(AccessError):
+            Wizard.create(values).card_id = card
+
     def test_coupon(self):
         window = self._window()
         self.assertEqual(window.program_id, self.program, "the only one is chosen")

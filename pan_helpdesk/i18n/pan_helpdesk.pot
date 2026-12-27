@@ -1401,3 +1401,8 @@ msgstr ""
 #: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
 msgid "no customer"
 msgstr ""
+
+#. module: pan_helpdesk
+#: model:helpdesk.ticket.team,name:pan_helpdesk.team_support
+msgid "Support"
+msgstr ""

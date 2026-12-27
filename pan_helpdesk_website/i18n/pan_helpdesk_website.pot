@@ -110,6 +110,16 @@ msgid "File"
 msgstr ""
 
 #. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket__pan_web_sender
+msgid "Fingerprint of the sender"
+msgstr ""
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket__pan_web_sender
+msgid "Who sends too many forms in a short time has to wait."
+msgstr ""
+
+#. module: pan_helpdesk_website
 #: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket__pan_web_key
 msgid "Fingerprint of the website form"
 msgstr ""

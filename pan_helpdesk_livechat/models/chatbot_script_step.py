@@ -41,8 +41,10 @@ class ChatbotScriptStep(models.Model):
             discuss_channel, create_partner=False, update_partner=True
         )
         # As a mail: the visitor may not make tickets, the bot does.
-        chat = discuss_channel.with_user(SUPERUSER_ID)
-        if self._pan_too_many(chat, given["email"]):
+        chat = discuss_channel.with_user(SUPERUSER_ID).with_context(pan_by_visitor=True)
+        # Who is signed in does not wait for a stranger who typed their address.
+        typed = given["email"] if self.env.user._is_public() else None
+        if self._pan_too_many(chat, typed):
             return chat.env["helpdesk.ticket"]
         question = self._find_first_user_free_input(discuss_channel)
         title = " ".join(html2plaintext(question.sudo().body or "").split())[:100]

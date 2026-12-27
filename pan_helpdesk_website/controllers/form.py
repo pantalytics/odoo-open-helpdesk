@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import hashlib
+import ipaddress
 import json
 
 from markupsafe import Markup
@@ -10,6 +11,7 @@ from odoo.addons.website.controllers.form import WebsiteForm
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import email_normalize
+from odoo.tools.misc import hmac
 
 MAX_FILES = 10
 MAX_FILES_MB = 25  # together, what a mail server takes as well
@@ -46,13 +48,14 @@ class HelpdeskForm(WebsiteForm):
         key = self._pan_form_key(kwargs)
         ticket_id = self._pan_same_form(key)
         if not ticket_id:
-            self._pan_check_flood(email)
+            sender = self._pan_sender()
+            self._pan_check_flood(email, sender)
             answer = super()._handle_website_form(model_name, **kwargs)
             ticket_id = (json.loads(answer) or {}).get("id")
             if not ticket_id:
                 return answer
             ticket = request.env["helpdesk.ticket"].sudo().browse(ticket_id)
-            ticket.pan_web_key = key
+            ticket.write({"pan_web_key": key, "pan_web_sender": sender})
         request.session["form_builder_model_model"] = model_name
         request.session["form_builder_id"] = ticket_id
         return json.dumps({"id": ticket_id})
@@ -75,19 +78,40 @@ class HelpdeskForm(WebsiteForm):
                 )
             )
 
-    def _pan_check_flood(self, email):
-        """As many as Odoo takes by mail from one address before it stops."""
+    def _pan_sender(self):
+        """Who sends this form: a user, or the address a visitor comes from. None when
+        a proxy hides that, or every visitor would be the same one."""
+        user = request.env.user
+        if not user._is_public():
+            return f"user-{user.id}"
+        try:
+            address = ipaddress.ip_address(request.httprequest.remote_addr or "")
+        except ValueError:
+            return None
+        if not address.is_global:
+            return None
+        if address.version == 6:  # one connection has a whole /64
+            address = ipaddress.ip_network((address, 64), strict=False).network_address
+        return hmac(request.env(su=True), "pan_helpdesk_web_sender", str(address))
+
+    def _pan_check_flood(self, email, sender):
+        """As many as Odoo takes by mail from one address before it stops: from one
+        sender, and for visitors from one typed address. A customer who is signed in
+        does not wait for who typed theirs."""
         get_param = request.env["ir.config_parameter"].sudo().get_param
         minutes = int(get_param("mail.gateway.loop.minutes", 120))
         most = int(get_param("mail.gateway.loop.threshold", 20))
         request.env.cr.execute(
-            """SELECT count(*) FROM helpdesk_ticket
-                WHERE lower(partner_email) = %s AND pan_web_key IS NOT NULL
+            """SELECT count(*) FILTER (WHERE pan_web_sender = %s),
+                      count(*) FILTER (WHERE lower(partner_email) = %s)
+                 FROM helpdesk_ticket
+                WHERE pan_web_key IS NOT NULL
                   AND create_date > (now() AT TIME ZONE 'UTC') - %s * interval '1 minute'
             """,
-            [email, minutes],
+            [sender, email, minutes],
         )
-        if request.env.cr.fetchone()[0] >= most:
+        by_sender, by_email = request.env.cr.fetchone()
+        if by_sender >= most or (request.env.user._is_public() and by_email >= most):
             raise UserError(request.env._("Too many requests. Please try again later."))
 
     def _pan_form_key(self, values):

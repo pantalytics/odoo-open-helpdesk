@@ -29,6 +29,10 @@ class HelpdeskTicket(models.Model):
             ticket.display_name = ticket.sudo().number
         return result
 
+    def _pan_number_link(self):
+        """A link for the chatter of another document: its readers are others."""
+        return self.with_context(pan_private_as_number=True)._get_html_link()
+
     def _pan_note_origin(self, document):
         """On the document: made from this ticket. Its readers are others."""
         document.message_post_with_source(
