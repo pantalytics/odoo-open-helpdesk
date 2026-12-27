@@ -163,7 +163,10 @@ class TestTicketReport(ReportCase):
         self.assertEqual(
             self.numbers(ticket, december(9, 9), "assign_hours")["assign_hours"], 0
         )
-        copy = ticket.copy()
+        with self.at(december(20, 9)):
+            copy = ticket.copy()
+        # Or the job that closes inactive tickets takes the copy along at once.
+        self.assertEqual(copy.last_stage_update, december(20, 9))
         self.assertEqual(copy.pan_respond_count, 0)
         self.assertNotEqual(copy.pan_first_assigned_date, MONDAY_9)
 

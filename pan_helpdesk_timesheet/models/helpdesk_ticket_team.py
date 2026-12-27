@@ -26,10 +26,30 @@ class HelpdeskTicketTeam(models.Model):
         return teams
 
     def write(self, vals):
-        result = super().write(vals)
-        if {"allow_timesheet", "pan_billable", "default_project_id"} & vals.keys():
-            self._pan_set_up_project()
+        with self.env.protecting(self._pan_keep_order_items(vals)):
+            result = super().write(vals)
+            if {"allow_timesheet", "pan_billable", "default_project_id"} & vals.keys():
+                self._pan_set_up_project()
+            self.env.flush_all()
         return result
+
+    def _pan_keep_order_items(self, vals):
+        """Time Billing starts today: what was closed or worked on before does not go
+        on the hours a customer has now."""
+        if not vals.get("pan_billable"):
+            return []
+        teams = self.sudo().filtered(lambda team: not team.pan_billable)
+        Ticket = self.env["helpdesk.ticket"].sudo().with_context(active_test=False)
+        before = Ticket.search(
+            [
+                ("team_id", "in", teams.ids),
+                "|",
+                ("closed", "=", True),
+                ("timesheet_ids", "!=", False),
+            ]
+        )
+        names = ("sale_line_id", "sale_order_id")
+        return [([Ticket._fields[name] for name in names], before)]
 
     def _pan_set_up_project(self):
         """Hours need a project, and hours to bill one that is billable. Who sets up

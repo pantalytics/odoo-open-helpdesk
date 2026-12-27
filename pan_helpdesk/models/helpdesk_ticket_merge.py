@@ -88,7 +88,23 @@ class HelpdeskTicketMerge(models.TransientModel):
                 )
         merged_tickets.sudo().pan_merged_into_id = self.dst_ticket_id
         merged_tickets._pan_move_links(self.dst_ticket_id)
+        self._pan_take_over_links(merged_tickets)
         return super()._merge_followers(merged_tickets)
+
+    def _pan_take_over_links(self, merged_tickets):
+        """What a ticket is about, of modules that may not be there: every order, and
+        the product and the task when the ticket that stays has none."""
+        kept, merged = self.dst_ticket_id.sudo(), merged_tickets.sudo().sorted("id")
+        if "sale_order_ids" in kept._fields:
+            kept.sale_order_ids |= merged.sale_order_ids
+        if "product_id" in kept._fields and not kept.product_id:
+            kept.product_id = merged.product_id[:1]
+        if "task_id" in kept._fields and not kept.task_id:
+            tasks = merged.task_id
+            if kept.project_id:
+                tasks = tasks.filtered(lambda t: t.project_id == kept.project_id)
+            if task := tasks[:1]:
+                kept.write({"project_id": task.project_id.id, "task_id": task.id})
 
     def _pan_set_customer(self, merged_tickets):
         """That of the first ticket, which is the oldest one with a contact, or else

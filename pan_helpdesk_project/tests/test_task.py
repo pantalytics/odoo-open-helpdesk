@@ -55,6 +55,20 @@ class TestTask(HelpdeskCase):
         with self.assertRaises(UserError):
             self.wizard().action_create_task()
 
+    def test_merge_takes_the_task_along(self):
+        self.team.default_project_id = self.project
+        self.wizard().action_create_task()
+        task = self.ticket.task_id
+        kept = self.ticket.copy()
+        kept.project_id = False
+        self.assertFalse(kept.task_id)
+        tickets = kept | self.ticket
+        self.env["helpdesk.ticket.merge"].with_context(active_ids=tickets.ids).create(
+            {"ticket_ids": [(6, 0, tickets.ids)], "dst_ticket_id": kept.id}
+        ).merge_tickets()
+        self.assertEqual(kept.task_id, task)
+        self.assertEqual(kept.project_id, self.project)
+
     def test_project_the_agent_does_not_see(self):
         self.team.default_project_id = self.hidden
         with self.assertRaises(AccessError):

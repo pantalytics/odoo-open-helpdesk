@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class HelpdeskTicket(models.Model):
@@ -135,6 +136,17 @@ class HelpdeskTicket(models.Model):
             for ticket in self.sudo().filtered(lambda t: not t.closed):
                 ticket.refresh_sla()
         return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_with_hours(self):
+        """The hours would stay, but nobody would bill them any more."""
+        if with_hours := self.sudo().filtered("timesheet_ids"):
+            raise UserError(
+                self.env._(
+                    "There are hours on %(tickets)s. Archive instead of deleting.",
+                    tickets=", ".join(with_hours.mapped("number")),
+                )
+            )
 
     def pan_action_open_order(self):
         self.ensure_one()

@@ -75,9 +75,9 @@ class AccountMoveReversal(models.TransientModel):
         ticket._pan_check_service("pan_use_refunds")
         ticket._pan_one_at_a_time()
         invoices = self.move_ids
-        if not invoices or invoices != invoices.filtered_domain(
-            ticket._pan_refund_domain()
-        ):
+        credited = invoices.sudo()._pan_credited().sudo(False)
+        rest = invoices - credited
+        if not invoices or rest != rest.filtered_domain(ticket._pan_refund_domain()):
             raise UserError(
                 self.env._("Choose posted invoices of the customer of this ticket.")
             )
@@ -93,6 +93,12 @@ class AccountMoveReversal(models.TransientModel):
                     "%(invoice)s already has a draft credit note from this ticket. "
                     "Change that one, or delete it first.",
                     invoice=draft.reversed_entry_id.name,
+                )
+            )
+        if credited:
+            raise UserError(
+                self.env._(
+                    "Already credited in full: %s.", ", ".join(credited.mapped("name"))
                 )
             )
         action = super().reverse_moves(is_modify=is_modify)

@@ -140,7 +140,7 @@ class TestRefund(AccountTestInvoicingCommon):
         self.assertEqual(credit_note.state, "posted")
         self.assertEqual(credit_note.pan_ticket_id, self.ticket)
         self.assertEqual(self.ticket.with_user(self.biller).pan_credit_note_count, 1)
-        with self.assertRaisesRegex(UserError, "Choose posted invoices"):
+        with self.assertRaisesRegex(UserError, "credited in full"):
             self._wizard().refund_moves()
 
     def test_choices(self):
@@ -204,6 +204,30 @@ class TestRefund(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(UserError, "already has a draft credit note"):
             second.refund_moves()
         self.assertEqual(len(self.invoice.reversal_move_ids), 1)
+
+    def test_credited_in_full(self):
+        """Also when it was paid, which Odoo keeps calling paid."""
+        self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=self.invoice.ids
+        ).create({})._create_payments()
+        action = self._wizard().refund_moves()
+        credit_note = self.env["account.move"].browse(action["res_id"])
+        other = self._ticket()
+        self.assertFalse(self._window(other).move_ids[:], "a draft counts")
+        with self.assertRaisesRegex(UserError, "credited in full"):
+            self._wizard(ticket=other).refund_moves()
+        credit_note.action_post()
+        with self.assertRaisesRegex(UserError, "credited in full"):
+            self._wizard().refund_moves()
+
+    def test_credited_in_part(self):
+        action = self._wizard().refund_moves()
+        credit_note = self.env["account.move"].browse(action["res_id"])
+        credit_note.invoice_line_ids.price_unit /= 2
+        credit_note.action_post()
+        self.assertEqual(self._window().move_ids[:], self.invoice)
+        self._wizard().refund_moves()
+        self.assertEqual(len(self.invoice.reversal_move_ids), 2)
 
     def test_cancelled_credit_note(self):
         action = self._wizard().refund_moves()

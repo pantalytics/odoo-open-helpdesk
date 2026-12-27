@@ -38,7 +38,7 @@ class HelpdeskTicket(models.Model):
         """The invoices that can be refunded: of this customer and this company, and
         not already credited in full."""
         ticket = self.sudo()
-        return Domain(
+        domain = Domain(
             [
                 ("move_type", "=", "out_invoice"),
                 ("state", "=", "posted"),
@@ -51,6 +51,8 @@ class HelpdeskTicket(models.Model):
                 ),
             ]
         )
+        invoices = self.env["account.move"].sudo().search(domain)
+        return domain & Domain("id", "not in", invoices._pan_credited().ids)
 
     def _pan_refund_domain_narrowed(self, product):
         """Those of the sales orders on the ticket when these have any. The field

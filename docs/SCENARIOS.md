@@ -248,6 +248,12 @@ demo data and `admin`/`admin`:
 | V08 | Agent | Logs 5 hours on 3 prepaid | -2:00 in red; on the portal only if the team allows it | unit `test_remaining_hours_while_typing`, `test_customer_reads_no_hours_or_orders` |
 | V09 | Agent | Moves a ticket twice to a stage with a text message | One text | unit `test_once_to_the_phone_on_the_ticket` |
 | V11 | Visitor | Types a phone number in the website form or the chatbot | No text message to it; the mail goes out | unit `test_stranger_makes_us_text_nobody` |
+| V12 | Manager | Switches on Time Billing after years of tickets | Closed tickets and those with hours stay off the customer's prepaid hours | unit `test_time_billing_starts_today` |
+| V13 | Agent | Merges tickets with hours on an order | The hours stay on their order | unit `test_merge_keeps_the_hours_on_their_order`, `test_merge_of_two_orders` |
+| V14 | Agent | Corrects the customer of a ticket with hours | The first customer has the prepaid hours back | unit `test_customer_later_or_another_one` |
+| V15 | Manager | Deletes a ticket with hours | Refused, archive instead | unit `test_ticket_with_hours_is_not_deleted` |
+| V16 | Agent | Refunds a paid invoice twice, also from another ticket | Refused | unit `test_credited_in_full` |
+| V17 | Agent | Merges tickets with a sales order, product or task | On the ticket that stays | unit `test_merge_takes_the_task_along`, `test_order_goes_along_in_a_merge` |
 | V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |
 
 ## Set-up, install and removal

@@ -32,3 +32,24 @@ class AccountMove(models.Model):
         if self.env.context.get("pan_show_origin") and operator == "ilike":
             domain = Domain(domain) | Domain("invoice_origin", operator, value)
         return domain
+
+    def _pan_credited(self):
+        """Those with credit notes for all of it, posted or not posted yet."""
+        credited = dict(
+            self.env["account.move"]._read_group(
+                [
+                    ("reversed_entry_id", "in", self.ids),
+                    ("move_type", "=", "out_refund"),
+                    ("state", "!=", "cancel"),
+                ],
+                ["reversed_entry_id"],
+                ["amount_total:sum"],
+            )
+        )
+        return self.filtered(
+            lambda move: (
+                move in credited
+                and move.currency_id.compare_amounts(credited[move], move.amount_total)
+                >= 0
+            )
+        )

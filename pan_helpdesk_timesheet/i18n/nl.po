@@ -165,3 +165,9 @@ msgstr "Urenstaten"
 #: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__total_hours
 msgid "Total Hours"
 msgstr "Totaal uren"
+
+#. module: pan_helpdesk_timesheet
+#. odoo-python
+#: code:addons/pan_helpdesk_timesheet/models/helpdesk_ticket.py:0
+msgid "There are hours on %(tickets)s. Archive instead of deleting."
+msgstr "Er staan uren op %(tickets)s. Archiveer in plaats van te verwijderen."

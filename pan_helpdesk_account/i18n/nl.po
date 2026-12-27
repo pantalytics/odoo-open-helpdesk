@@ -136,3 +136,9 @@ msgstr "Ticket"
 #: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
 msgid "Ticket %s"
 msgstr "Ticket %s"
+
+#. module: pan_helpdesk_account
+#. odoo-python
+#: code:addons/pan_helpdesk_account/wizard/account_move_reversal.py:0
+msgid "Already credited in full: %s."
+msgstr "Al volledig gecrediteerd: %s."

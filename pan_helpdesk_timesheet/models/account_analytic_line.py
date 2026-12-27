@@ -12,8 +12,9 @@ class AccountAnalyticLine(models.Model):
         before = self.so_line._origin
         result = super()._compute_so_line()
         # The line they were on does not hear of it: its lines leave out timesheets.
-        self.env.add_to_compute(
-            self.env["sale.order.line"]._fields["qty_delivered"],
-            before | self.so_line._origin,
-        )
+        for name in ("qty_delivered", "remaining_hours"):
+            self.env.add_to_compute(
+                self.env["sale.order.line"]._fields[name],
+                before | self.so_line._origin,
+            )
         return result

@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import new_test_user, tagged
 
 from .common import TimeCase
@@ -87,6 +87,9 @@ class TestTimeBilling(TimeCase):
         self.assertEqual(ticket.sale_line_id, theirs)
         self.assertEqual(mine.qty_delivered, 0)
         self.assertEqual(theirs.qty_delivered, 1)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual((mine.remaining_hours, theirs.remaining_hours), (10, 9))
 
     def test_hours_billed_afterwards(self):
         order_line = self.order(hours=1, product=self.postpaid)
@@ -137,16 +140,95 @@ class TestTimeBilling(TimeCase):
         mine.partner_id = self.agent.partner_id
         self.assertFalse(ticket.sale_line_id)
 
+    def merge(self, tickets, **values):
+        window = (
+            self.env["helpdesk.ticket.merge"]
+            .with_context(active_ids=tickets.ids)
+            .create({"ticket_ids": [(6, 0, tickets.ids)], **values})
+        )
+        window.merge_tickets()
+        return window.dst_ticket_id
+
     def test_merge_adds_the_hours_up(self):
         one, two = self.new_ticket(), self.new_ticket()
         self.log(one, 1)
         self.log(two, 2)
-        self.env["helpdesk.ticket.merge"].with_context(
-            active_ids=(one | two).ids
-        ).create(
-            {"ticket_ids": [(6, 0, (one | two).ids)], "dst_ticket_id": one.id}
-        ).merge_tickets()
+        self.merge(one | two, dst_ticket_id=one.id)
         self.assertEqual(one.total_hours, 3)
+
+    def test_merge_keeps_the_hours_on_their_order(self):
+        order_line = self.order(hours=1, product=self.postpaid)
+        for new in (False, True):
+            one, two = self.new_ticket(), self.new_ticket(sale_line_id=order_line.id)
+            line = self.log(two, 4)
+            before = order_line.qty_delivered
+            kept = self.merge(
+                one | two,
+                **(
+                    {
+                        "create_new_ticket": True,
+                        "dst_ticket_name": "Both",
+                        "dst_helpdesk_team_id": self.team.id,
+                    }
+                    if new
+                    else {"dst_ticket_id": one.id}
+                ),
+            )
+            self.assertEqual(kept.sale_line_id, order_line)
+            self.assertEqual(line.ticket_id, kept)
+            self.assertEqual(line.so_line, order_line)
+            self.assertEqual(order_line.qty_delivered, before)
+            self.assertEqual(order_line.order_id.invoice_status, "to invoice")
+
+    def test_order_goes_along_in_a_merge(self):
+        if "sale_order_ids" not in self.env["helpdesk.ticket"]._fields:
+            self.skipTest("helpdesk_mgmt_sale is not installed")
+        orders = self.order().order_id | self.order().order_id
+        one = self.new_ticket(sale_order_ids=[(6, 0, orders[0].ids)])
+        two = self.new_ticket(sale_order_ids=[(6, 0, orders[1].ids)])
+        self.merge(one | two, dst_ticket_id=one.id)
+        self.assertEqual(one.sale_order_ids, orders)
+
+    def test_merge_of_two_orders(self):
+        first, second = self.order(), self.order()
+        one = self.new_ticket(sale_line_id=first.id)
+        two = self.new_ticket(sale_line_id=second.id)
+        self.log(one, 1)
+        self.log(two, 2)
+        self.merge(one | two, dst_ticket_id=one.id)
+        self.assertEqual((first.qty_delivered, second.qty_delivered), (1, 2))
+        one.name = "Printer"
+        one.priority = "3"
+        self.assertEqual((first.qty_delivered, second.qty_delivered), (1, 2))
+        self.assertEqual((first.remaining_hours, second.remaining_hours), (9, 8))
+
+    def test_time_billing_starts_today(self):
+        self.team.pan_billable = False
+        self.project.allow_billable = False
+        closed, busy, waiting = (self.new_ticket() for _ in range(3))
+        self.log(closed, 2)
+        self.log(busy, 3)
+        closed.stage_id = self.stage_done
+        order_line = self.order()
+        self.team.pan_billable = True
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertTrue(self.project.allow_billable)
+        self.assertEqual(order_line.remaining_hours, 10)
+        self.assertFalse((closed | busy).sale_line_id)
+        self.assertEqual(waiting.sale_line_id, order_line)
+        busy.sale_line_id = order_line
+        self.assertEqual(order_line.remaining_hours, 7)
+
+    def test_ticket_with_hours_is_not_deleted(self):
+        ticket = self.new_ticket()
+        self.log(ticket, 1)
+        manager = new_test_user(
+            self.env, "pan-mona", groups="helpdesk_mgmt.group_helpdesk_manager"
+        )
+        with self.assertRaisesRegex(UserError, "Archive"):
+            ticket.with_user(manager).unlink()
+        self.new_ticket().with_user(manager).unlink()
 
     def test_sla_for_who_bought_hours(self):
         order_line = self.order()

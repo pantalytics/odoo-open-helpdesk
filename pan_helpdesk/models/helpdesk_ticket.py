@@ -81,6 +81,8 @@ class HelpdeskTicket(models.Model):
         readonly=False,
     )
 
+    # A copy is new: nobody left it lying since the original last moved.
+    last_stage_update = fields.Datetime(copy=False)
     pan_merged_into_id = fields.Many2one(
         "helpdesk.ticket",
         string="Merged into",
