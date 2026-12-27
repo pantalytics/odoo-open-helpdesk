@@ -1,0 +1,176 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_forum
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.helpdesk_ticket_form
+msgid "<span class=\"o_stat_text\">Forum Post</span>"
+msgstr "<span class=\"o_stat_text\">Forumbericht</span>"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__allowed_forum_ids
+msgid "Allowed Forum"
+msgstr "Toegestaan forum"
+
+#. module: pan_helpdesk_forum
+#. odoo-python
+#: code:addons/pan_helpdesk_forum/wizard/share_on_forum.py:0
+msgid "Choose a forum of the team."
+msgstr "Kies een forum van het team."
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.post_display
+msgid "Create Ticket"
+msgstr "Ticket maken"
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.share_on_forum_form
+msgid "Create and View Post"
+msgstr "Bericht maken en bekijken"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,help:pan_helpdesk_forum.field_helpdesk_ticket_team__pan_forum_ids
+msgid ""
+"Customers search these on the page of this team. A visitor finds what the "
+"forum shows them."
+msgstr ""
+"Klanten zoeken hierin op de pagina van dit team. Een bezoeker vindt wat het "
+"forum aan die bezoeker toont."
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__content
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.share_on_forum_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_forum_post__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket_team__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__forum_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.team_page
+msgid "Forum"
+msgstr "Forum"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model,name:pan_helpdesk_forum.model_forum_post
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket__pan_forum_post_id
+msgid "Forum Post"
+msgstr "Forumbericht"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket_team__pan_forum_ids
+msgid "Forums"
+msgstr "Forums"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model,name:pan_helpdesk_forum.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskticket"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model,name:pan_helpdesk_forum.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_forum_post__id
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket__id
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket_team__id
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_helpdesk_forum
+#. odoo-python
+#: code:addons/pan_helpdesk_forum/models/helpdesk_ticket.py:0
+msgid "On the forum: %s"
+msgstr "Op het forum: %s"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_helpdesk_ticket__pan_has_forum
+msgid "Has Forum"
+msgstr "Heeft forum"
+
+#. module: pan_helpdesk_forum
+#: model:ir.actions.act_window,name:pan_helpdesk_forum.share_on_forum_action
+#: model:ir.model,name:pan_helpdesk_forum.model_pan_helpdesk_share_on_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.helpdesk_ticket_form
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.share_on_forum_form
+msgid "Share on Forum"
+msgstr "Delen op forum"
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.team_page
+msgid "Solved"
+msgstr "Opgelost"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__tag_ids
+msgid "Tags"
+msgstr "Labels"
+
+#. module: pan_helpdesk_forum
+#. odoo-python
+#: code:addons/pan_helpdesk_forum/wizard/share_on_forum.py:0
+msgid "This ticket is on the forum already."
+msgstr "Dit ticket staat al op het forum."
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__ticket_id
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: pan_helpdesk_forum
+#: model:ir.actions.act_window,name:pan_helpdesk_forum.ticket_from_post_action
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_forum_post__pan_ticket_ids
+msgid "Tickets"
+msgstr "Tickets"
+
+#. module: pan_helpdesk_forum
+#: model:ir.model.fields,field_description:pan_helpdesk_forum.field_pan_helpdesk_share_on_forum__name
+msgid "Title"
+msgstr "Titel"
+
+#. module: pan_helpdesk_forum
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_forum.post_display
+msgid "View Ticket"
+msgstr "Ticket bekijken"

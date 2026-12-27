@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_team_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.form.pan.livechat</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_team_form" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    name="pan_action_livechat"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-comments"
+                    groups="im_livechat.im_livechat_group_manager"
+                >
+                    <div class="o_stat_info"><span class="o_stat_text">Live Chat</span></div>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

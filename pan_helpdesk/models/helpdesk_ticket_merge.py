@@ -36,7 +36,10 @@ class HelpdeskTicketMerge(models.TransientModel):
                 )
             )
         merge = self.sudo().with_context(pan_merging=True)
-        return super(HelpdeskTicketMerge, merge).merge_tickets()
+        action = super(HelpdeskTicketMerge, merge).merge_tickets()
+        merged = (tickets.sudo() - merge.dst_ticket_id).filtered(lambda t: not t.closed)
+        merge.dst_ticket_id.ticket_sla_ids._pan_take_over(merged.ticket_sla_ids)
+        return action
 
     def _pan_who(self, ticket):
         return (
@@ -78,6 +81,11 @@ class HelpdeskTicketMerge(models.TransientModel):
         """The new ticket is there and nobody heard of it yet: give it its customer."""
         if self.create_new_ticket:
             self._pan_set_customer(merged_tickets)
+            if not self.dst_ticket_id.priority:
+                # OCA leaves it out when they differ, and then no SLA fits.
+                self.dst_ticket_id.priority = max(
+                    filter(None, merged_tickets.mapped("priority")), default=False
+                )
         merged_tickets.pan_merged_into_id = self.dst_ticket_id
         return super()._merge_followers(merged_tickets)
 

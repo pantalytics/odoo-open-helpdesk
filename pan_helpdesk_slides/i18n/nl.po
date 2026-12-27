@@ -1,0 +1,42 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_slides
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_slides
+#: model:ir.model.fields,field_description:pan_helpdesk_slides.field_helpdesk_ticket_team__pan_course_ids
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_slides.team_page
+msgid "Courses"
+msgstr "Cursussen"
+
+#. module: pan_helpdesk_slides
+#: model:ir.model.fields,help:pan_helpdesk_slides.field_helpdesk_ticket_team__pan_course_ids
+msgid ""
+"Customers search these on the page of this team. A visitor finds the "
+"published courses that are shown to them."
+msgstr ""
+"Klanten zoeken hierin op de pagina van dit team. Een bezoeker vindt de "
+"gepubliceerde cursussen die aan die bezoeker worden getoond."
+
+#. module: pan_helpdesk_slides
+#: model:ir.model.fields,field_description:pan_helpdesk_slides.field_helpdesk_ticket_team__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_slides
+#: model:ir.model,name:pan_helpdesk_slides.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_slides
+#: model:ir.model.fields,field_description:pan_helpdesk_slides.field_helpdesk_ticket_team__id
+msgid "ID"
+msgstr "ID"

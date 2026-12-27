@@ -28,6 +28,7 @@ def post_init_hook(env):
     companies.helpdesk_mgmt_ticket_auto_assign = False
     announce_old_breaches(env)
     keep_old_inactive_warnings(env)
+    env["helpdesk.ticket"]._pan_fill_times()
     everything = {"active_test": False}
     if not any(
         env[model].with_context(**everything).search_count([], limit=1)

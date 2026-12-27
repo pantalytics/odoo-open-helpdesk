@@ -1,7 +1,9 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import hashlib
 from urllib.parse import urlencode
 
+from odoo import fields
 from odoo.addons.helpdesk_mgmt.controllers.main import HelpdeskTicketController
 from odoo.addons.helpdesk_mgmt.controllers.myaccount import CustomerPortalHelpdesk
 from odoo.exceptions import AccessError, MissingError
@@ -19,6 +21,28 @@ class PanPortal(CustomerPortalHelpdesk):
         if model_name == "helpdesk.ticket" and hidden(document_id):
             raise AccessError(request.env._("This ticket is not in the portal."))
         return super()._document_check_access(model_name, document_id, access_token)
+
+    @route()
+    def portal_my_tickets(self, **kw):
+        """What somebody typed in the address and the list does not know counts for
+        nothing."""
+        known = {
+            "sortby": self._ticket_get_searchbar_sortings(),
+            "groupby": self._ticket_get_searchbar_groupby(),
+            "search_in": self._ticket_get_searchbar_inputs(),
+            "filterby": self._get_searchbar_filters(),
+        }
+        for name, options in known.items():
+            if kw.get(name) not in options:
+                kw.pop(name, None)
+        for name in ("date_begin", "date_end"):
+            try:
+                fields.Datetime.to_datetime(kw.get(name))
+            except ValueError:
+                del kw[name]
+        if kw.get("search"):
+            kw["search"] = kw["search"].replace("\0", "")
+        return super().portal_my_tickets(**kw)
 
     @route()
     def portal_my_ticket(self, ticket_id, access_token=None, **kw):
@@ -52,12 +76,33 @@ class PanTicketController(HelpdeskTicketController):
     @route()
     def submit_ticket(self, **kw):
         """A ticket can go to a team customers do not see: say that it arrived."""
-        response = super().submit_ticket(**kw)
-        ticket_id = int(response.location.rsplit("/", 1)[-1])
+        Ticket = request.env["helpdesk.ticket"]
+        before = Ticket._pan_sent_before(self._prepare_submit_ticket_vals(**kw))
+        if before:
+            self._pan_add_files(before)
+            response = request.redirect(f"/my/ticket/{before.id}")
+        else:
+            response = super().submit_ticket(**kw)
+        ticket_id = before.id or int(response.location.rsplit("/", 1)[-1])
         if not hidden(ticket_id):
             return response
         request.session["pan_ticket_received"] = ticket_id
         return request.redirect("/my/tickets/received")
+
+    def _pan_add_files(self, ticket):
+        """Sent again with a file that was forgotten the first time."""
+        there = set(ticket.attachment_ids.mapped("checksum"))
+        for file in request.httprequest.files.getlist("attachment"):
+            data = file.read()
+            if file.filename and hashlib.sha1(data).hexdigest() not in there:
+                request.env["ir.attachment"].sudo().create(
+                    {
+                        "name": file.filename,
+                        "raw": data,
+                        "res_model": ticket._name,
+                        "res_id": ticket.id,
+                    }
+                )
 
     @route("/my/tickets/received", type="http", auth="user", website=True)
     def pan_ticket_received(self, **kw):
