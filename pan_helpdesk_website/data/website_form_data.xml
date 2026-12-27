@@ -3,7 +3,7 @@
     <record id="helpdesk_mgmt.model_helpdesk_ticket" model="ir.model">
         <field name="website_form_key">pan_create_ticket</field>
         <field name="website_form_access">True</field>
-        <field name="website_form_label">Create a Ticket</field>
+        <field name="website_form_label">Helpdesk Ticket</field>
     </record>
     <!-- Of these priority, category and properties only when the team put them on its
          form: models/ir_model.py. -->

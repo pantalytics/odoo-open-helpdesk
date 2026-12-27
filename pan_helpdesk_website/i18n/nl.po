@@ -1,0 +1,376 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_website
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/models/helpdesk_ticket_team.py:0
+msgid "%s is not for customers: it cannot have a form on the website."
+msgstr "%s is niet voor klanten en kan geen formulier op de website hebben."
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.thanks_page
+msgid ""
+"<i class=\"fa fa-check-circle fa-4x text-success\" role=\"img\" aria-"
+"label=\"Received\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle fa-4x text-success\" role=\"img\" aria-"
+"label=\"Ontvangen\"/>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.helpdesk_ticket_team_form
+msgid "<span class=\"o_stat_text\">Go to Website</span>"
+msgstr "<span class=\"o_stat_text\">Ga naar website</span>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid "<span class=\"s_website_form_label_content\">Attachments</span>"
+msgstr "<span class=\"s_website_form_label_content\">Bijlagen</span>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid ""
+"<span class=\"s_website_form_label_content\">Subject</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Onderwerp</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid ""
+"<span class=\"s_website_form_label_content\">Your Email</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Je e-mailadres</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid ""
+"<span class=\"s_website_form_label_content\">Your Name</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Je naam</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid ""
+"<span class=\"s_website_form_label_content\">Your Question</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Je vraag</span><span "
+"class=\"s_website_form_mark\"> *</span>"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket_team__is_published
+msgid ""
+"A page on the website with a form: visitors send in a ticket without a "
+"login."
+msgstr ""
+"Een pagina op de website met een formulier: bezoekers sturen een ticket in "
+"zonder in te loggen."
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Attachments"
+msgstr "Bijlagen"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__can_publish
+msgid "Can Publish"
+msgstr "Kan publiceren"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+msgid "Contact Us"
+msgstr "Neem contact op"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__pan_website_description
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.helpdesk_ticket_team_form
+msgid "Description on the website"
+msgstr "Omschrijving op de website"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_ir_model__display_name
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_website__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "File"
+msgstr "Bestand"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket__pan_web_key
+msgid "Fingerprint of the website form"
+msgstr "Vingerafdruk van het websiteformulier"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__pan_website_form
+msgid "Form on the website"
+msgstr "Formulier op de website"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/models/website.py:0
+#: model:website.menu,name:pan_helpdesk_website.website_menu_1
+#: model:website.menu,name:pan_helpdesk_website.website_menu_2
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.teams_page
+msgid "Help"
+msgstr "Hulp"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/main.py:0
+msgid "Helpdesk"
+msgstr "Helpdesk"
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Helpdesk Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_website
+#: model:ir.model,name:pan_helpdesk_website.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskticket"
+
+#. module: pan_helpdesk_website
+#: model:ir.model,name:pan_helpdesk_website.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_website__pan_helpdesk_menu_made
+msgid "Helpdesk menu made"
+msgstr "Helpdeskmenu gemaakt"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.thanks_page
+msgid "Home"
+msgstr "Home"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket__id
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__id
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_ir_model__id
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_website__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_website
+#: model:ir.model,name:pan_helpdesk_website.model_ir_model
+msgid "Models"
+msgstr "Modellen"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+msgid "Nothing found."
+msgstr "Niets gevonden."
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "Other information"
+msgstr "Overige informatie"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket_team__website_id
+msgid "Restrict to a specific website."
+msgstr "Beperk tot een specifieke website."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__is_seo_optimized
+msgid "SEO optimized"
+msgstr "SEO geoptimaliseerd"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+msgid "Search"
+msgstr "Zoeken"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+msgid "Search..."
+msgstr "Zoeken..."
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.default_form
+msgid "Send"
+msgstr "Versturen"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "Send at most %(files)s files, together no more than %(size)s MB."
+msgstr "Stuur hooguit %(files)s bestanden, samen niet groter dan %(size)s MB."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__seo_name
+msgid "Seo name"
+msgstr "SEO-naam"
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Subject"
+msgstr "Onderwerp"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.thanks_page
+msgid "Thank you"
+msgstr "Bedankt"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket_team__website_absolute_url
+msgid "The full absolute URL to access the document through the website."
+msgstr "De volledige absolute URL om het document via de website te openen."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket_team__website_url
+msgid "The full relative URL to access the document through the website."
+msgstr "De volledige relatieve URL om het document via de website te openen."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_website__pan_helpdesk_menu_made
+msgid ""
+"The link to the helpdesk is put in the menu once. From then on the menu is "
+"as the user leaves it."
+msgstr ""
+"De link naar de helpdesk komt één keer in het menu. Daarna blijft het menu "
+"zoals de gebruiker het achterlaat."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,help:pan_helpdesk_website.field_helpdesk_ticket__pan_web_key
+msgid "The same form sent twice in a few minutes is one ticket."
+msgstr ""
+"Hetzelfde formulier dat binnen een paar minuten twee keer is verstuurd, is "
+"één ticket."
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "The team that gets the tickets."
+msgstr "Het team dat de tickets krijgt."
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.teams_page
+msgid "There is no form open at the moment."
+msgstr "Er is op dit moment geen formulier open."
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "This form is closed."
+msgstr "Dit formulier is gesloten."
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "This text is too long."
+msgstr "Deze tekst is te lang."
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.thanks_page
+msgid "Ticket number:"
+msgstr "Ticketnummer:"
+
+#. module: pan_helpdesk_website
+#. odoo-python
+#: code:addons/pan_helpdesk_website/controllers/form.py:0
+msgid "Too many requests. Please try again later."
+msgstr "Te veel aanvragen. Probeer het later opnieuw."
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_published
+msgid "Visible on current website"
+msgstr "Zichtbaar op huidige website"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.thanks_page
+msgid "We received your request."
+msgstr "We hebben je aanvraag ontvangen."
+
+#. module: pan_helpdesk_website
+#: model:ir.model,name:pan_helpdesk_website.model_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_id
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.helpdesk_ticket_team_form
+msgid "Website"
+msgstr "Website"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_absolute_url
+msgid "Website Absolute URL"
+msgstr "Absolute website-URL"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__is_published
+msgid "Website Form"
+msgstr "Websiteformulier"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_url
+msgid "Website URL"
+msgstr "Website-URL"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_meta_description
+msgid "Website meta description"
+msgstr "Website meta-omschrijving"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_meta_keywords
+msgid "Website meta keywords"
+msgstr "Website meta-trefwoorden"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_meta_title
+msgid "Website meta title"
+msgstr "Website metatitel"
+
+#. module: pan_helpdesk_website
+#: model:ir.model.fields,field_description:pan_helpdesk_website.field_helpdesk_ticket_team__website_meta_og_img
+msgid "Website opengraph image"
+msgstr "Website opengraph-afbeelding"
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Your Email"
+msgstr "Je e-mailadres"
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Your Name"
+msgstr "Je naam"
+
+#. module: pan_helpdesk_website
+#. odoo-javascript
+#: code:addons/pan_helpdesk_website/static/src/js/form_editor.js:0
+msgid "Your Question"
+msgstr "Je vraag"
+
+#. module: pan_helpdesk_website
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_website.team_page
+msgid "breadcrumb"
+msgstr "kruimelpad"

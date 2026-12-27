@@ -14,6 +14,9 @@ from .common import WebsiteCase
 
 @tagged("post_install", "-at_install")
 class TestWebsiteForm(WebsiteCase):
+    def thanks(self):
+        return self.url_open("/helpdesk/thank-you").text.split('id="wrap"')[1]
+
     def test_visitor_sends_a_ticket(self):
         answer = self.send()
         ticket = self.tickets()
@@ -158,7 +161,7 @@ class TestWebsiteForm(WebsiteCase):
     def test_address_of_a_contact(self):
         """The contact is the customer, as with a mail. The visitor cannot tell."""
         stranger = self.send()
-        thanks = self.url_open("/helpdesk/thank-you").text
+        thanks = self.thanks()
         number = self.tickets().number
         self.start = self.tickets().id
         answer = self.send(partner_email="Ada@Customer.example.com")
@@ -166,7 +169,7 @@ class TestWebsiteForm(WebsiteCase):
         self.assertEqual(ticket.partner_id, self.customer)
         self.assertEqual(answer.keys(), stranger.keys())
         self.assertEqual(
-            self.url_open("/helpdesk/thank-you").text.replace(ticket.number, "N"),
+            self.thanks().replace(ticket.number, "N"),
             thanks.replace(number, "N"),
         )
         self.assertEqual(ticket.partner_name, "Vera Visitor")

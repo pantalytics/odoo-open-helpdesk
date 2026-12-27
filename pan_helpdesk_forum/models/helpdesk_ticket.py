@@ -17,7 +17,7 @@ class HelpdeskTicket(models.Model):
         ondelete="set null",
         groups="base.group_user",
     )
-    pan_has_forum = fields.Boolean(compute="_compute_pan_has_forum")
+    pan_has_forum = fields.Boolean("Has Forum", compute="_compute_pan_has_forum")
 
     @api.depends("team_id")
     def _compute_pan_has_forum(self):

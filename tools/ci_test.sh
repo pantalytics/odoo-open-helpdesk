@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install pan_helpdesk in a fresh database and run its tests, together with
+# Install pan_helpdesk and its bridges in a fresh database and run its tests, together with
 # the post-install tests of the OCA modules it builds on.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
@@ -32,7 +32,18 @@ fi
 echo "OCA/helpdesk at $(git -C "$oca" rev-parse HEAD 2>/dev/null || echo unknown)"
 
 tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge,/helpdesk_mgmt_rating,/helpdesk_ticket_close_inactive,/helpdesk_ticket_partner_response"
-odoo_args=(-i pan_helpdesk --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
+modules="pan_helpdesk"
+# The bridges to Odoo's own apps. One per line, so that two branches merge.
+for bridge in \
+  pan_helpdesk_forum \
+  pan_helpdesk_livechat \
+  pan_helpdesk_slides \
+  pan_helpdesk_website \
+; do
+  modules+=",$bridge"
+  tags+=",/$bridge"
+done
+odoo_args=(-i "$modules" --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
 
 if [[ -n "${ODOO_SRC:-}" ]]; then
   db="helpdesk_ci_$$"
