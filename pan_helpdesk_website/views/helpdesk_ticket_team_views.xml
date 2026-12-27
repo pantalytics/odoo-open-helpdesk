@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_team_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.form.pan.website</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_team_form" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    name="open_website_url"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-globe"
+                    invisible="not is_published"
+                >
+                    <div class="o_stat_info"><span class="o_stat_text">Go to Website</span></div>
+                </button>
+            </div>
+            <notebook position="before">
+                <group name="pan_website" string="Website">
+                    <group name="pan_website_form">
+                        <field name="is_published" invisible="not pan_portal_visible" />
+                        <field
+                            name="website_id"
+                            options="{'no_create': True}"
+                            groups="website.group_multi_website"
+                            invisible="not is_published"
+                        />
+                    </group>
+                    <group name="pan_help_center" />
+                </group>
+            </notebook>
+            <notebook position="inside">
+                <page name="pan_website" string="Website" invisible="not is_published">
+                    <field name="pan_website_description" placeholder="Description on the website" />
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

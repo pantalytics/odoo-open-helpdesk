@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The form of a team until somebody edits it on the website. From then on it is
+         the team's: the field pan_website_form. -->
+    <template id="default_form" name="Helpdesk: form">
+        <section class="s_website_form pt16 pb16" data-vcss="001" data-snippet="s_website_form" data-name="Form">
+            <div class="container-fluid px-0">
+                <form
+                    id="pan_helpdesk_form"
+                    action="/website/form/"
+                    method="post"
+                    enctype="multipart/form-data"
+                    class="o_mark_required"
+                    data-mark="*"
+                    data-pre-fill="true"
+                    data-model_name="helpdesk.ticket"
+                    data-success-mode="redirect"
+                    data-success-page="/helpdesk/thank-you"
+                    hide-change-model="true"
+                >
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                            <div class="mb-0 py-2 col-12 s_website_form_field  s_website_form_required" data-type="char" data-name="Field">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="pan_helpdesk_name">
+                                        <span class="s_website_form_label_content">Your Name</span><span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <div class="col-sm">
+                                        <input id="pan_helpdesk_name" type="text" class="form-control s_website_form_input" name="partner_name" required="" data-fill-with="name" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_model_required s_website_form_required" data-type="email" data-name="Field">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="pan_helpdesk_email">
+                                        <span class="s_website_form_label_content">Your Email</span><span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <div class="col-sm">
+                                        <input id="pan_helpdesk_email" type="email" class="form-control s_website_form_input" name="partner_email" required="" data-fill-with="email" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_model_required s_website_form_required" data-type="char" data-name="Field">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="pan_helpdesk_subject">
+                                        <span class="s_website_form_label_content">Subject</span><span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <div class="col-sm">
+                                        <input id="pan_helpdesk_subject" type="text" class="form-control s_website_form_input" name="name" required="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_field  s_website_form_required" data-type="text" data-name="Field">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="pan_helpdesk_question">
+                                        <span class="s_website_form_label_content">Your Question</span><span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <div class="col-sm">
+                                        <textarea id="pan_helpdesk_question" class="form-control s_website_form_input" name="description" required="" rows="6"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_custom" data-type="binary" data-name="Field">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="pan_helpdesk_files">
+                                        <span class="s_website_form_label_content">Attachments</span>
+                                    </label>
+                                    <div class="col-sm">
+                                        <input id="pan_helpdesk_files" type="file" class="form-control s_website_form_input" name="Attachments" multiple="" data-max-files-number="10" data-max-file-size="10" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_field s_website_form_dnone">
+                                <div class="row s_col_no_resize s_col_no_bgcolor">
+                                    <div class="col-sm">
+                                        <input type="hidden" class="form-control s_website_form_input" name="team_id" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                                <div style="width: 200px" class="s_website_form_label" />
+                                <a href="#" role="button" class="btn btn-primary btn-lg s_website_form_send">Send</a>
+                                <span id="s_website_form_result" />
+                            </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </template>
+
+    <template id="team_page" name="Helpdesk: team">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="team.name" />
+            <div id="wrap">
+                <div class="container pt-4 pb-5">
+                    <nav t-if="several" aria-label="breadcrumb">
+                        <ol class="breadcrumb ps-0">
+                            <li class="breadcrumb-item"><a href="/helpdesk">Help</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><t t-out="team.name" /></li>
+                        </ol>
+                    </nav>
+                    <h1 t-field="team.name" />
+                    <div t-field="team.pan_website_description" />
+                    <div id="help_center" t-if="help_center" class="mt-4">
+                        <form method="get" role="search" t-att-action="team.website_url" class="input-group mb-4">
+                            <input
+                                type="search"
+                                name="search"
+                                class="form-control"
+                                placeholder="Search..."
+                                aria-label="Search"
+                                t-att-value="search"
+                            />
+                            <button type="submit" class="btn btn-primary" aria-label="Search">
+                                <i class="oi oi-search" />
+                            </button>
+                        </form>
+                        <div class="row" id="help_center_sections" />
+                        <h2 class="mt-5" id="contact">Contact Us</h2>
+                    </div>
+                    <!-- Outside the form, which the user may edit: Odoo's form reads it. -->
+                    <span
+                        class="d-none"
+                        data-for="pan_helpdesk_form"
+                        t-att-data-values="{'team_id': team.id}"
+                    />
+                    <div t-field="team.pan_website_form"><t t-out="default_form" /></div>
+                </div>
+                <div class="oe_structure" id="oe_structure_pan_helpdesk_team" />
+            </div>
+        </t>
+    </template>
+
+    <template id="teams_page" name="Helpdesk: teams">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Help</t>
+            <div id="wrap">
+                <div class="oe_structure" id="oe_structure_pan_helpdesk_teams_top" />
+                <div class="container pt-4 pb-5">
+                    <h1>Help</h1>
+                    <p t-if="not teams">There is no form open at the moment.</p>
+                    <div class="row g-3 mt-1">
+                        <div t-foreach="teams" t-as="team" class="col-12 col-md-6 col-lg-4">
+                            <a t-att-href="team.website_url" class="card h-100 text-decoration-none text-reset">
+                                <div class="card-body">
+                                    <h2 class="h5 card-title" t-out="team.name" />
+                                    <p
+                                        class="card-text text-muted"
+                                        t-out="team._pan_website_teaser()"
+                                    />
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="oe_structure" id="oe_structure_pan_helpdesk_teams_bottom" />
+            </div>
+        </t>
+    </template>
+
+    <template id="thanks_page" name="Helpdesk: thank you">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Thank you</t>
+            <div id="wrap">
+                <div class="container pt-5 pb-5 text-center">
+                    <i class="fa fa-check-circle fa-4x text-success" role="img" aria-label="Received" />
+                    <h1 class="mt-3">Thank you</h1>
+                    <p class="lead">We received your request.</p>
+                    <p t-if="number" class="lead">
+                        Ticket number: <strong t-out="number" />
+                    </p>
+                    <a href="/" class="btn btn-primary mt-3">Home</a>
+                </div>
+                <div class="oe_structure" id="oe_structure_pan_helpdesk_thanks" />
+            </div>
+        </t>
+    </template>
+</odoo>
