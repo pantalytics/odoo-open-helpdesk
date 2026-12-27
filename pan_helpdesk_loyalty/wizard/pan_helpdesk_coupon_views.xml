@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_helpdesk_coupon_form" model="ir.ui.view">
+        <field name="name">pan.helpdesk.coupon.form</field>
+        <field name="model">pan.helpdesk.coupon</field>
+        <field name="arch" type="xml">
+            <form string="Generate a Coupon">
+                <field name="ticket_id" invisible="1" />
+                <field name="last_card_id" invisible="1" />
+                <field name="card_id" invisible="1" />
+                <field name="can_share" invisible="1" />
+                <field name="program_domain" invisible="1" />
+                <group>
+                    <field
+                        name="program_id"
+                        domain="program_domain or []"
+                        options="{'no_create': True, 'no_open': True}"
+                        readonly="card_id"
+                    />
+                    <field name="valid_until" readonly="card_id" />
+                    <field name="code" widget="CopyClipboardChar" invisible="not card_id" />
+                </group>
+                <footer>
+                    <button
+                        name="action_send"
+                        string="Send by Email"
+                        type="object"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button
+                        name="action_share"
+                        string="Get Share Link"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not can_share"
+                    />
+                    <button
+                        name="action_create"
+                        string="Show Code"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="card_id"
+                    />
+                    <button
+                        string="Discard"
+                        class="btn-secondary"
+                        special="cancel"
+                        data-hotkey="x"
+                        invisible="card_id"
+                    />
+                    <button
+                        string="Close"
+                        class="btn-secondary"
+                        special="cancel"
+                        data-hotkey="x"
+                        invisible="not card_id"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -5,6 +5,7 @@ from . import helpdesk_close_inactive
 from . import helpdesk_sla
 from . import helpdesk_ticket_sla
 from . import helpdesk_ticket
+from . import helpdesk_ticket_links
 from . import helpdesk_ticket_merge
 from . import helpdesk_ticket_stage
 from . import helpdesk_ticket_team

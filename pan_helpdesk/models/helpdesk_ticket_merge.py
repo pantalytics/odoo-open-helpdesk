@@ -79,6 +79,7 @@ class HelpdeskTicketMerge(models.TransientModel):
         if self.create_new_ticket:
             self._pan_set_customer(merged_tickets)
         merged_tickets.pan_merged_into_id = self.dst_ticket_id
+        merged_tickets._pan_move_links(self.dst_ticket_id)
         return super()._merge_followers(merged_tickets)
 
     def _pan_set_customer(self, merged_tickets):

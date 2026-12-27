@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install pan_helpdesk in a fresh database and run its tests, together with
-# the post-install tests of the OCA modules it builds on.
+# Install pan_helpdesk and its bridges to other apps in a fresh database and run
+# their tests, together with the post-install tests of the OCA modules it builds on.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
@@ -31,8 +31,10 @@ if [[ -z "$oca" ]]; then
 fi
 echo "OCA/helpdesk at $(git -C "$oca" rev-parse HEAD 2>/dev/null || echo unknown)"
 
-tags="/pan_helpdesk,/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge,/helpdesk_mgmt_rating,/helpdesk_ticket_close_inactive,/helpdesk_ticket_partner_response"
-odoo_args=(-i pan_helpdesk --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
+# Every module here, so a new bridge is tested without a change to this file.
+ours="$(cd "$here" && ls -d pan_helpdesk* | paste -sd,)"
+tags="/${ours//,/,/},/helpdesk_mgmt,/helpdesk_mgmt_sla,/helpdesk_mgmt_merge,/helpdesk_mgmt_rating,/helpdesk_ticket_close_inactive,/helpdesk_ticket_partner_response"
+odoo_args=(-i "$ours" --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
 
 if [[ -n "${ODOO_SRC:-}" ]]; then
   db="helpdesk_ci_$$"
@@ -61,4 +63,6 @@ echo "summary: ${summary:-none}"
 [[ -n "$summary" ]] || { echo "No test summary: the tests did not run."; exit 1; }
 [[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
 [[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
-grep -q "pan_helpdesk.tests" "$log" || { echo "pan_helpdesk's own tests did not run."; exit 1; }
+for module in ${ours//,/ }; do
+  grep -q "addons.$module.tests" "$log" || { echo "$module's own tests did not run."; exit 1; }
+done

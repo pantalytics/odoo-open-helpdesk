@@ -14,6 +14,10 @@
             <xpath expr="//group[@name='right']" position="inside">
                 <field name="pan_assign_method" />
             </xpath>
+            <!-- Each bridge to another app shows it, with its title and a switch. -->
+            <xpath expr="//group[@name='right']" position="after">
+                <group name="pan_after_sales" invisible="1" />
+            </xpath>
         </field>
     </record>
 
