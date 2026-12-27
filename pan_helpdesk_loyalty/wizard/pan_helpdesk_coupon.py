@@ -26,7 +26,9 @@ class PanHelpdeskCoupon(models.TransientModel):
         compute="_compute_last_card_id", store=True, readonly=False
     )
     card_id = fields.Many2one("loyalty.card", readonly=True, ondelete="cascade")
-    code = fields.Char(related="card_id.code", string="Coupon Code")
+    code = fields.Char(
+        string="Coupon Code", compute="_compute_code", compute_sudo=False
+    )
     can_share = fields.Boolean(compute="_compute_can_share")
 
     def _has_field_access(self, field, operation):
@@ -34,6 +36,14 @@ class PanHelpdeskCoupon(models.TransientModel):
         if operation == "write" and field.name == "card_id" and not self.env.su:
             return False
         return super()._has_field_access(field, operation)
+
+    @api.depends("card_id")
+    def _compute_code(self):
+        """Of the coupon this window made. An onchange can name any other one."""
+        for wizard in self:
+            card = wizard._origin.card_id
+            made_here = card and card.sudo().pan_ticket_id == wizard.ticket_id._origin
+            wizard.code = card.code if made_here else False
 
     @api.depends("ticket_id")
     def _compute_program_domain(self):

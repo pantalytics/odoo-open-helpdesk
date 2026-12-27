@@ -220,6 +220,60 @@ class TestTimeBilling(TimeCase):
         busy.sale_line_id = order_line
         self.assertEqual(order_line.remaining_hours, 7)
 
+    def test_task_leaves_the_hours_on_their_order(self):
+        order_line = self.order()
+        ticket = self.new_ticket()
+        self.log(ticket, 3)
+        Project = self.env["project.project"]
+        plain = Project.create({"name": "Workshop"})
+        plain.allow_billable = False
+        bills = Project.create({"name": "Visits", "allow_billable": True})
+        Wizard = self.env["pan.helpdesk.create.task"]
+        values = {"ticket_id": ticket.id, "name": "Fix it"}
+        with self.assertRaisesRegex(UserError, "Workshop"):
+            Wizard.create({**values, "project_id": plain.id}).action_create_task()
+        self.assertEqual(order_line.remaining_hours, 7)
+        wizard = Wizard.create({**values, "project_id": bills.id})
+        self.assertNotIn(plain, Project.search(wizard.project_domain))
+        wizard.action_create_task()
+        self.assertTrue(ticket.task_id)
+        self.assertEqual(ticket.sale_line_id, order_line)
+        self.assertEqual(order_line.remaining_hours, 7)
+        # Somebody picks the project by hand: what was worked stays on the order.
+        ticket.project_id = plain
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(ticket.timesheet_ids.so_line, order_line)
+        self.assertEqual(order_line.remaining_hours, 7)
+
+    def test_merge_with_a_task_where_no_hours_can_go(self):
+        self.team.allow_timesheet = False
+        kept = self.new_ticket()
+        self.team.allow_timesheet = True
+        kept.project_id = False
+        worked = self.new_ticket()
+        line = self.log(worked, 2)
+        project = self.env["project.project"].create(
+            {"name": "No hours", "allow_timesheets": False}
+        )
+        task = self.env["project.task"].create(
+            {"name": "Fix it", "project_id": project.id}
+        )
+        other = self.new_ticket()
+        other.write({"project_id": project.id, "task_id": task.id})
+        self.merge(kept | worked | other, dst_ticket_id=kept.id)
+        self.assertEqual(line.ticket_id, kept)
+        self.assertEqual(kept.project_id, line.project_id)
+        self.assertFalse(kept.task_id)
+
+    def test_agent_without_sales_rights_copies_a_ticket(self):
+        ticket = self.new_ticket(user_id=self.olly.id)
+        ticket.sale_order_ids = self.order().order_id
+        copy = ticket.with_user(self.olly).copy()
+        self.assertEqual(copy.name, ticket.with_user(self.olly).copy_data()[0]["name"])
+        self.assertFalse(copy.sudo().sale_order_ids)
+        self.assertTrue(ticket.copy().sale_order_ids)
+
     def test_ticket_with_hours_is_not_deleted(self):
         ticket = self.new_ticket()
         self.log(ticket, 1)

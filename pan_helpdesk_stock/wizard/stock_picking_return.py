@@ -47,8 +47,10 @@ class StockReturnPicking(models.TransientModel):
             ticket = wizard.pan_for_ticket_id
             if ticket:  # the domain says whose ticket it is
                 ticket.check_access("write")
-            wizard.pan_delivery_domain = ticket and list(
-                ticket._pan_delivery_domain_narrowed(wizard.pan_product_id)
+            wizard.pan_delivery_domain = (
+                list(ticket._pan_delivery_domain_narrowed(wizard.pan_product_id))
+                if ticket
+                else False
             )
 
     @api.depends("pan_product_id")

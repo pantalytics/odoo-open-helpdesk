@@ -163,6 +163,24 @@ class HelpdeskTicket(models.Model):
             return self.env.user.has_group("sales_team.group_sale_salesman")
         return field.name not in COLLEAGUE_FIELDS or self.env.user._is_internal()
 
+    def _pan_project_domain(self):
+        """The projects a task of these tickets can be in."""
+        return Domain("is_template", "=", False)
+
+    def copy_data(self, default=None):
+        """Without what this user may not read, or an agent without sales rights
+        could not duplicate a ticket."""
+        closed = [
+            name
+            for name, field in self._fields.items()
+            if field.copy and not self._has_field_access(field, "read")
+        ]
+        default = {**dict.fromkeys(closed, False), **(default or {})}
+        return [
+            {name: value for name, value in vals.items() if name not in closed}
+            for vals in super().copy_data(default)
+        ]
+
     @api.model_create_multi
     def create(self, vals_list):
         if self.env.user.share:

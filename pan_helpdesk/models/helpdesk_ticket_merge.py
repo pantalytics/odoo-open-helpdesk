@@ -23,6 +23,18 @@ class HelpdeskTicketMerge(models.TransientModel):
             raise UserError(self.env._("Choose at least two tickets to merge."))
         tickets.check_access("write")
         self.dst_helpdesk_team_id.check_access("read")
+        tickets.sudo().lock_for_update()
+        if gone := tickets.sudo().filtered(
+            lambda t: t.pan_merged_into_id and not t.active
+        ):
+            raise UserError(
+                self.env._(
+                    "Already merged: %(tickets)s.",
+                    tickets=", ".join(
+                        f"{t.number} ({t.pan_merged_into_id.number})" for t in gone
+                    ),
+                )
+            )
         if self._pan_customers(tickets) > 1:
             raise UserError(
                 self.env._(
@@ -100,9 +112,12 @@ class HelpdeskTicketMerge(models.TransientModel):
         if "product_id" in kept._fields and not kept.product_id:
             kept.product_id = merged.product_id[:1]
         if "task_id" in kept._fields and not kept.task_id:
-            tasks = merged.task_id
-            if kept.project_id:
-                tasks = tasks.filtered(lambda t: t.project_id == kept.project_id)
+            fits = merged.task_id.project_id.filtered_domain(
+                (kept | merged)._pan_project_domain()
+            )
+            tasks = merged.task_id.filtered(
+                lambda t: t.project_id in (kept.project_id or fits)
+            )
             if task := tasks[:1]:
                 kept.write({"project_id": task.project_id.id, "task_id": task.id})
 

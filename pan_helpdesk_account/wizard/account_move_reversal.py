@@ -50,8 +50,10 @@ class AccountMoveReversal(models.TransientModel):
             ticket = wizard.pan_for_ticket_id
             if ticket:  # the domain says whose ticket it is
                 ticket.check_access("write")
-            wizard.pan_invoice_domain = ticket and list(
-                ticket._pan_refund_domain_narrowed(wizard.pan_product_id)
+            wizard.pan_invoice_domain = (
+                list(ticket._pan_refund_domain_narrowed(wizard.pan_product_id))
+                if ticket
+                else False
             )
 
     @api.onchange("move_ids")

@@ -10,14 +10,21 @@ class PanHelpdeskCreateTask(models.TransientModel):
 
     ticket_id = fields.Many2one("helpdesk.ticket", required=True, readonly=True)
     name = fields.Char(string="Title", required=True)
+    project_domain = fields.Binary(compute="_compute_project_domain")
     project_id = fields.Many2one(
-        "project.project", required=True, domain=[("is_template", "=", False)]
+        "project.project", required=True, domain="project_domain"
     )
     user_ids = fields.Many2many(
         "res.users",
         string="Assignees",
         domain=[("share", "=", False), ("active", "=", True)],
     )
+
+    @api.depends("ticket_id")
+    def _compute_project_domain(self):
+        for wizard in self:
+            ticket = wizard.ticket_id._origin.sudo()
+            wizard.project_domain = list(ticket._pan_project_domain())
 
     @api.model
     def default_get(self, fields):
@@ -49,6 +56,15 @@ class PanHelpdeskCreateTask(models.TransientModel):
         ticket.sudo().lock_for_update()
         if ticket.task_id:
             raise UserError(self.env._("This ticket already has a task."))
+        project = self.project_id.sudo()
+        if not project.filtered_domain(ticket.sudo()._pan_project_domain()):
+            raise UserError(
+                self.env._(
+                    "The hours on this ticket cannot go to %(project)s. Choose a "
+                    "project with timesheets, and a billable one when they are billed.",
+                    project=project.name,
+                )
+            )
         task = self.env["project.task"].create(
             {
                 "name": self.name,

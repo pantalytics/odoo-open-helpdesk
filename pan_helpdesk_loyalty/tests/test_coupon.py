@@ -76,6 +76,13 @@ class TestCoupon(HelpdeskCase):
             Wizard.create({**values, "card_id": card.id})
         with self.assertRaises(AccessError):
             Wizard.create(values).card_id = card
+        spec = {"code": {}, "card_id": {}}
+        for user in (self.clerk, self.giver):
+            Wizard = self.env["pan.helpdesk.coupon"].with_user(user)
+            changed = Wizard.onchange({**values, "card_id": card.id}, ["card_id"], spec)
+            self.assertNotIn(card.code, str(changed))
+            Wizard = Wizard.with_context(default_card_id=card.id)
+            self.assertNotIn(card.code, str(Wizard.onchange({}, [], spec)))
 
     def test_coupon(self):
         window = self._window()

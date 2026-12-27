@@ -103,6 +103,7 @@ demo data and `admin`/`admin`:
 | G09 | Agent | Takes the merged ticket out of the archive | Answers go to it again | unit `test_answer_on_a_merged_ticket` |
 | G10 | Agent | Opens the merged ticket in the archive | Merged into, with the ticket that is left | unit same |
 | G11 | Agent | Merges a ticket with activities on it | They go along | hand |
+| G12 | Two agents | Merge the same two tickets, each the other way | The second one hears it was done | unit `test_merged_crosswise` |
 | G12 | Agent | Merges a late ticket into a new one, or into one that is there | Stays late, the time it waited goes along | unit `test_late_ticket_merged_into_a_new_one`, `test_waiting_time_goes_along` |
 
 ## SLA clocks
@@ -227,6 +228,7 @@ demo data and `admin`/`admin`:
 | W5 | Visitor | Sends twice | One ticket | http `test_sent_twice_is_one_ticket` |
 | W6 | Visitor | More than 10 files or 25 MB | Refused in words | http `test_too_many_or_too_large` |
 | W7 | Robot | Floods, also with the address of a customer | Stops; that customer can still send, signed in and by mail | http `test_flood_of_one_address_stops`, `test_flood_with_the_address_of_a_customer`, `test_flood_of_one_visitor_with_many_addresses` |
+| W10 | Visitors | An office or a CDN: all from one address | 100 forms in two hours, `pan_helpdesk_website.forms_per_address`; with a proxy, let it pass on the real address | http `test_flood_of_one_visitor_with_many_addresses` |
 | W8 | Manager | Adds a field in the website editor | On the ticket | http `test_field_the_user_added` |
 | L1 | Agent | `/ticket` in a live chat | Ticket with the conversation | unit `test_command_makes_a_ticket` |
 | L2 | Visitor | Chatbot asks and makes a ticket | Ticket, contact by address | unit `test_ticket_from_the_chatbot` |
@@ -257,6 +259,9 @@ demo data and `admin`/`admin`:
 | V17 | Agent | Merges tickets with a sales order, product or task | On the ticket that stays | unit `test_merge_takes_the_task_along`, `test_order_goes_along_in_a_merge` |
 | V18 | Agent | Throws the mail with a coupon away and starts again | The same coupon | unit `test_mail_thrown_away` |
 | V19 | Agent | Double click on Create Ticket in a live chat | One ticket | hand in the browser |
+| V20 | Agent | Makes a task of a ticket with hours on an order | Only in a project that takes those hours; they stay on their order | unit `test_task_leaves_the_hours_on_their_order` |
+| V21 | Agent without sales rights | Duplicates a ticket with a sales order | A copy, without the order | unit `test_agent_without_sales_rights_copies_a_ticket` |
+| V22 | Agent | Names the coupon of another customer over RPC | No code | unit `test_code_of_another_coupon` |
 | V10 | Everybody | A real text message through a provider | Arrives | ✗ nobody ran it: costs credits |
 
 ## Set-up, install and removal

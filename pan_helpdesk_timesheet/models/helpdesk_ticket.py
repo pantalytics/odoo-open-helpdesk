@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 
 class HelpdeskTicket(models.Model):
@@ -56,6 +57,15 @@ class HelpdeskTicket(models.Model):
             )
             if not ticket.project_id or others:
                 ticket.project_id = project
+
+    def _pan_project_domain(self):
+        """The hours go along to the project of the task."""
+        domain = super()._pan_project_domain()
+        if self.timesheet_ids or self.team_id.filtered("allow_timesheet"):
+            domain &= Domain("allow_timesheets", "=", True)
+        if self.sale_line_id or self.team_id.filtered("pan_billable"):
+            domain &= Domain("allow_billable", "=", True)
+        return domain
 
     @api.constrains("project_id")
     def _constrains_project_timesheets(self):

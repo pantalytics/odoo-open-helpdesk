@@ -8,6 +8,7 @@
                 <group>
                     <field name="ticket_id" invisible="1" />
                     <field name="name" />
+                    <field name="project_domain" invisible="1" />
                     <field name="project_id" />
                     <field name="user_ids" widget="many2many_avatar_user" />
                 </group>

@@ -262,11 +262,22 @@ class TestWebsiteForm(WebsiteCase):
         self.assertTrue(self.send(name="Real 3", **mine).get("error"))
 
     def test_flood_of_one_visitor_with_many_addresses(self):
-        self.env["ir.config_parameter"].set_param("mail.gateway.loop.threshold", 2)
+        set_param = self.env["ir.config_parameter"].set_param
+        set_param("pan_helpdesk_website.forms_per_address", 2)
         with patch.object(form.HelpdeskForm, "_pan_sender", lambda _self: "one"):
             for name in ("a", "b"):
                 self.assertTrue(self.send(partner_email=f"{name}@v.example.com")["id"])
             self.assertIn("error", self.send(partner_email="c@v.example.com"))
+
+    def test_visitor_makes_us_text_nobody(self):
+        if "pan_sms_template_id" not in self.env["helpdesk.ticket.stage"]._fields:
+            self.skipTest("pan_helpdesk_sms is not installed")
+        template = self.env.ref("pan_helpdesk_sms.sms_template_received")
+        self.env["helpdesk.ticket.stage"].search([]).pan_sms_template_id = template
+        self.send(pan_partner_phone="+882123456789")
+        self.assertTrue(self.tickets())
+        self.assertFalse(self.tickets().pan_sms_stage_ids)
+        self.assertFalse(self.env["sms.sms"].search([("number", "like", "882123")]))
 
     def test_odd_texts(self):
         self.send(name="  ", partner_name="\0", description=None)

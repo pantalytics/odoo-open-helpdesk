@@ -1417,3 +1417,9 @@ msgstr ""
 #: code:addons/pan_helpdesk/static/src/ticket_form/ticket_form.xml:0
 msgid "More"
 msgstr ""
+
+#. module: pan_helpdesk
+#. odoo-python
+#: code:addons/pan_helpdesk/models/helpdesk_ticket_merge.py:0
+msgid "Already merged: %(tickets)s."
+msgstr ""

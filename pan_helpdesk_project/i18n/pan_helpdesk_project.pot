@@ -110,3 +110,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__name
 msgid "Title"
 msgstr ""
+
+#. module: pan_helpdesk_project
+#. odoo-python
+#: code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
+msgid "The hours on this ticket cannot go to %(project)s. Choose a project with timesheets, and a billable one when they are billed."
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__project_domain
+msgid "Project Domain"
+msgstr ""

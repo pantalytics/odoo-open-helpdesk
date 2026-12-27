@@ -5,6 +5,7 @@
 from datetime import datetime, timedelta
 
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .common import HelpdeskCase
@@ -81,6 +82,22 @@ class TestPolicyChanges(HelpdeskCase):
             dst_ticket_name="Both",
             dst_helpdesk_team_id=self.team.id,
         )
+
+    def test_merged_crosswise(self):
+        """From a list that was open before a colleague merged them the other way."""
+        one, two = (self.open_ticket(MONDAY_9) for _ in range(2))
+
+        def merge(kept):
+            self.env["helpdesk.ticket.merge"].with_context(
+                active_ids=(one | two).ids
+            ).create(
+                {"ticket_ids": [(6, 0, (one | two).ids)], "dst_ticket_id": kept.id}
+            ).merge_tickets()
+
+        merge(one)
+        with self.assertRaisesRegex(UserError, "Already merged"):
+            merge(two)
+        self.assertTrue(one.active)
 
     def test_late_ticket_merged_into_a_new_one(self):
         """Very high asks for an answer in 1 hour, and it is 2 hours later."""

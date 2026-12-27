@@ -111,7 +111,13 @@ class HelpdeskForm(WebsiteForm):
             [sender, email, minutes],
         )
         by_sender, by_email = request.env.cr.fetchone()
-        if by_sender >= most or (request.env.user._is_public() and by_email >= most):
+        if request.env.user._is_public():
+            # An office, or everybody behind one CDN, can have the same address.
+            of_one = int(get_param("pan_helpdesk_website.forms_per_address", 100))
+            stop = by_sender >= of_one or by_email >= most
+        else:
+            stop = by_sender >= most
+        if stop:
             raise UserError(request.env._("Too many requests. Please try again later."))
 
     def _pan_form_key(self, values):

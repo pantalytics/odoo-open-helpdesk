@@ -142,7 +142,7 @@ class HelpdeskTicketTeam(models.Model):
         :param customer: the contact of who is signed in with that address
         """
         self.ensure_one()
-        team = self.with_user(SUPERUSER_ID)
+        team = self.with_user(SUPERUSER_ID).with_context(pan_by_visitor=True)
         email = values["partner_email"]
         customer = (customer or team.env["res.partner"]).with_env(team.env)
         if not customer:
