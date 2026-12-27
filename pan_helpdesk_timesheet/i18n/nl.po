@@ -1,0 +1,147 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_timesheet
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__allow_timesheet
+msgid "Allow Timesheet"
+msgstr "Urenstaten"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model,name:pan_helpdesk_timesheet.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Analytische regel"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket_team__pan_billable
+msgid "Bill the hours on tickets to the customer, from their sales order."
+msgstr "Factureer de uren op tickets aan de klant, vanuit de verkooporder."
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__allow_billable
+msgid "Billable"
+msgstr "Factureerbaar"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_account_analytic_line__display_name model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_merge__display_name model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Ticket"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket_merge
+msgid "Helpdesk Ticket Merge"
+msgstr "Tickets samenvoegen"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model,name:pan_helpdesk_timesheet.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_account_analytic_line__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_merge__id model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__last_timesheet_activity
+msgid "Last Timesheet Activity"
+msgstr "Laatste uren op"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__planned_hours
+msgid "Planned Hours"
+msgstr "Geplande uren"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__pan_remaining_hours_available
+msgid "Prepaid hours"
+msgstr "Vooruitbetaalde uren"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__progress
+msgid "Progress"
+msgstr "Voortgang"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__project_id
+msgid "Project"
+msgstr "Project"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__remaining_hours
+msgid "Remaining Hours"
+msgstr "Resterende uren"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__pan_remaining_hours_so
+msgid "Remaining Hours on SO"
+msgstr "Resterende uren op VO"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id model_terms:ir.ui.view,arch_db:pan_helpdesk_timesheet.helpdesk_ticket_form_order
+msgid "Sales Order"
+msgstr "Verkooporder"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_line_id
+msgid "Sales Order Item"
+msgstr "Verkooporderregel"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_line_id
+msgid ""
+"Sales Order Item to which the time spent on this task will be added in order to be invoiced to your customer.\n"
+"By default the sales order item set on the project will be selected. In the absence of one, the last prepaid sales order item that has time remaining will be used.\n"
+"Remove the sales order item in order to make this task non billable. You can also change or remove the sales order item of each timesheet entry individually."
+msgstr ""
+"De verkooporderregel waarop de bestede tijd komt, om te factureren aan je klant.\n"
+"Standaard is dat de regel van het project. Heeft het project er geen, dan de laatste vooruitbetaalde regel waarop nog tijd over is.\n"
+"Haal de regel weg om deze tijd niet te factureren. Je kunt de regel ook per urenregel wijzigen of weghalen."
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket__sale_order_id
+msgid "Sales order to which the task is linked."
+msgstr "De verkooporder waar dit ticket bij hoort."
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
+msgid "Show hours in the portal"
+msgstr "Uren tonen in de portal"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,help:pan_helpdesk_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
+msgid "Show spent time of tickets in the portal"
+msgstr "Toon de bestede tijd van tickets in de portal"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__pan_billable
+msgid "Time Billing"
+msgstr "Uren factureren"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__timesheet_ids
+msgid "Timesheet"
+msgstr "Urenstaat"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket_team__allow_timesheet
+msgid "Timesheets"
+msgstr "Urenstaten"
+
+#. module: pan_helpdesk_timesheet
+#: model:ir.model.fields,field_description:pan_helpdesk_timesheet.field_helpdesk_ticket__total_hours
+msgid "Total Hours"
+msgstr "Totaal uren"

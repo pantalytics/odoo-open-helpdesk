@@ -1,0 +1,289 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* helpdesk_mgmt_timesheet
+# 	* helpdesk_mgmt_timesheet_sale
+# 	* helpdesk_mgmt_sale
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_kanban_view
+msgid ""
+"<span class=\"o_label\">\n"
+"                            <i class=\"fa fa-lg fa-play-circle text-success\"/>\n"
+"                            Start work\n"
+"                        </span>"
+msgstr ""
+"<span class=\"o_label\">\n"
+"                            <i class=\"fa fa-lg fa-play-circle text-success\"/>\n"
+"                            Werk starten\n"
+"                        </span>"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_kanban_view
+msgid ""
+"<span class=\"o_label\">\n"
+"                            <i class=\"fa fa-lg fa-stop-circle text-warning\"/>\n"
+"                            Stop work\n"
+"                        </span>"
+msgstr ""
+"<span class=\"o_label\">\n"
+"                            <i class=\"fa fa-lg fa-stop-circle text-warning\"/>\n"
+"                            Werk stoppen\n"
+"                        </span>"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__allow_timesheet
+msgid "Allow Timesheet"
+msgstr "Urenstaten"
+
+#. module: helpdesk_mgmt_timesheet
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model,name:helpdesk_mgmt_timesheet.model_account_analytic_line model:ir.model,name:helpdesk_mgmt_timesheet_sale.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Analytische regel"
+
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__allow_billable
+msgid "Billable"
+msgstr "Factureerbaar"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Date"
+msgstr "Datum"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: helpdesk_mgmt_sale
+#. module: helpdesk_mgmt_timesheet
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_hr_timesheet_switch__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_account_analytic_line__display_name model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Duration (Hour(s))"
+msgstr "Duur (uren)"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page
+msgid "Employee"
+msgstr "Werknemer"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_kanban_view model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.ticket_view_tree model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "End work"
+msgstr "Werk stoppen"
+
+#. module: helpdesk_mgmt_sale
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sale.view_order_form
+msgid "Helpdesk"
+msgstr "Helpdesk"
+
+#. module: helpdesk_mgmt_sale
+#. module: helpdesk_mgmt_timesheet
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model,name:helpdesk_mgmt_sale.model_helpdesk_ticket model:ir.model,name:helpdesk_mgmt_timesheet.model_helpdesk_ticket model:ir.model,name:helpdesk_mgmt_timesheet_sale.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Ticket"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model,name:helpdesk_mgmt_timesheet.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model,name:helpdesk_mgmt_timesheet.model_hr_timesheet_switch
+msgid "Helper to quickly switch between timesheet lines"
+msgstr "Snel wisselen tussen urenregels"
+
+#. module: helpdesk_mgmt_sale
+#. module: helpdesk_mgmt_timesheet
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_helpdesk_ticket__id model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_hr_timesheet_switch__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_account_analytic_line__id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__id
+msgid "ID"
+msgstr "ID"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,help:helpdesk_mgmt_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Indicate which time control button to show, if any."
+msgstr "Welke timerknop te zien is."
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__last_timesheet_activity
+msgid "Last Timesheet Activity"
+msgstr "Laatste uren op"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_view_search
+msgid "Late"
+msgstr "Over de geplande uren"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__planned_hours
+msgid "Planned Hours"
+msgstr "Geplande uren"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__progress
+msgid "Progress"
+msgstr "Voortgang"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__remaining_hours
+msgid "Remaining Hours"
+msgstr "Resterende uren"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Resume work"
+msgstr "Werk hervatten"
+
+#. module: helpdesk_mgmt_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_helpdesk_ticket__so_count
+msgid "Sale Order Count"
+msgstr "Aantal verkooporders"
+
+#. module: helpdesk_mgmt_sale
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sale.ticket_view_form
+msgid "Sale Orders"
+msgstr "Verkooporders"
+
+#. module: helpdesk_mgmt_sale
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model,name:helpdesk_mgmt_sale.model_sale_order model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__sale_order_id
+msgid "Sales Order"
+msgstr "Verkooporder"
+
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__sale_line_id
+msgid "Sales Order Item"
+msgstr "Verkooporderregel"
+
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,help:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__sale_line_id
+msgid ""
+"Sales Order Item to which the time spent on this task will be added in order to be invoiced to your customer.\n"
+"By default the sales order item set on the project will be selected. In the absence of one, the last prepaid sales order item that has time remaining will be used.\n"
+"Remove the sales order item in order to make this task non billable. You can also change or remove the sales order item of each timesheet entry individually."
+msgstr ""
+"De verkooporderregel waarop de bestede tijd komt, om te factureren aan je klant.\n"
+"Standaard is dat de regel van het project. Heeft het project er geen, dan de laatste vooruitbetaalde regel waarop nog tijd over is.\n"
+"Haal de regel weg om deze tijd niet te factureren. Je kunt de regel ook per urenregel wijzigen of weghalen."
+
+#. module: helpdesk_mgmt_timesheet_sale
+#: model:ir.model.fields,help:helpdesk_mgmt_timesheet_sale.field_helpdesk_ticket__sale_order_id
+msgid "Sales order to which the task is linked."
+msgstr "De verkooporder waar dit ticket bij hoort."
+
+#. module: helpdesk_mgmt_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_helpdesk_ticket__sale_order_ids
+msgid "Sales orders"
+msgstr "Verkooporders"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__show_time_control
+msgid "Show Time Control"
+msgstr "Timerknop"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
+msgid "Show hours in the portal"
+msgstr "Uren tonen in de portal"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,help:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__show_timesheet_portal
+msgid "Show spent time of tickets in the portal"
+msgstr "Toon de bestede tijd van tickets in de portal"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_ticket_list
+msgid "Spent Time"
+msgstr "Bestede tijd"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_kanban_view model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.ticket_view_tree model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Start work"
+msgstr "Werk starten"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_kanban_view model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.ticket_view_tree model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Stop work"
+msgstr "Werk stoppen"
+
+#. module: helpdesk_mgmt_sale
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__ticket_ids model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__ticket_id model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__ticket_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_table
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_timesheets_analysis_report__ticket_partner_id
+msgid "Ticket Partner"
+msgstr "Klant van het ticket"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_account_analytic_line__ticket_partner_id model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search
+msgid "Ticket partner"
+msgstr "Klant van het ticket"
+
+#. module: helpdesk_mgmt_sale
+#: model:ir.actions.act_window,name:helpdesk_mgmt_sale.action_helpdesk_ticket model_terms:ir.ui.view,arch_db:helpdesk_mgmt_sale.view_order_form
+msgid "Tickets"
+msgstr "Tickets"
+
+#. module: helpdesk_mgmt_sale
+#: model:ir.model.fields,field_description:helpdesk_mgmt_sale.field_sale_order__ticket_count
+msgid "Tickets Count"
+msgstr "Aantal tickets"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page
+msgid "Time Spent"
+msgstr "Bestede tijd"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__timesheet_ids
+msgid "Timesheet"
+msgstr "Urenstaat"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_view_search
+msgid "Timesheet allowed"
+msgstr "Met urenstaten"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.actions.act_window,name:helpdesk_mgmt_timesheet.helpdesk_timesheet_action model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket_team__allow_timesheet model:ir.ui.menu,name:helpdesk_mgmt_timesheet.helpdesk_timesheet_menu model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.portal_helpdesk_ticket_page model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.timesheet_helpdesk_ticket_view_form
+msgid "Timesheets"
+msgstr "Urenstaten"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model,name:helpdesk_mgmt_timesheet.model_timesheets_analysis_report
+msgid "Timesheets Analysis Report"
+msgstr "Analyse van urenstaten"
+
+#. module: helpdesk_mgmt_timesheet
+#: model:ir.model.fields,field_description:helpdesk_mgmt_timesheet.field_helpdesk_ticket__total_hours
+msgid "Total Hours"
+msgstr "Totaal uren"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.helpdesk_ticket_view_search
+msgid "With activity today"
+msgstr "Vandaag aan gewerkt"
+
+#. module: helpdesk_mgmt_timesheet
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_timesheet.hr_timesheet_line_search
+msgid "With ticket"
+msgstr "Met ticket"
