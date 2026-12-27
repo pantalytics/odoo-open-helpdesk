@@ -22,8 +22,11 @@ registerThreadAction(ID, {
     icon: "fa fa-life-ring",
     name: _t("Create Ticket"),
     open({ owner, thread }) {
-        const button = owner.root.el.querySelector(`[name="${ID}"]`);
-        this.popover?.open(button, { thread, ...this.actionPanelComponentProps });
+        // No popover, and no root, in a chat window: that shows the panel itself.
+        this.popover?.open(owner.root.el.querySelector(`[name="${ID}"]`), {
+            thread,
+            ...this.actionPanelComponentProps,
+        });
     },
     panelOuterClass: "bg-100",
     sequence: 12,

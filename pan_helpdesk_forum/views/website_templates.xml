@@ -34,7 +34,7 @@
             <t t-set="pan_ticket" t-value="post_id._pan_ticket_button()" />
             <a
                 t-if="pan_ticket"
-                class="btn btn-sm btn-outline-primary align-self-center"
+                class="btn btn-sm btn-outline-primary align-self-center me-2"
                 t-att-href="pan_ticket['url']"
             >
                 <i class="fa fa-life-ring me-1" />
