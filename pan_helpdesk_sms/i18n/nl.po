@@ -1,0 +1,66 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_sms
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket_stage__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model,name:pan_helpdesk_sms.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskvraag"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model,name:pan_helpdesk_sms.model_helpdesk_ticket_stage
+msgid "Helpdesk Ticket Stage"
+msgstr "Fase van helpdeskvraag"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket_stage__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket_stage__pan_sms_template_id
+msgid "SMS Template"
+msgstr "Sms-sjabloon"
+
+#. module: pan_helpdesk_sms
+#: model:ir.model.fields,help:pan_helpdesk_sms.field_helpdesk_ticket_stage__pan_sms_template_id
+msgid "Text the customer once when a ticket reaches this stage."
+msgstr "Stuur de klant één sms als een vraag in deze fase komt."
+
+#. module: pan_helpdesk_sms
+#: model:ir.model.fields,field_description:pan_helpdesk_sms.field_helpdesk_ticket__pan_sms_stage_ids
+msgid "Texted about"
+msgstr "Sms gestuurd over"
+
+#. module: pan_helpdesk_sms
+#: model:sms.template,name:pan_helpdesk_sms.sms_template_received
+msgid "Ticket: Received"
+msgstr "Vraag: ontvangen"
+
+#. module: pan_helpdesk_sms
+#: model:sms.template,name:pan_helpdesk_sms.sms_template_solved
+msgid "Ticket: Solved"
+msgstr "Vraag: opgelost"
+
+#. module: pan_helpdesk_sms
+#: model:sms.template,body:pan_helpdesk_sms.sms_template_received
+msgid "We received your question and will get back to you. Your ticket number is {{ object.number }}."
+msgstr "We hebben je vraag ontvangen en komen erop terug. Het nummer is {{ object.number }}."
+
+#. module: pan_helpdesk_sms
+#: model:sms.template,body:pan_helpdesk_sms.sms_template_solved
+msgid "Your question {{ object.number }} is solved."
+msgstr "Je vraag {{ object.number }} is opgelost."

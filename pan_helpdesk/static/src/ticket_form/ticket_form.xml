@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_helpdesk.TicketButtons">
+        <t t-if="env.isSmall" t-call="web.StatusBarButtons" />
+        <div t-else="" class="o_statusbar_buttons d-flex align-items-center align-content-around flex-wrap gap-1">
+            <t t-foreach="loose" t-as="slot" t-key="slot">
+                <t t-slot="{{ slot }}" />
+            </t>
+            <Dropdown t-if="others.length">
+                <button class="btn btn-secondary o_pan_more" title="More">
+                    <i class="oi oi-fw oi-ellipsis-v" />
+                </button>
+                <t t-set-slot="content">
+                    <t t-foreach="others" t-as="slot" t-key="slot">
+                        <DropdownItem class="'o-dropdown-item-unstyled-button'">
+                            <t t-slot="{{ slot }}" />
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>

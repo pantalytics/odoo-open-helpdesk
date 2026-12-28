@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.pan_helpdesk_loyalty</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <button
+                    name="action_pan_coupon"
+                    string="Coupon"
+                    type="object"
+                    invisible="not id or not pan_can_coupon"
+                    groups="base.group_user"
+                />
+            </xpath>
+            <div name="button_box" position="inside">
+                <button
+                    name="action_pan_coupons"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-tags"
+                    invisible="not pan_coupon_count"
+                    groups="base.group_user"
+                >
+                    <field name="pan_coupon_count" string="Coupons" widget="statinfo" />
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

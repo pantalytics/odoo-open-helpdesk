@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="sms_template_rule_helpdesk_manager" model="ir.rule">
+        <field name="name">SMS Template: helpdesk manager on tickets</field>
+        <field name="model_id" ref="sms.model_sms_template" />
+        <field name="groups" eval="[Command.link(ref('helpdesk_mgmt.group_helpdesk_manager'))]" />
+        <field name="domain_force">[('model', '=', 'helpdesk.ticket')]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+</odoo>

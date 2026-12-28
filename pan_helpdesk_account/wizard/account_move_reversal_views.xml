@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_account_move_reversal" model="ir.ui.view">
+        <field name="name">account.move.reversal.form.pan_helpdesk_account</field>
+        <field name="model">account.move.reversal</field>
+        <field name="inherit_id" ref="account.view_account_move_reversal" />
+        <field name="arch" type="xml">
+            <field name="reason" position="before">
+                <field name="pan_for_ticket_id" invisible="1" force_save="1" />
+                <field name="pan_invoice_domain" invisible="1" />
+                <field
+                    name="pan_product_id"
+                    invisible="not pan_for_ticket_id"
+                    options="{'no_create': True, 'no_open': True}"
+                />
+                <field name="move_ids" position="move" />
+            </field>
+            <field name="move_ids" position="attributes">
+                <attribute name="invisible">not pan_for_ticket_id</attribute>
+                <attribute name="required">pan_for_ticket_id</attribute>
+                <attribute name="string">Invoices to Refund</attribute>
+                <attribute name="widget">many2many_tags</attribute>
+                <attribute name="domain">pan_invoice_domain or []</attribute>
+                <attribute name="context">{'pan_show_origin': True}</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

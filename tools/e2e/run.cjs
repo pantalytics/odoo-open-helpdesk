@@ -44,6 +44,14 @@ async function data() {
         stage_id: d.stage.in_progress,
         hours: 4,
     });
+    const lang = await admin.ref("base.lang_nl");
+    const install = await admin.create("base.language.install", {lang_ids: [[6, 0, [lang]]]});
+    await admin.call("base.language.install", "lang_install", [[install]]);
+    if (await admin.count("ir.model", [["model", "=", "website"]])) {
+        const sites = await admin.call("website", "search", [[]]);
+        await admin.call("website", "write", [sites, {language_ids: [[4, lang]]}]);
+        d.website = true;
+    }
     d.ticket = (name, values = {}) =>
         admin.create(T, {
             name: `${name} ${RUN}`,
@@ -60,8 +68,6 @@ async function data() {
 async function others(d) {
     const company = await d.admin.create("res.company", {name: `Second ${RUN}`});
     const group = await d.admin.ref("helpdesk_mgmt.group_helpdesk_user");
-    const lang = await d.admin.ref("base.lang_nl");
-    await d.admin.call("res.lang", "write", [[lang], {active: true}]);
     await d.admin.create("res.users", {
         name: `else ${RUN}`,
         login: `else-${RUN}`,
@@ -108,7 +114,7 @@ async function others(d) {
     const rate = async (value, text) => {
         await v.go(`rate/${rating.access_token}/${value}`);
         await v.page.fill("textarea[name=feedback]", text);
-        await v.page.locator("form button[type=submit]").click();
+        await v.page.locator("form:has(textarea[name=feedback]) button[type=submit]").click();
         await v.settle();
     };
     const given = () => d.admin.call("rating.rating", "search_read", [[["res_model", "=", T], ["res_id", "=", rated]], ["rating", "feedback"]]);
@@ -330,9 +336,9 @@ async function manager(d) {
     await check("M05", "hiding a team from customers takes away its place in the form", async () => {
         await u.go(`odoo/helpdesk-teams/${d.team}`);
         await page.locator(".o_field_widget[name=pan_portal_visible] input").uncheck();
-        const left = await page.locator(".o_field_widget[name=show_in_portal]").count();
+        await page.locator(".o_field_widget[name=show_in_portal]").waitFor({state: "detached", timeout: 5000});
         await page.click(".o_form_button_cancel"); // leaving the page would save it
-        return left === 0;
+        return true;
     });
     for (const [id, what, path] of [
         ["M06", "the dashboard", "odoo/helpdesk-dashboard"],
@@ -464,7 +470,7 @@ async function customer(d) {
     await check("P15", "the page of a ticket in Dutch", async () => {
         const id = await d.ticket("Dutch");
         await u.context.addCookies([{name: "frontend_lang", value: "nl_NL", url: BASE}]);
-        await u.go(`my/ticket/${id}`);
+        await u.go(`${d.website ? "nl/" : ""}my/ticket/${id}`);
         const buttons = (await page.locator("form[action='/ticket/close'] button, [data-bs-toggle=modal]").allInnerTexts()).join("|");
         await u.context.clearCookies({name: "frontend_lang"});
         const good = buttons.includes("Mijn vraag is opgelost") && buttons.includes("Mijn vraag intrekken");

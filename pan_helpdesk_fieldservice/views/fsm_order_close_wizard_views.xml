@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_close_wizard_form" model="ir.ui.view">
+        <field name="name">fsm.order.close.wizard.form.pan</field>
+        <field name="model">fsm.order.close.wizard</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_fieldservice.fsm_order_close_wizard_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage_id']" position="attributes">
+                <attribute
+                    name="domain"
+                >[('closed', '=', True), '|', ('team_ids', '=', False), ('team_ids', 'in', [team_id])]</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

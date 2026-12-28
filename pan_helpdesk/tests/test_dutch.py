@@ -24,7 +24,9 @@ MODULES = [
 
 
 def speak_dutch(env):
-    env["res.lang"]._activate_lang("nl_NL")
+    dutch = env["res.lang"]._activate_lang("nl_NL")
+    if "website" in env:  # a page there comes in the languages of the website
+        env["website"].search([]).language_ids |= dutch
     modules = env["ir.module.module"].search([("name", "in", ["portal", *MODULES])])
     modules._update_translations(["nl_NL"])
 
@@ -47,6 +49,13 @@ class TestDutchComplete(HelpdeskCase):
             if not entry or not entry.msgstr or entry.fuzzy:
                 missing.add(source)
         self.assertFalse(missing)
+
+    def test_every_dutch_string_is_in_the_template(self):
+        """Odoo leaves out what the .pot does not have, without a word."""
+        template = polib.pofile(file_path("pan_helpdesk/i18n/pan_helpdesk.pot"))
+        known = {entry.msgid for entry in template}
+        dutch = polib.pofile(file_path("pan_helpdesk/i18n/nl.po"))
+        self.assertFalse({e.msgid for e in dutch if not e.obsolete} - known)
 
     def test_dutch_keeps_the_placeholders(self):
         for folder in ("i18n", "i18n_extra"):
@@ -259,7 +268,9 @@ class TestPortalClose(HelpdeskCase, HttpCase):
         self.assertIn("Close as", page)
         self.assertIn("Sent back", page)
         self.assertIn("Withdraw your question?", page)
-        # Solved closes at once, the other two ask first.
+        # Solved closes at once, the other two ask first. The menu of a website has a
+        # window of its own.
+        page = page.split('id="wrap"')[1]
         self.assertEqual(page.count('data-bs-toggle="modal"'), 2)
 
     def test_closed_ticket_says_how_to_go_on(self):

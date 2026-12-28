@@ -3,8 +3,19 @@
 from contextlib import contextmanager
 
 from odoo import Command
+from odoo.addons.pan_helpdesk.hooks import first_setup
 from odoo.tests import freeze_time
 from odoo.tests.common import TransactionCase
+
+
+def support_team(env):
+    """The team of a new installation. A helpdesk that was in use before this module, such as OCA's demo data, gets
+    none: then the installation's own setup makes it now."""
+    team = env.ref("pan_helpdesk.team_support", raise_if_not_found=False)
+    if not team:
+        first_setup(env)
+        team = env.ref("pan_helpdesk.team_support")
+    return team
 
 
 class HelpdeskCase(TransactionCase):
@@ -18,7 +29,7 @@ class HelpdeskCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.team = cls.env.ref("pan_helpdesk.team_support")
+        cls.team = support_team(cls.env)
         cls.calendar = cls.env["resource.calendar"].create(
             {
                 "name": "Office hours (test)",

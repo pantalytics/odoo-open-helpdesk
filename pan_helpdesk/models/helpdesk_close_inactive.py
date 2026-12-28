@@ -71,14 +71,24 @@ class HelpdeskTicketTeam(models.Model):
         warning = self.inactive_tickets_day_limit_warning
         if closing <= 0 or not self.closing_ticket_stage:
             return []
+        day = timedelta(days=1)
         due = []
         for ticket, since in self._pan_untouched_tickets(now, only):
-            days = (now - since) / timedelta(days=1)
+            closes = since + closing * day
             warned = ticket.pan_inactive_warned_date
-            if days >= closing or (
-                0 < warning <= days and not (warned and warned >= since)
-            ):
-                due.append((self, ticket, max(closing - days, 0)))
+            if 0 < warning < closing:
+                spare = (closing - warning) * day
+                if not (warned and warned >= since):
+                    if since + warning * day <= now:
+                        left = closes - now if closes > now else spare
+                        due.append((self, ticket, left / day))
+                    continue
+                if warned >= closes:
+                    # Closing was switched on with old tickets there: they get as
+                    # long after the warning as any other.
+                    closes = warned + spare
+            if closes <= now:
+                due.append((self, ticket, 0))
         return due
 
     def _pan_untouched_tickets(self, now, only=None):

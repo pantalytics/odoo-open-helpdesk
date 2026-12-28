@@ -1,0 +1,131 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* helpdesk_mgmt_project
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket_team__display_name model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__display_name model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__display_name model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,help:helpdesk_mgmt_project.field_project_project__label_tickets model:ir.model.fields,help:helpdesk_mgmt_project.field_project_task__label_tickets
+msgid "Gives label to tickets on project's kanban view."
+msgstr "De naam van vragen op het kanbanbord van het project."
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model,name:helpdesk_mgmt_project.model_helpdesk_ticket model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__helpdesk_ticket_ids
+msgid "Helpdesk Ticket"
+msgstr "Helpdeskvraag"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__helpdesk_ticket_count
+msgid "Helpdesk Ticket Count"
+msgstr "Aantal vragen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model,name:helpdesk_mgmt_project.model_helpdesk_ticket_team
+msgid "Helpdesk Ticket Team"
+msgstr "Helpdeskteam"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.actions.act_window,name:helpdesk_mgmt_project.action_view_helpdesk_ticket_for_milestone
+msgid "Helpdesk Tickets"
+msgstr "Vragen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket_team__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_milestone__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__id
+msgid "ID"
+msgstr "ID"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__milestone_id
+msgid "Milestone"
+msgstr "Mijlpaal"
+
+#. module: helpdesk_mgmt_project
+#: model_terms:ir.actions.act_window,help:helpdesk_mgmt_project.action_view_helpdesk_ticket_for_milestone
+msgid "No tickets found. Let's create one!"
+msgstr "Geen vragen gevonden. Maak er een aan!"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__todo_ticket_count model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__todo_ticket_count
+msgid "Number of tickets"
+msgstr "Aantal vragen"
+
+#. module: helpdesk_mgmt_project
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.view_project_search model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.view_task_search
+msgid "Open Tickets"
+msgstr "Open vragen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model,name:helpdesk_mgmt_project.model_project_project model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__project_id model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket_team__default_project_id
+msgid "Project"
+msgstr "Project"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model,name:helpdesk_mgmt_project.model_project_milestone
+msgid "Project Milestone"
+msgstr "Projectmijlpaal"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model,name:helpdesk_mgmt_project.model_project_task model:ir.model.fields,field_description:helpdesk_mgmt_project.field_helpdesk_ticket__task_id
+msgid "Task"
+msgstr "Taak"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__ticket_count model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__ticket_count
+msgid "Ticket Count"
+msgstr "Aantal vragen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.actions.act_window,name:helpdesk_mgmt_project.ticket_action_from_project model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__ticket_ids model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__ticket_ids model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_form_view
+msgid "Tickets"
+msgstr "Vragen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_project__label_tickets model:ir.model.fields,field_description:helpdesk_mgmt_project.field_project_task__label_tickets
+msgid "Use Tickets as"
+msgstr "Vragen noemen"
+
+#. module: helpdesk_mgmt_project
+#: model:ir.model.fields,help:helpdesk_mgmt_project.field_project_task__display_name
+msgid ""
+"Use these keywords in the title to set new tasks:\n"
+"\n"
+"        30h Allocate 30 hours to the task\n"
+"        #tags Set tags on the task\n"
+"        @user Assign the task to a user\n"
+"        ! Set the task a medium priority\n"
+"        !! Set the task a high priority\n"
+"        !!! Set the task a urgent priority\n"
+"\n"
+"        Make sure to use the right format and order e.g. Improve the configuration screen 5h #feature #v16 @Mitchell !"
+msgstr ""
+"Gebruik deze tekens in de titel van een nieuwe taak:\n"
+"\n"
+"        30h Wijs 30 uur toe aan de taak\n"
+"        #labels Zet labels op de taak\n"
+"        @gebruiker Wijs de taak toe aan een gebruiker\n"
+"        ! Geef de taak een gemiddelde prioriteit\n"
+"        !! Geef de taak een hoge prioriteit\n"
+"        !!! Geef de taak een dringende prioriteit\n"
+"\n"
+"        Gebruik de juiste vorm en volgorde, bijvoorbeeld: Instellingenscherm verbeteren 5h #functie #v16 @Mitchell !"
+
+#. module: helpdesk_mgmt_project
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_tree_view
+msgid "View Helpdesk Tickets"
+msgstr "Vragen bekijken"
+
+#. module: helpdesk_mgmt_project
+#: model_terms:ir.ui.view,arch_db:helpdesk_mgmt_project.project_milestone_form_view
+msgid "View Tickets"
+msgstr "Vragen bekijken"

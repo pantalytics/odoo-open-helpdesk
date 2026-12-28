@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.pan_helpdesk_account</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <button
+                    name="action_pan_refund"
+                    string="Refund"
+                    type="object"
+                    invisible="not id or not pan_can_refund"
+                    groups="base.group_user"
+                />
+            </xpath>
+            <div name="button_box" position="inside">
+                <button
+                    name="action_pan_credit_notes"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-pencil-square-o"
+                    invisible="not pan_credit_note_count"
+                    groups="base.group_user"
+                >
+                    <field name="pan_credit_note_count" string="Credit Notes" widget="statinfo" />
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

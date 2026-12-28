@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.crm.pan</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_crm.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//button[@name='%(helpdesk_mgmt_crm.helpdesk_ticket_create_lead_action)d']"
+                position="replace"
+            >
+                <t groups="helpdesk_mgmt.group_helpdesk_user_own">
+                <button
+                    type="action"
+                    name="%(pan_helpdesk_crm.action_convert_to_opportunity)d"
+                    string="Convert to Opportunity"
+                    invisible="not id or not active"
+                    groups="!crm.group_use_lead"
+                />
+                <button
+                    type="action"
+                    name="%(pan_helpdesk_crm.action_convert_to_lead)d"
+                    string="Convert to Lead"
+                    invisible="not id or not active"
+                    groups="crm.group_use_lead"
+                />
+                </t>
+            </xpath>
+            <xpath expr="//button[@name='action_open_leads']" position="attributes">
+                <attribute name="invisible">not lead_count</attribute>
+            </xpath>
+            <xpath expr="//div[@name='title']" position="before">
+                <div
+                    class="alert alert-info"
+                    role="status"
+                    groups="base.group_user"
+                    invisible="active or not pan_lead_id"
+                >
+                    Converted to
+                    <field name="pan_lead_id" class="d-inline-block w-auto ms-1" />
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -9,9 +9,16 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import convert_file
 from odoo.tools.misc import file_path
 
+from .common import support_team
+
 
 @tagged("post_install", "-at_install")
 class TestDefaults(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        support_team(cls.env)
+
     def test_install_gives_a_working_helpdesk(self):
         team = self.env.ref("pan_helpdesk.team_support")
         self.assertTrue(team.use_sla)
@@ -94,7 +101,12 @@ class TestDefaults(TransactionCase):
         for model in sorted(gone, key=lambda m: order.index(m) if m in order else 9):
             self.env[model].browse(gone[model]).unlink()
         stages = self.env["helpdesk.ticket.stage"].search([])
-        self.env["helpdesk.ticket"].with_context(active_test=False).search([]).unlink()
+        # Also what demo data made, whose hours would keep the ticket.
+        tickets = self.env["helpdesk.ticket"].with_context(active_test=False).search([])
+        if "timesheet_ids" in tickets:
+            tickets.timesheet_ids.unlink()
+        for model in ("helpdesk.ticket", "helpdesk.sla", "helpdesk.ticket.team"):
+            self.env[model].with_context(active_test=False).search([]).unlink()
         stages.unlink()
         for name in ("data", "cron"):
             path = f"data/pan_helpdesk_{name}.xml"

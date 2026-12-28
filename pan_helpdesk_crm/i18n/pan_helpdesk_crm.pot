@@ -1,0 +1,135 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_crm
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
+msgid "Choose the customer to link to."
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.actions.act_window,name:pan_helpdesk_crm.action_convert_to_lead model_terms:ir.ui.view,arch_db:pan_helpdesk_crm.helpdesk_ticket_create_lead_form model_terms:ir.ui.view,arch_db:pan_helpdesk_crm.helpdesk_ticket_form
+msgid "Convert to Lead"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.actions.act_window,name:pan_helpdesk_crm.action_convert_to_opportunity model_terms:ir.ui.view,arch_db:pan_helpdesk_crm.helpdesk_ticket_create_lead_form model_terms:ir.ui.view,arch_db:pan_helpdesk_crm.helpdesk_ticket_form
+msgid "Convert to Opportunity"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__pan_lead_id model_terms:ir.ui.view,arch_db:pan_helpdesk_crm.helpdesk_ticket_form
+msgid "Converted to"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
+msgid "Converted to %(lead)s"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields.selection,name:pan_helpdesk_crm.selection__helpdesk_ticket_create_lead__pan_customer__create
+msgid "Create a new customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__pan_customer
+msgid "Customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_crm_lead__display_name model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__display_name model:ir.model.fields,field_description:pan_helpdesk_crm.field_mail_thread__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields.selection,name:pan_helpdesk_crm.selection__helpdesk_ticket_create_lead__pan_customer__none
+msgid "Do not link to a customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model,name:pan_helpdesk_crm.model_mail_thread
+msgid "Email Thread"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__pan_partner_id
+msgid "Existing customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model,name:pan_helpdesk_crm.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model,name:pan_helpdesk_crm.model_helpdesk_ticket_create_lead
+msgid "Helpdesk Ticket Create Lead"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_crm_lead__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__id model:ir.model.fields,field_description:pan_helpdesk_crm.field_mail_thread__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model,name:pan_helpdesk_crm.model_crm_lead
+msgid "Lead"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields.selection,name:pan_helpdesk_crm.selection__helpdesk_ticket_create_lead__pan_customer__exist
+msgid "Link to an existing customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
+msgid "Made from ticket %(ticket)s"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/models/crm_lead.py:0
+msgid "New message from the customer"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__lead_count
+msgid "Opportunity Count"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket__lead_ids
+msgid "Opportunity(ies)"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__team_id
+msgid "Sales Team"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#: model:ir.model.fields,field_description:pan_helpdesk_crm.field_helpdesk_ticket_create_lead__user_id
+msgid "Salesperson"
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/wizard/helpdesk_ticket_create_lead.py:0
+msgid "The ticket has no name or email address to make a customer from."
+msgstr ""
+
+#. module: pan_helpdesk_crm
+#. odoo-python
+#: code:addons/pan_helpdesk_crm/models/helpdesk_ticket.py:0
+msgid "This ticket is archived."
+msgstr ""

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="sms_template_received" model="sms.template">
+        <field name="name">Ticket: Received</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket" />
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field
+            name="body"
+        >We received your question and will get back to you. Your ticket number is {{ object.number }}.</field>
+    </record>
+    <record id="sms_template_solved" model="sms.template">
+        <field name="name">Ticket: Solved</field>
+        <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket" />
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="body">Your question {{ object.number }} is solved.</field>
+    </record>
+</odoo>
