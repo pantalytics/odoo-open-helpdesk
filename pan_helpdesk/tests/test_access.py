@@ -218,7 +218,8 @@ class TestAccess(HelpdeskCase):
             self.bo: self.of_kim | self.of_olly,
             self.otto: self.tickets.browse(),
         }
-        mine = [("res_model", "=", "helpdesk.ticket")]
+        ours = (self.of_kim | self.of_olly).ids  # and not those of demo data
+        mine = [("res_model", "=", "helpdesk.ticket"), ("res_id", "in", ours)]
         ratings = self.env["rating.rating"].search(mine)
         self.assertEqual(len(ratings), 2)
         for user, tickets in expected.items():

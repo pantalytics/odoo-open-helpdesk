@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import new_test_user, tagged
 
@@ -338,3 +340,11 @@ class TestTimeBilling(TimeCase):
         for name in names:
             with self.assertRaises(AccessError):
                 ticket.with_user(kim).read([name])
+
+    def test_tickets_of_an_order_is_a_button_like_the_others(self):
+        manager = self.env.ref("base.user_admin")
+        arch = self.env["sale.order"].with_user(manager).get_view(view_type="form")
+        box = etree.fromstring(arch["arch"]).find(".//div[@name='button_box']")
+        self.assertEqual(
+            box.xpath(".//field[@name='ticket_count']/../@class"), ["oe_stat_button"]
+        )

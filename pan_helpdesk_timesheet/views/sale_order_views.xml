@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- OCA draws its button as the action of the screen: a full colour, with the count unreadable on it. -->
+    <record id="sale_order_form_tickets" model="ir.ui.view">
+        <field name="name">sale.order.form.tickets.pan</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ticket_count']/.." position="attributes">
+                <attribute name="class">oe_stat_button</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

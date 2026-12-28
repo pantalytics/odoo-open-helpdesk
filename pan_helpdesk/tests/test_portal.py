@@ -7,13 +7,15 @@ from lxml import html
 from odoo import http
 from odoo.tests.common import HttpCase, new_test_user, tagged
 
+from .common import support_team
+
 
 @tagged("post_install", "-at_install")
 class TestPortal(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        team = cls.env.ref("pan_helpdesk.team_support")
+        team = support_team(cls.env)
         cls.portal_user = new_test_user(
             cls.env,
             login="pan-portal",

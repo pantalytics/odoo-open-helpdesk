@@ -19,6 +19,7 @@
         "views/helpdesk_ticket_team_views.xml",
         "views/helpdesk_ticket_views.xml",
         "views/portal_templates.xml",
+        "views/sale_order_views.xml",
     ],
     "installable": True,
 }
