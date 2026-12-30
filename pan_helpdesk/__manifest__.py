@@ -7,6 +7,17 @@
     "category": "After-Sales",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-helpdesk",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Helpdesk is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-helpdesk" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-helpdesk/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-helpdesk/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-helpdesk/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-helpdesk/blob/19.0/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": [
         "helpdesk_mgmt",
