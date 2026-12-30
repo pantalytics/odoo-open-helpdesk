@@ -1,0 +1,123 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_helpdesk_project
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__user_ids
+msgid "Assignees"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_project.create_task_form
+msgid "Create & View Task"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.actions.act_window,name:pan_helpdesk_project.action_create_task model_terms:ir.ui.view,arch_db:pan_helpdesk_project.create_task_form model_terms:ir.ui.view,arch_db:pan_helpdesk_project.helpdesk_ticket_form
+msgid "Create Task"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model,name:pan_helpdesk_project.model_pan_helpdesk_create_task
+msgid "Create a Task from a Ticket"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model_terms:ir.ui.view,arch_db:pan_helpdesk_project.create_task_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__display_name model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model,name:pan_helpdesk_project.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__id model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__milestone_id
+msgid "Milestone"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__project_id model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__project_id
+msgid "Project"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_helpdesk_ticket__task_id
+msgid "Task"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#. odoo-python
+#: code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
+msgid "Task: %(task)s"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#. odoo-python
+#: code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
+msgid "This ticket already has a task."
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__ticket_id
+msgid "Ticket"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#. odoo-python
+#: code:addons/pan_helpdesk_project/models/helpdesk_ticket.py:0 code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
+msgid "Ticket: %(ticket)s"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__name
+msgid "Title"
+msgstr ""
+
+#. module: pan_helpdesk_project
+#. odoo-python
+#: code:addons/pan_helpdesk_project/wizard/pan_helpdesk_create_task.py:0
+msgid "The hours on this ticket cannot go to %(project)s. Choose a project with timesheets, and a billable one when they are billed."
+msgstr ""
+
+#. module: pan_helpdesk_project
+#: model:ir.model.fields,field_description:pan_helpdesk_project.field_pan_helpdesk_create_task__project_domain
+msgid "Project Domain"
+msgstr ""

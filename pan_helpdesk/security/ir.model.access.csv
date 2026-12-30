@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_helpdesk_ticket_merge_agent,helpdesk.ticket.merge agent,helpdesk_mgmt_merge.model_helpdesk_ticket_merge,helpdesk_mgmt.group_helpdesk_user_own,1,1,1,1
+access_pan_helpdesk_team_tag_user,pan.helpdesk.team.tag user,model_pan_helpdesk_team_tag,base.group_user,1,0,0,0
+access_pan_helpdesk_team_tag_manager,pan.helpdesk.team.tag manager,model_pan_helpdesk_team_tag,helpdesk_mgmt.group_helpdesk_manager,1,1,1,1

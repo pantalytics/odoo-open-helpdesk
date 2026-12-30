@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="ir_cron_sla_check" model="ir.cron">
+        <field name="name">Helpdesk: SLA warnings and breaches</field>
+        <field name="model_id" ref="helpdesk_mgmt_sla.model_helpdesk_ticket_sla" />
+        <field name="state">code</field>
+        <field name="code">model._cron_pan_sla_check()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True" />
+    </record>
+</odoo>

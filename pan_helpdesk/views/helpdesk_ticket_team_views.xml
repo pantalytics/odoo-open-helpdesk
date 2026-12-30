@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_team_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.form.pan</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_team_form" />
+        <field name="arch" type="xml">
+            <field name="show_in_portal" position="before">
+                <field name="pan_private" />
+                <field name="pan_portal_visible" />
+            </field>
+            <field name="show_in_portal" position="attributes">
+                <attribute name="invisible">not pan_portal_visible</attribute>
+            </field>
+            <xpath expr="//group[@name='right']" position="inside">
+                <field name="pan_assign_method" />
+                <field name="pan_unassigned_user_ids" widget="many2many_tags_avatar" />
+                <field name="pan_follower_ids" widget="many2many_tags_avatar" />
+            </xpath>
+            <!-- Each bridge to another app shows it, with its title and a switch. -->
+            <xpath expr="//group[@name='right']" position="after">
+                <group name="pan_after_sales" invisible="1" />
+            </xpath>
+            <page name="members" position="after">
+                <page
+                    name="pan_tags"
+                    string="Members per tag"
+                    invisible="pan_assign_method != 'tags'"
+                >
+                    <field name="pan_tag_line_ids">
+                        <list editable="bottom">
+                            <field
+                                name="tag_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color'}"
+                            />
+                            <field
+                                name="user_ids"
+                                widget="many2many_tags_avatar"
+                                domain="[('id', 'in', parent.user_ids)]"
+                                options="{'no_create': True}"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="helpdesk_ticket_team_form_sla" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.form.sla.pan</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt_sla.inherit_view_helpdesk_sla_team_hisform" />
+        <field name="arch" type="xml">
+            <field name="resource_calendar_id" position="attributes">
+                <attribute name="required">use_sla</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- To pick a team on a phone. There Odoo shows the cards of the model: the
+         dashboard, and a tap on the name of a team left the ticket. -->
+    <record id="helpdesk_team_pick" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.team.pick</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- The same words, with Dutch that tells this number from the one above it. -->
+    <record id="helpdesk_dashboard" model="ir.ui.view">
+        <field name="name">helpdesk.dashboard.pan</field>
+        <field name="model">helpdesk.ticket.team</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_kanban_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//a[contains(@context, 'search_default_unattended')]" position="replace">
+                <a
+                    name="%(helpdesk_mgmt.action_helpdesk_ticket_kanban_from_dashboard)d"
+                    type="action"
+                    context="{'search_default_unattended': 1}"
+                >Unattended</a>
+            </xpath>
+        </field>
+    </record>
+</odoo>

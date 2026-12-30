@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_repair_order_form" model="ir.ui.view">
+        <field name="name">repair.order.form.pan_helpdesk_repair</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group//field[@name='picking_id']" position="after">
+                <field
+                    name="pan_ticket_id"
+                    invisible="not pan_ticket_id"
+                    force_save="1"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
